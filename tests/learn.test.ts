@@ -5,14 +5,22 @@ import {
   LESSONS,
   approachTooFast,
   byTheLee,
+  IRONS_HINT_AGAIN_S,
+  IRONS_HINT_S,
+  NOGO_HINT_LESSONS,
+  NOGO_HINT_S,
+  bearAwayStick,
   coachHint,
   comingBackGrade,
   freshMemory,
   freshStruggle,
   gateOpen,
+  glossFor,
   gybeStars,
   launchFor,
   lessonStars,
+  matchingGlosses,
+  mentionsTerm,
   pointOfSail,
   sampleOf,
   tackStars,
@@ -22,7 +30,8 @@ import {
 } from '../core/learn/model';
 import { pilotStick } from '../core/learn/pilot';
 import { PROGRESS_KEY, loadProgress, recordPass, saveProgress, type Kv } from '../core/learn/progress';
-import { Simulation } from '../core/sim/sim';
+import { DEG, RAD, wrapPi } from '../core/sim/math';
+import { Simulation, type Controls } from '../core/sim/sim';
 
 function sample(partial: Partial<SailSample> = {}): SailSample {
   return {
@@ -94,22 +103,30 @@ describe('lesson 1 pass and hints', () => {
     expect(gateOpen('luffing-nogo', sample({ twa: 0.3, inIrons: true, sail: 'trimmed' }), mem)).toBe(true);
   });
 
-  it('waits five seconds in irons, then speaks, then speaks again', () => {
+  it('speaks after two and a half seconds in irons, then speaks again', () => {
     const boat = sample({ inIrons: true, twa: 0.2, sail: 'luffing' });
     const early = freshStruggle();
-    early.irons = 4.9;
+    early.irons = IRONS_HINT_S - 0.1;
     expect(coachHint('wind', boat, early)).toBeNull();
     const due = freshStruggle();
-    due.irons = 5;
+    due.irons = IRONS_HINT_S;
     const first = coachHint('wind', boat, due);
     expect(first?.id).toBe('irons');
     expect(first?.level).toBe(1);
-    expect(first?.text).toBe('In irons. Push the stick away from the sail and wait.');
+    expect(first?.urgent).toBe(true);
+    expect(first?.text).toBe(
+      'Stuck facing the wind. Hold the stick right to turn away from the wind arrow and wait a couple of seconds.',
+    );
     const later = freshStruggle();
-    later.irons = 9;
+    later.irons = IRONS_HINT_AGAIN_S;
     const second = coachHint('wind', boat, later);
     expect(second?.level).toBe(2);
     expect(second?.text).toContain('sheet in');
+    expect(second?.text).toContain('stick right');
+    const headOn = coachHint('irons', sample({ inIrons: true, twa: 0 }), { ...freshStruggle(), irons: IRONS_HINT_S });
+    expect(headOn?.text).toContain('left or right');
+    expect(headOn?.text).toContain('couple of seconds');
+    expect(bearAwayStick(-0.4)).toBe('left');
   });
 
   it('counts irons time and lets it decay', () => {
@@ -357,6 +374,195 @@ describe('menu', () => {
     expect(director.back()).toBe('close');
   });
 });
+
+const PLAIN_GLOSSES = [
+  'Bear away = turn the bow away from the wind',
+  'Beam = the side of the boat',
+  'Sheet in = pull the sail in (RT)',
+  'Ease = let the sail out (LT)',
+  'Luffing = the sail is flapping, no power',
+  'Telltales = ribbons on the sail; they stream back when trim is right',
+  'Heel = the boat leaning',
+  'Hike = lean out to flatten it (hold A)',
+  'In irons = pointed into the wind and stopped',
+  'Close hauled = as close to the wind as you can sail, sail pulled in',
+  'Reach = wind from the side',
+  'Run = wind from behind, sail let out',
+];
+
+describe('plain words under the coach line', () => {
+  it('keeps the instructor glosses in the lesson data', () => {
+    const says = LESSONS.flatMap((lesson) => lesson.steps.map((step) => glossFor(step.say)));
+    for (const line of PLAIN_GLOSSES) {
+      expect(says.some((gloss) => gloss.includes(line)), line).toBe(true);
+    }
+  });
+
+  it('gives every step that uses a known sailing word its gloss', () => {
+    const missing: string[] = [];
+    for (const lesson of LESSONS) {
+      for (const step of lesson.steps) {
+        const hits = matchingGlosses(step.say);
+        expect(glossFor(step.say)).toBe(hits.join(' · '));
+        for (const line of PLAIN_GLOSSES) {
+          const word = line.split(' = ')[0];
+          if (mentionsTerm(step.say, word) && !hits.includes(line)) missing.push(`${lesson.id}/${step.id}: ${word}`);
+        }
+      }
+    }
+    expect(missing).toEqual([]);
+    const look = LESSONS.find((lesson) => lesson.id === 'wind')?.steps[0].say ?? '';
+    expect(glossFor(look)).toBe('');
+    const reach = LESSONS.find((lesson) => lesson.id === 'reach');
+    expect(reach?.steps.map((step) => step.id)).toEqual(['hold', 'trim', 'flat']);
+    expect(glossFor(reach?.steps[0].say ?? '')).toContain('Beam = the side of the boat');
+    expect(glossFor(reach?.steps[0].say ?? '')).toContain('Reach = wind from the side');
+    expect(glossFor(reach?.steps[1].say ?? '')).toContain('Sheet in = pull the sail in (RT)');
+    expect(glossFor(reach?.steps[1].say ?? '')).toContain('Telltales = ribbons on the sail; they stream back when trim is right');
+    expect(glossFor(reach?.steps[2].say ?? '')).toContain('Hike = lean out to flatten it (hold A)');
+    const close = LESSONS.find((lesson) => lesson.id === 'points')?.steps[0].say ?? '';
+    expect(close).toContain('about halfway between the side and the front');
+    expect(glossFor(close)).toContain('Close hauled = as close to the wind as you can sail, sail pulled in');
+    expect(mentionsTerm('A boat on port tack gives way', 'tack')).toBe(false);
+    expect(mentionsTerm('Look around before you tack.', 'tack')).toBe(true);
+  });
+});
+
+describe('no-go hint', () => {
+  const stuck = (seconds: number) => {
+    const struggle = freshStruggle();
+    struggle.nogo = seconds;
+    return struggle;
+  };
+  const pinched = sample({ twa: 0.5, sail: 'luffing', vFwd: 0.4 });
+
+  it('waits about 1.2 seconds, then names the stick away from the wind', () => {
+    expect(coachHint('reach', pinched, stuck(NOGO_HINT_S - 0.01))).toBeNull();
+    const hint = coachHint('points', pinched, stuck(NOGO_HINT_S));
+    expect(hint?.id).toBe('nogo');
+    expect(hint?.urgent).toBe(true);
+    expect(hint?.text).toBe(
+      'Too close to the wind. Push the stick right, away from the wind arrow, until the boat moves.',
+    );
+    expect(coachHint('tack', sample({ twa: -0.6 }), stuck(NOGO_HINT_S))?.text).toContain('Push the stick left');
+    expect(coachHint('reach', sample({ twa: 0.05 }), stuck(2))?.text).toContain('left or right');
+  });
+
+  it('stays quiet in the lessons that mean to head into the wind', () => {
+    const quiet = ['wind', 'stop', 'irons', 'return', 'gybe', 'capsize'] as const;
+    for (const lesson of quiet) {
+      expect(NOGO_HINT_LESSONS).not.toContain(lesson);
+      expect(coachHint(lesson, pinched, stuck(4))?.id).not.toBe('nogo');
+    }
+    for (const lesson of NOGO_HINT_LESSONS) {
+      expect(coachHint(lesson, pinched, stuck(NOGO_HINT_S))?.id).toBe('nogo');
+    }
+    const both = freshStruggle();
+    both.nogo = 2;
+    both.irons = IRONS_HINT_S;
+    expect(coachHint('reach', sample({ twa: 0.2, inIrons: true }), both)?.id).toBe('irons');
+    const stalled = freshStruggle();
+    stalled.nogo = NOGO_HINT_S;
+    stalled.stalled = 3;
+    expect(coachHint('points', pinched, stalled)?.id).toBe('nogo');
+  });
+
+  it('counts no-go time from the boat and lets it decay outside the zone', () => {
+    const s = freshStruggle();
+    updateStruggle(s, sample({ twa: 20 * DEG }), 1.2);
+    expect(s.nogo).toBeCloseTo(1.2);
+    updateStruggle(s, sample({ twa: 90 * DEG }), 0.3);
+    expect(s.nogo).toBeCloseTo(0.6);
+    const clear = freshStruggle();
+    updateStruggle(clear, sample({ twa: 46 * DEG }), 2);
+    expect(clear.nogo).toBe(0);
+  });
+});
+
+describe('lesson 3 launch', () => {
+  it('starts outside the no-go, on a beam reach, moving, with the sail eased out', () => {
+    const index = LESSONS.findIndex((lesson) => lesson.id === 'reach');
+    const launch = launchFor(index);
+    const twa = Math.abs(wrapPi(launch.windFrom - launch.heading));
+    expect(twa * RAD).toBeGreaterThanOrEqual(80);
+    expect(twa * RAD).toBeLessThanOrEqual(95);
+    expect(twa).toBeGreaterThan(45 * DEG);
+    expect(pointOfSail(twa)).toBe('beam-reach');
+    const speed = Math.hypot(launch.vx, launch.vy);
+    expect(speed).toBeGreaterThan(1.5);
+    const sim = new Simulation({
+      windSpeed: launch.windSpeed,
+      windFrom: launch.windFrom,
+      steady: true,
+      waves: false,
+      assisted: true,
+      heading: launch.heading,
+      vx: launch.vx,
+      vy: launch.vy,
+      sheet: launch.sheet,
+    });
+    sim.boom = launch.boom;
+    const still: Controls = { rudder: 0, sheetIn: 0, sheetOut: 0, hike: 0, moveIn: 0 };
+    for (let i = 0; i < 20; i++) sim.step(1 / 60, still);
+    const shot = sim.snapshot;
+    expect(pointOfSail(shot.twa)).not.toBe('no-go');
+    expect(Math.abs(shot.twa)).toBeGreaterThan(45 * DEG);
+    expect(shot.sail).toBe('luffing');
+    expect(shot.vFwd).toBeGreaterThan(0.8);
+    expect(shot.inIrons).toBe(false);
+    expect(shot.speed).toBeGreaterThan(1);
+  });
+
+  it('can be sailed with a stick, a trigger, and hike in under a minute', () => {
+    const index = LESSONS.findIndex((lesson) => lesson.id === 'reach');
+    const director = new LearnDirector(null);
+    const launch = director.begin(index);
+    const sim = new Simulation({
+      windSpeed: launch.windSpeed,
+      windFrom: launch.windFrom,
+      steady: true,
+      waves: false,
+      assisted: true,
+      heading: launch.heading,
+      vx: launch.vx,
+      vy: launch.vy,
+      sheet: launch.sheet,
+    });
+    sim.boom = launch.boom;
+    const dt = 1 / 60;
+    for (let i = 0; i < 60 * 60 && director.phase === 'sail'; i++) {
+      const preview = sampleOf(sim.snapshot, sim.lastTackQuality);
+      sim.step(dt, reachStick(director.stepId, preview));
+      director.tick(dt, sampleOf(sim.snapshot, sim.lastTackQuality), null, null);
+    }
+    expect(director.phase, director.stepId).toBe('debrief');
+    expect(sim.time).toBeLessThan(60);
+  });
+});
+
+/** The same inputs a controller sends: stick, RT/LT, and A. */
+function reachStick(step: string, s: SailSample): Controls {
+  const sign = Math.sign(s.twa) || 1;
+  const target = sign * 90 * DEG;
+  let rudder = Math.max(-0.42, Math.min(0.42, (target - s.twa) * 1.05));
+  if (Math.abs(s.twa) < 55 * DEG) rudder = sign * 0.42;
+  let sheetIn = 0;
+  let sheetOut = 0;
+  if (step !== 'hold') {
+    if (s.sail === 'stalled' || s.sail === 'aback' || s.aoa > 0.5) sheetOut = 0.6;
+    else if (s.sail === 'luffing' || s.aoa < 0.15) sheetIn = 0.8;
+  }
+  let hike = 0;
+  let moveIn = 0;
+  if (step === 'trim' || step === 'flat') {
+    const windward = -(Math.sign(s.awa) || sign);
+    const along = s.crew * windward;
+    const leeHeel = -s.heel * windward;
+    if (leeHeel > 0.16 && along < 0.55) hike = 0.65;
+    else if (leeHeel < -0.1) moveIn = 0.65;
+  }
+  return { rudder, sheetIn, sheetOut, hike, moveIn };
+}
 
 function sailLesson(index: number, seconds: number): LearnDirector {
   const director = new LearnDirector(null);

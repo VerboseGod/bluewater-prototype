@@ -28,6 +28,7 @@ export class LearnOverlay {
   private kicker: HTMLElement;
   private goal: HTMLElement;
   private line: HTMLElement;
+  private gloss: HTMLElement;
   private wheel: HTMLElement;
   private pointName: HTMLElement;
   private debrief: HTMLElement;
@@ -55,12 +56,16 @@ export class LearnOverlay {
         <div class="coach-kicker" id="coach-kicker"></div>
         <p class="coach-goal" id="coach-goal"></p>
         <p class="coach-line" id="coach-line"></p>
-        <div class="wheel-wrap hidden" id="pos-wheel">
-          <svg viewBox="-120 -120 240 240" aria-hidden="true"></svg>
-          <div class="point-name" id="point-name"></div>
-        </div>
+        <p class="coach-gloss" id="coach-gloss"></p>
         <p class="learn-keys"><span class="glyph menu">Menu</span> pause · <span class="glyph view">View</span> controls</p>
       </section>
+      <div class="wheel-wrap hidden" id="pos-wheel">
+        <svg viewBox="-120 -120 240 240" aria-hidden="true"></svg>
+        <div class="wheel-copy">
+          <div class="point-name" id="point-name"></div>
+          <p class="wheel-note" id="wheel-note">Red wedge = too close to the wind</p>
+        </div>
+      </div>
       <section class="learn-debrief hidden" id="learn-debrief">
         <div>
           <h2 id="learn-title">Lesson</h2>
@@ -82,6 +87,7 @@ export class LearnOverlay {
     this.kicker = host.querySelector('#coach-kicker')!;
     this.goal = host.querySelector('#coach-goal')!;
     this.line = host.querySelector('#coach-line')!;
+    this.gloss = host.querySelector('#coach-gloss')!;
     this.wheel = host.querySelector('#pos-wheel')!;
     this.pointName = host.querySelector('#point-name')!;
     this.debrief = host.querySelector('#learn-debrief')!;
@@ -133,11 +139,16 @@ export class LearnOverlay {
   private paintCoach(view: LearnView): void {
     this.kicker.textContent = `Lesson ${view.lesson} of ${view.lessonCount} · ${view.title}`;
     this.goal.textContent = view.goal;
+    this.coach.dataset.step = view.stepId;
     this.line.classList.toggle('urgent', view.urgent);
     this.line.innerHTML = coachHtml(view.say);
+    this.gloss.textContent = view.gloss;
+    this.gloss.classList.toggle('hidden', view.gloss.length === 0);
     this.wheel.classList.toggle('hidden', !view.showWheel);
     if (view.showWheel && view.point) {
-      this.pointName.textContent = POINT_LABEL[view.point];
+      const tooClose = view.point === 'no-go';
+      this.pointName.textContent = tooClose ? 'No-go — too close' : POINT_LABEL[view.point];
+      this.pointName.classList.toggle('nogo', tooClose);
       const svg = this.wheel.querySelector('svg');
       if (svg) svg.innerHTML = wheelSvg(view.point, (view.twa * 180) / Math.PI);
     }
@@ -176,17 +187,28 @@ function sector(from: number, to: number, r: number): string {
   return `M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
 }
 
+/** Filled sector from the centre. 0° is the bow, which is also where the wind arrow points on this wheel. */
+function wedge(from: number, to: number, r: number): string {
+  const [x0, y0] = polar(from, r);
+  const [x1, y1] = polar(to, r);
+  const large = Math.abs(to - from) > 180 ? 1 : 0;
+  return `M 0 0 L ${x0.toFixed(1)} ${y0.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z`;
+}
+
 function wheelSvg(point: PointOfSail, twaDeg: number): string {
-  const arcs = BANDS.map((band) => {
-    const on = band.id === point ? 14 : 8;
-    const opacity = band.id === point ? 1 : 0.45;
-    return `<path d="${sector(band.from, band.to, 78)}" fill="none" stroke="${band.color}" stroke-width="${on}" stroke-linecap="butt" opacity="${opacity}"></path>`;
-  }).join('');
+  const nogo = `<path data-nogo="wedge" d="${wedge(-45, 45, 92)}" fill="#e10600" stroke="#ffd6d6" stroke-width="3"></path>`;
+  const arcs = BANDS.filter((band) => band.id !== 'no-go')
+    .map((band) => {
+      const on = band.id === point ? 14 : 8;
+      const opacity = band.id === point ? 1 : 0.55;
+      return `<path d="${sector(band.from, band.to, 78)}" fill="none" stroke="${band.color}" stroke-width="${on}" stroke-linecap="butt" opacity="${opacity}"></path>`;
+    })
+    .join('');
   const [nx, ny] = polar(twaDeg, 96);
-  return `${arcs}
+  return `${nogo}${arcs}
     <circle cx="0" cy="0" r="6" fill="#f3f7f8"></circle>
     <line x1="0" y1="0" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#ffe08a" stroke-width="4"></line>
-    <text x="0" y="-100" text-anchor="middle" fill="#f3f7f8" font-size="16">BOW</text>`;
+    <text x="0" y="-104" text-anchor="middle" fill="#f3f7f8" font-size="15" font-weight="700">BOW</text>`;
 }
 
 function drawRibbon(

@@ -5,7 +5,7 @@
   "description": "Lesson copy and gates. The state machine in core/learn reads this file. Wording is content, not code.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["pointLabels", "lessons"],
+  "required": ["pointLabels", "glossary", "lessons"],
   "properties": {
     "pointLabels": {
       "type": "object",
@@ -18,6 +18,24 @@
         "beam-reach": { "type": "string" },
         "broad-reach": { "type": "string" },
         "run": { "type": "string" }
+      }
+    },
+    "glossary": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Plain-language lines for sailing words. A lesson step that uses a term shows that line under the coach text.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["terms", "say"],
+        "properties": {
+          "terms": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "say": { "type": "string", "minLength": 1 }
+        }
       }
     },
     "lessons": {

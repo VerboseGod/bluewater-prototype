@@ -103,10 +103,10 @@
       {
         "id": "reach",
         "world": "open",
-        "twaDeg": 42,
-        "speed": 2.15,
-        "sheet": 0.12,
-        "boom": 0.22
+        "twaDeg": 90,
+        "speed": 2.45,
+        "sheet": 0.16,
+        "boom": 1.05
       },
       {
         "id": "points",

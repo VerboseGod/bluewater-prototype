@@ -6,13 +6,14 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "capsize", "byTheLee", "deathRoll", "irons", "stall", "heel", "pinned", "luffReach", "findWind", "debrief"
+    "capsize", "byTheLee", "deathRoll", "irons", "nogo", "stall", "heel", "pinned", "luffReach", "findWind", "debrief"
   ],
   "properties": {
     "capsize": { "type": "string" },
     "byTheLee": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string" } },
     "deathRoll": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string" } },
     "irons": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string" } },
+    "nogo": { "type": "string", "description": "Too close to the wind. {dir} is left, right, or left or right." },
     "stall": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string" } },
     "heel": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string" } },
     "pinned": { "type": "string" },
