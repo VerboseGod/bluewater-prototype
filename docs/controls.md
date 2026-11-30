@@ -75,3 +75,5 @@ These are the bindings that were dead, duplicated, or did something other than t
 ## Lessons
 
 Wind and no-go zone, Stopping (lying-to), Beam reach, Points of sail, Tack, Out of irons, Return to the pontoon. Gybe and Capsize are extras, then Safety, Man overboard, and Right of way. Progress is stored by lesson id in `bluewater.learn.v1`, so an older save still marks the lessons you finished. New lessons start undone.
+
+Beam reach starts already moving, with the wind on the side of the boat and the sail let out so it flaps. A sailing word in the coach line has a shorter plain-language line under it. In Beam reach, Points of sail, and Tack, sitting pointed too close to the wind for about a second says which way to push the stick, away from the wind arrow. Getting stuck facing the wind speaks after about two and a half seconds, in every lesson.

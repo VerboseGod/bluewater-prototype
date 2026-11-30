@@ -9,12 +9,13 @@
     "That roll is building into a death roll. Sheet in with {rt} and hold {a}."
   ],
   "irons": [
-    "In irons. Push the stick away from the sail and wait.",
-    "Keep the stick away from the sail. When the bow falls off, sheet in with {rt}."
+    "Stuck facing the wind. Hold the stick {dir} to turn away from the wind arrow and wait a couple of seconds.",
+    "Keep holding the stick {dir}. When the boat starts to move, sheet in with {rt}."
   ],
+  "nogo": "Too close to the wind. Push the stick {dir}, away from the wind arrow, until the boat moves.",
   "stall": [
-    "Stalled — sheeted too tight. Ease with {lt} until the telltales stream aft.",
-    "Still stalled. Ease more with {lt}. The leeward telltale should stream aft."
+    "Pulled in too far. Ease with {lt} until the telltales stream back.",
+    "Still too tight. Ease more with {lt}. The ribbons on the sail should stream back."
   ],
   "heel": [
     "Heeling. Hold {a} and hike out to windward.",

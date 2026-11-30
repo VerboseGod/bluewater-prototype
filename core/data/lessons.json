@@ -7,6 +7,43 @@
     "broad-reach": "Broad reach",
     "run": "Run"
   },
+  "glossary": [
+    { "terms": ["close hauled", "close-hauled"], "say": "Close hauled = as close to the wind as you can sail, sail pulled in" },
+    { "terms": ["in irons", "irons"], "say": "In irons = pointed into the wind and stopped" },
+    { "terms": ["bear away", "bears away", "bearing away"], "say": "Bear away = turn the bow away from the wind" },
+    { "terms": ["falls off", "fall off"], "say": "Falls off = the bow turns away from the wind" },
+    { "terms": ["sheet in", "sheeting in"], "say": "Sheet in = pull the sail in (RT)" },
+    { "terms": ["ease", "eased", "easing"], "say": "Ease = let the sail out (LT)" },
+    { "terms": ["luffing", "luffs", "luff"], "say": "Luffing = the sail is flapping, no power" },
+    { "terms": ["telltale", "telltales"], "say": "Telltales = ribbons on the sail; they stream back when trim is right" },
+    { "terms": ["ready about"], "say": "Ready about = look around and say you are about to turn through the wind" },
+    { "terms": ["lee-oh"], "say": "Lee-oh = the call as you push the stick and turn the bow through the wind" },
+    { "terms": ["by the lee"], "say": "By the lee = the wind has got onto the same side as the sail, and the sail can slam across" },
+    { "terms": ["gybe-oh", "gybe", "gybes"], "say": "Gybe = turn so the wind comes from behind the other side and the sail swings across" },
+    { "terms": ["lying-to"], "say": "Lying-to = stopped, bow toward the wind, sail flapping" },
+    { "terms": ["no-go"], "say": "No-go = pointed too close to the wind for the sail to pull" },
+    { "terms": ["port tack"], "say": "Port tack = the wind is coming over the left side" },
+    { "terms": ["starboard tack", "starboard"], "say": "Starboard tack = the wind is coming over the right side" },
+    { "terms": ["windward"], "say": "Windward = the side the wind comes from" },
+    { "terms": ["leeward"], "say": "Leeward = the side the wind is going toward" },
+    { "terms": ["depowered"], "say": "Depowered = the sail is let out so it stops pulling hard" },
+    { "terms": ["fend off"], "say": "Fend off = push the boat off with your hands or feet. Never do that" },
+    { "terms": ["makes fast", "made fast"], "say": "Made fast = tied on, so the boat stays put" },
+    { "terms": ["centreboard"], "say": "Centreboard = the fin under the boat. Stand on it to pull the boat upright" },
+    { "terms": ["tiller"], "say": "Tiller = the stick that steers the boat" },
+    { "terms": ["boom"], "say": "Boom = the pole along the bottom of the sail" },
+    { "terms": ["beam"], "say": "Beam = the side of the boat" },
+    { "terms": ["heel", "heels", "heeling", "heeled"], "say": "Heel = the boat leaning" },
+    { "terms": ["hike", "hikes", "hiking"], "say": "Hike = lean out to flatten it (hold A)" },
+    { "terms": ["reach", "reaches"], "say": "Reach = wind from the side" },
+    { "terms": ["run"], "say": "Run = wind from behind, sail let out" },
+    { "terms": ["bow"], "say": "Bow = the front of the boat" },
+    { "terms": ["tack", "tacks"], "say": "Tack = turn the bow through the wind onto the other side" },
+    { "terms": ["bail"], "say": "Bail = scoop the water out" },
+    { "terms": ["lull"], "say": "Lull = a brief drop in the wind" },
+    { "terms": ["draws"], "say": "Draws = the sail fills and pulls the boat forward" },
+    { "terms": ["capsize", "capsizes", "capsized"], "say": "Capsize = the boat turns over" }
+  ],
   "lessons": [
     {
       "id": "wind",
@@ -63,40 +100,40 @@
     {
       "id": "reach",
       "title": "Beam reach",
-      "goal": "Sail across the wind, trim until the sail goes quiet, and keep the boat flat.",
-      "blurb": "Wind on the beam. Trim the sheet. Hike the heel off.",
+      "goal": "Wind from the side. Pull the sail in. Keep the boat flat.",
+      "blurb": "Wind from the side. Pull the sail in. Lean out if the boat leans.",
       "steps": [
         {
-          "id": "bear",
+          "id": "hold",
           "gate": "on-beam",
-          "hold": 0.6,
-          "say": "Bear away with {ls} until the wind is on the beam. That is a beam reach."
+          "hold": 1.2,
+          "say": "Keep the wind on the side of the boat. Hold it there with {ls}. That is a beam reach."
         },
         {
           "id": "trim",
           "gate": "beam-trimmed",
           "hold": 0.7,
-          "say": "Sheet in with {rt} until the shaking stops. The telltales should stream aft."
+          "say": "Sheet in with {rt} until the flapping stops. The telltales should stream back."
         },
         {
           "id": "flat",
           "gate": "beam-flat",
           "hold": 2.2,
-          "say": "If the boat heels, hold {a} and hike out to windward. A flat boat keeps its speed."
+          "say": "If the boat heels, hold {a} and hike out. A flat boat keeps its speed."
         }
       ]
     },
     {
       "id": "points",
       "title": "Points of sail",
-      "goal": "Sail close-hauled, a reach, and a run. The wheel shows which one you are on.",
-      "blurb": "Close hauled, a reach, then a run.",
+      "goal": "Toward the wind, across it, then from behind.",
+      "blurb": "Toward the wind, across it, then with it behind you.",
       "steps": [
         {
           "id": "close",
           "gate": "close-hauled-sailing",
           "hold": 1.6,
-          "say": "Sail close hauled. Toward the wind, but stay outside the no-go, about 45° off it. Sheet in with {rt}."
+          "say": "Turn toward the wind arrow, but stop when the sail is about to flap, about halfway between the side and the front. Sheet in with {rt}. That is close hauled."
         },
         {
           "id": "reach",

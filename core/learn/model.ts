@@ -193,6 +193,8 @@ export function freshMemory(helmSide = 1): LessonMemory {
 
 export interface Struggle {
   irons: number;
+  /** Seconds spent inside the no-go zone. */
+  nogo: number;
   stalled: number;
   luffingOnReach: number;
   heeled: number;
@@ -205,6 +207,7 @@ export interface Struggle {
 export function freshStruggle(): Struggle {
   return {
     irons: 0,
+    nogo: 0,
     stalled: 0,
     luffingOnReach: 0,
     heeled: 0,
@@ -222,6 +225,7 @@ function accum(on: boolean, value: number, dt: number): number {
 export function updateStruggle(s: Struggle, sample: SailSample, dt: number): void {
   const point = pointOfSail(sample.twa);
   s.irons = accum(sample.inIrons, s.irons, dt);
+  s.nogo = accum(point === 'no-go' && !sample.capsized, s.nogo, dt);
   s.stalled = accum(sample.sail === 'stalled' && sample.speed > 0.4, s.stalled, dt);
   s.luffingOnReach = accum(
     (point === 'beam-reach' || point === 'close-reach') && sample.sail === 'luffing' && !sample.inIrons,
@@ -244,6 +248,38 @@ export interface Hint {
   level: 1 | 2;
 }
 
+/** Speak about being stuck head to wind after this long, in every lesson. */
+export const IRONS_HINT_S = 2.5;
+/** The follow-up line, still telling them to sheet in once the boat moves. */
+export const IRONS_HINT_AGAIN_S = 6.5;
+/** Speak about the no-go once the boat has sat in it this long. */
+export const NOGO_HINT_S = 1.2;
+/**
+ * Lessons where the point is not to aim at the wind. Wind, stopping, irons,
+ * and the return all ask the sailor to head up on purpose.
+ */
+export const NOGO_HINT_LESSONS: readonly LessonId[] = ['reach', 'points', 'tack'];
+
+/**
+ * Positive true-wind angle means the wind is on the port side: the left side
+ * when you face the bow. Positive rudder yaws the bow to starboard, so the
+ * stick goes right to turn away from that wind and away from the wind arrow.
+ * Near head-to-wind either way works.
+ */
+export function bearAwayStick(twa: number): 'left' | 'right' | 'either' {
+  if (Math.abs(twa) < 8 * DEG) return 'either';
+  return twa > 0 ? 'right' : 'left';
+}
+
+function steerWord(twa: number): string {
+  const dir = bearAwayStick(twa);
+  return dir === 'either' ? 'left or right' : dir;
+}
+
+function withSteer(template: string, twa: number): string {
+  return template.replaceAll('{dir}', steerWord(twa));
+}
+
 /** One coaching line. A longer struggle replaces it with the next line. */
 export function coachHint(lesson: LessonId, sample: SailSample, struggle: Struggle): Hint | null {
   if (sample.capsized) {
@@ -257,9 +293,12 @@ export function coachHint(lesson: LessonId, sample: SailSample, struggle: Strugg
     const level = struggle.rolling >= 1.6 ? 2 : 1;
     return { id: 'death-roll', level, urgent: true, text: coaching.deathRoll[level - 1] };
   }
-  if (struggle.irons >= 5) {
-    const level = struggle.irons >= 9 ? 2 : 1;
-    return { id: 'irons', level, urgent: true, text: coaching.irons[level - 1] };
+  if (struggle.irons >= IRONS_HINT_S) {
+    const level = struggle.irons >= IRONS_HINT_AGAIN_S ? 2 : 1;
+    return { id: 'irons', level, urgent: true, text: withSteer(coaching.irons[level - 1], sample.twa) };
+  }
+  if (NOGO_HINT_LESSONS.includes(lesson) && struggle.nogo >= NOGO_HINT_S) {
+    return { id: 'nogo', level: 1, urgent: true, text: withSteer(coaching.nogo, sample.twa) };
   }
   if ((lesson === 'reach' || lesson === 'points' || lesson === 'tack') && struggle.stalled >= 1.2) {
     const level = struggle.stalled >= 3 ? 2 : 1;
@@ -436,6 +475,35 @@ export function debriefLine(id: LessonId, stars: number, mem: LessonMemory): str
   if (id === 'safety' || id === 'mob' || id === 'rules') return line.card;
   if (id === 'reach') return stars === 3 ? line.reachClean : line.reachOk;
   return stars === 3 ? line.pointsClean : line.pointsOk;
+}
+
+interface GlossEntry {
+  terms: readonly string[];
+  say: string;
+}
+
+const GLOSSARY: readonly GlossEntry[] = lessonsFile.glossary;
+
+/** A term matches as a whole word, so "tack" is not found inside "stack". */
+export function mentionsTerm(text: string, term: string): boolean {
+  const source = term.toLowerCase() === 'tack' || term.toLowerCase() === 'tacks'
+    ? text.replace(/\b(?:port|starboard)\s+tacks?\b/gi, ' ')
+    : text;
+  const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(^|[^a-z0-9])${escaped}(?![a-z0-9])`, 'i').test(source);
+}
+
+/** Plain-language lines for the sailing words in a coach sentence, in glossary order. */
+export function matchingGlosses(text: string): string[] {
+  const lines: string[] = [];
+  for (const entry of GLOSSARY) {
+    if (entry.terms.some((term) => mentionsTerm(text, term))) lines.push(entry.say);
+  }
+  return lines;
+}
+
+export function glossFor(text: string): string {
+  return matchingGlosses(text).join(' · ');
 }
 
 export interface LessonStep {

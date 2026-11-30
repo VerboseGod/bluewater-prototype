@@ -8,6 +8,7 @@ import {
   approachTooFast,
   freshStruggle,
   gateOpen,
+  glossFor,
   launchFor,
   lessonStars,
   pointOfSail,
@@ -37,6 +38,8 @@ export interface LearnView {
   title: string;
   goal: string;
   say: string;
+  /** Plain-language line for the sailing words in `say`. Empty when there are none. */
+  gloss: string;
   urgent: boolean;
   stepId: string;
   point: PointOfSail | null;
@@ -203,6 +206,7 @@ export class LearnDirector {
       title: lesson?.title ?? 'Learn to sail',
       goal: lesson?.goal ?? '',
       say,
+      gloss: glossFor(say),
       urgent: !!this.hint?.urgent,
       stepId: step?.id ?? '',
       point: sample ? pointOfSail(sample.twa) : null,
