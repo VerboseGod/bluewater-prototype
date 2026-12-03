@@ -5,6 +5,8 @@ export interface Settings {
   invert: boolean;
   rumble: boolean;
   text: 'normal' | 'large';
+  /** Minimal keeps the sea clear. Full brings the old gauges back. */
+  hud: 'minimal' | 'full';
   remap: Remap;
   introDone: boolean;
 }
@@ -17,6 +19,7 @@ export function defaultSettings(): Settings {
     invert: false,
     rumble: true,
     text: 'normal',
+    hud: 'minimal',
     remap: { ...DEFAULT_REMAP },
     introDone: false,
   };
@@ -60,6 +63,7 @@ export function loadSettings(store?: Kv | null): Settings {
       invert: !!parsed.invert,
       rumble: parsed.rumble === false ? false : true,
       text: parsed.text === 'large' ? 'large' : 'normal',
+      hud: parsed.hud === 'full' ? 'full' : 'minimal',
       remap: remapOf(parsed.remap),
       introDone: !!parsed.introDone,
     };

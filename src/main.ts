@@ -54,6 +54,7 @@ declare global {
       setGust: (factor: number) => void;
       setSteady: (steady: boolean) => void;
       scriptPads: (memory: ScriptMemory | null, now: number) => ReturnType<typeof scriptedPads>;
+      boatBox: () => { left: number; top: number; right: number; bottom: number };
     };
   }
 }
@@ -76,6 +77,7 @@ window.__BLUEWATER__ = {
   setWindKn: (kn) => game.setWindKn(kn),
   setGust: (factor) => game.setGust(factor),
   setSteady: (steady) => game.setSteady(steady),
+  boatBox: () => game.boatScreen(),
   scriptPads: (memory, now) => {
     const state = game.state();
     const coop = game.coopState();

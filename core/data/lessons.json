@@ -93,7 +93,7 @@
           "id": "lie",
           "gate": "lying-to",
           "hold": 1.1,
-          "say": "Hold it. You are lying-to: the sail is luffing and the boat has nearly stopped. Bear away when you want to sail again."
+          "say": "Hold it. You are lying-to: sail luffing, boat nearly stopped. Bear away to sail again."
         }
       ]
     },
@@ -107,13 +107,13 @@
           "id": "hold",
           "gate": "on-beam",
           "hold": 1.2,
-          "say": "Keep the wind on the side of the boat. Hold it there with {ls}. That is a beam reach."
+          "say": "Keep the wind on the side of the boat with {ls}. That is a beam reach."
         },
         {
           "id": "trim",
           "gate": "beam-trimmed",
           "hold": 0.7,
-          "say": "Sheet in with {rt} until the flapping stops. The telltales should stream back."
+          "say": "Sheet in with {rt} until the telltales stream back."
         },
         {
           "id": "flat",
@@ -133,7 +133,7 @@
           "id": "close",
           "gate": "close-hauled-sailing",
           "hold": 1.6,
-          "say": "Turn toward the wind arrow, but stop when the sail is about to flap, about halfway between the side and the front. Sheet in with {rt}. That is close hauled."
+          "say": "Turn toward the wind, and stop about halfway between the side and the front. Sheet in with {rt}. That is close hauled."
         },
         {
           "id": "reach",
@@ -217,7 +217,7 @@
           "id": "head",
           "gate": "head-to-stop",
           "hold": 0.7,
-          "say": "Luff up alongside with {ls}. Keep an escape route. If you are too fast, bear away and go round again. Never fend off with your hands or your feet."
+          "say": "Luff up alongside with {ls}. Keep a way out. Too fast? Bear away and go round. Never fend off."
         },
         {
           "id": "fast",
@@ -249,7 +249,7 @@
           "id": "settle",
           "gate": "gybe-settled",
           "hold": 1.4,
-          "say": "Straighten up on the new gybe. If the wind is on the same side as the boom you are by the lee, and the boom can crash across. Steer so the wind stays on the windward side."
+          "say": "Straighten up on the new gybe. By the lee, the boom can crash across. Keep the wind to windward."
         }
       ]
     },

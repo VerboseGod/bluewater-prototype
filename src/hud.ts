@@ -4,6 +4,7 @@ import { drawHarbourChart } from './harbour/chart';
 import { ASSUMPTIONS, BATHY_CREDIT, OSM_CREDIT } from '../core/harbour/credits';
 import type { HarbourReport } from '../core/harbour/session';
 import type { HarbourWorld } from '../core/harbour/world';
+import { POINT_LABEL, pointOfSail } from '../core/learn/model';
 import { KT, RAD } from '../core/sim/math';
 import { sailorStation, windwardSign, type ManeuverMark, type Simulation, type TrackPoint } from '../core/sim/sim';
 
@@ -30,6 +31,42 @@ export function stripOpacity(ageMs: number, text: string): number {
   return 1 - (ageMs - STRIP_HOLD) / STRIP_FADE;
 }
 
+const DIAL_BANDS: { id: string; from: number; to: number; color: string }[] = [
+  { id: 'close-hauled', from: 45, to: 62, color: '#ffb703' },
+  { id: 'close-hauled', from: -62, to: -45, color: '#ffb703' },
+  { id: 'close-reach', from: 62, to: 78, color: '#ffe08a' },
+  { id: 'close-reach', from: -78, to: -62, color: '#ffe08a' },
+  { id: 'beam-reach', from: 78, to: 112, color: '#7fd8e4' },
+  { id: 'beam-reach', from: -112, to: -78, color: '#7fd8e4' },
+  { id: 'broad-reach', from: 112, to: 150, color: '#9ef0b0' },
+  { id: 'broad-reach', from: -150, to: -112, color: '#9ef0b0' },
+  { id: 'run', from: 150, to: 180, color: '#d7c4ff' },
+  { id: 'run', from: -180, to: -150, color: '#d7c4ff' },
+];
+
+function polar(deg: number, r: number): [number, number] {
+  const rad = (deg * Math.PI) / 180;
+  return [Math.sin(rad) * r, -Math.cos(rad) * r];
+}
+
+function arcPath(from: number, to: number, r: number, wedge: boolean): string {
+  const [x0, y0] = polar(from, r);
+  const [x1, y1] = polar(to, r);
+  const large = Math.abs(to - from) > 180 ? 1 : 0;
+  const sweep = `A ${r} ${r} 0 ${large} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+  return wedge ? `M 0 0 L ${x0.toFixed(1)} ${y0.toFixed(1)} ${sweep} Z` : `M ${x0.toFixed(1)} ${y0.toFixed(1)} ${sweep}`;
+}
+
+/** Apparent-wind dial with the points-of-sail arcs and the red no-go wedge. Up is the bow. */
+function instrumentSvg(): string {
+  const nogo = `<path data-nogo="wedge" d="${arcPath(-45, 45, 50, true)}" fill="#e10600" stroke="#ffd6d6" stroke-width="1.5"></path>`;
+  const arcs = DIAL_BANDS.map(
+    (band) =>
+      `<path data-point="${band.id}" d="${arcPath(band.from, band.to, 44, false)}" fill="none" stroke="${band.color}" stroke-width="5" stroke-linecap="butt" opacity="0.4"></path>`,
+  ).join('');
+  return `${nogo}${arcs}`;
+}
+
 export class Hud {
   readonly root: HTMLElement;
   private speed: HTMLElement;
@@ -47,7 +84,12 @@ export class Hud {
   private sheetMark: HTMLElement;
   private sheetWord: HTMLElement;
   private heelFill: HTMLElement;
+  private heelPanel: HTMLElement;
   private heelWord: HTMLElement;
+  private pointName: HTMLElement;
+  private bands: NodeListOf<SVGElement>;
+  private heelPinned = false;
+  private hudMode: 'minimal' | 'full' = 'minimal';
   private sailorFill: HTMLElement;
   private sailorWord: HTMLElement;
   private link: HTMLElement;
@@ -81,21 +123,23 @@ export class Hud {
       <canvas id="view"></canvas>
       <div class="hud">
         <div class="top">
-          <div class="panel speed"><b id="speed">0.0</b><span id="hdg">0 kn · heading 000</span></div>
-          <div class="panel dial-wrap">
+          <div class="panel speed" data-hud-panel><b id="speed">0.0</b><span class="unit">kn</span><span id="hdg">0 kn · heading 000</span></div>
+          <div class="panel dial-wrap" data-hud-panel>
             <strong id="windtext">Apparent wind</strong>
             <svg class="dial" id="dial" viewBox="-60 -60 120 120" aria-hidden="true">
-              <circle cx="0" cy="0" r="52" fill="none" stroke="rgba(231,246,242,0.25)" stroke-width="4"></circle>
-              <path d="M0,-52 A52,52 0 0 1 36,-38" fill="none" stroke="rgba(255,90,90,0.0)" stroke-width="8" id="nogo"></path>
+              <circle cx="0" cy="0" r="52" fill="none" stroke="rgba(231,246,242,0.28)" stroke-width="3"></circle>
+              ${instrumentSvg()}
               <line id="truewind" x1="0" y1="0" x2="0" y2="-40" stroke="#8ee3ef" stroke-width="3"></line>
               <g id="awarrow">
                 <line x1="0" y1="10" x2="0" y2="-40" stroke="#ffb703" stroke-width="4"></line>
                 <polygon points="0,-52 -6,-40 6,-40" fill="#ffb703"></polygon>
               </g>
-              <text x="0" y="22" text-anchor="middle" fill="#e7f6f2" font-size="11">BOW</text>
+              <text x="0" y="18" text-anchor="middle" fill="#e7f6f2" font-size="11">BOW</text>
             </svg>
+            <div class="point-name" id="dial-point"></div>
+            <p class="wheel-note">Red wedge = too close to the wind</p>
           </div>
-          <div class="badges">
+          <div class="badges" data-hud-panel>
             <button class="ghost" id="mode" type="button">Assisted</button>
             <button class="ghost" id="quality" type="button">Low</button>
             <button class="ghost" id="pause" type="button">Debrief</button>
@@ -117,20 +161,22 @@ export class Hud {
             <div class="muted" id="fps">-- fps</div>
           </div>
         </div>
-        <div class="mid"><div class="stack"><div class="dockstrip hidden" id="dockstrip"></div><div class="hint" id="hint"></div></div></div>
+        <div class="mid"><div class="stack"><div class="dockstrip hidden" id="dockstrip" data-hud-panel></div><div class="hint" id="hint" data-hud-panel></div></div></div>
         <div class="bottom">
-          <div class="panel sheet">
+          <div class="panel sheet" data-hud-panel>
             <div class="gauge-caption">Sheeted in <span class="muted">right trigger in · left trigger out</span></div>
             <div class="bar"><i id="sheetfill"></i><em class="mark" id="sheetmark"></em></div>
             <div class="state-word" id="sheetword">Luffing</div>
           </div>
-          <div class="panel heel">
+          <div class="panel heel" data-hud-panel>
             <div class="gauge-caption">Heel</div>
             <div class="bar"><i id="heelfill"></i></div>
             <div class="state-word" id="heelword">Flat</div>
-            <div class="gauge-caption">Sailor <span class="muted">A out · B in</span></div>
-            <div class="bar"><i id="sailorfill"></i></div>
-            <div class="state-word" id="sailorword">Windward rail</div>
+            <div class="sailor-block">
+              <div class="gauge-caption">Sailor <span class="muted">A out · B in</span></div>
+              <div class="bar"><i id="sailorfill"></i></div>
+              <div class="state-word" id="sailorword">Windward rail</div>
+            </div>
           </div>
         </div>
         <div class="legend" id="legend">Stick steers the bow · triggers sheet · A out/hike · B in/across · Y assisted · H docking · V cinematic · View reset · Menu debrief · X low/high</div>
@@ -177,7 +223,10 @@ export class Hud {
     this.sheetMark = parent.querySelector('#sheetmark')!;
     this.sheetWord = parent.querySelector('#sheetword')!;
     this.heelFill = parent.querySelector('#heelfill')!;
+    this.heelPanel = parent.querySelector('.heel')!;
     this.heelWord = parent.querySelector('#heelword')!;
+    this.pointName = parent.querySelector('#dial-point')!;
+    this.bands = parent.querySelectorAll('#dial [data-point]');
     this.sailorFill = parent.querySelector('#sailorfill')!;
     this.sailorWord = parent.querySelector('#sailorword')!;
     this.link = parent.querySelector('#link')!;
@@ -225,6 +274,20 @@ export class Hud {
   /** A connected pad is driving. Hide the desktop key chips and the old gauge captions. */
   setPadActive(active: boolean): void {
     this.root.classList.toggle('pad-on', active);
+  }
+
+  setHudMode(mode: 'minimal' | 'full'): void {
+    this.hudMode = mode;
+  }
+
+  /** The heel lesson, or a lean past the threshold, keeps the thin bar readable. */
+  setHeelPinned(pinned: boolean): void {
+    this.heelPinned = pinned;
+  }
+
+  /** Menu/View line. Hidden after a few seconds, brought back while paused. */
+  setLegendVisible(show: boolean): void {
+    this.legend.classList.toggle('legend-hide', !show);
   }
 
   setTime(mode: 'day' | 'golden' | 'dusk'): void {
@@ -298,10 +361,18 @@ export class Hud {
     const hdg = ((s.heading * RAD) % 360 + 360) % 360;
     this.heading.textContent = `${kn.toFixed(1)} kn · heading ${hdg.toFixed(0).padStart(3, '0')}`;
     const awa = s.awa * RAD;
-    this.windText.textContent = `AWA ${awa.toFixed(0)}° · ${(s.aws * KT).toFixed(1)} kn`;
+    this.windText.textContent = `${awa.toFixed(0)}° · ${(s.aws * KT).toFixed(1)} kn`;
     this.arrow.setAttribute('transform', `rotate(${-awa})`);
     this.trueMark.setAttribute('transform', `rotate(${-s.twa * RAD})`);
     this.dial.style.display = 'block';
+    const point = pointOfSail(s.twa);
+    this.pointName.textContent = point === 'no-go' ? 'No-go' : POINT_LABEL[point];
+    this.pointName.classList.toggle('nogo', point === 'no-go');
+    this.bands.forEach((band) => {
+      const on = band.getAttribute('data-point') === point;
+      band.setAttribute('opacity', on ? '1' : '0.4');
+      band.setAttribute('stroke-width', on ? '8' : '5');
+    });
     this.modeBtn.textContent = sim.assisted ? 'Assisted' : 'Full manual';
     this.modeBtn.classList.toggle('on', sim.assisted);
     this.qualityBtn.textContent = quality === 'high' ? 'High' : 'Low';
@@ -318,6 +389,8 @@ export class Hud {
     const heelDeg = s.heel * RAD;
     const heelPct = Math.max(0, Math.min(100, 50 + heelDeg));
     this.heelFill.style.width = `${heelPct}%`;
+    const showHeel = this.hudMode === 'full' || this.heelPinned || Math.abs(heelDeg) >= 10;
+    this.heelPanel.classList.toggle('dim', !showHeel);
     this.heelWord.textContent = s.capsized
       ? 'Capsized — righting'
       : `${heelDeg.toFixed(0)}° ${Math.abs(heelDeg) < 3 ? 'flat' : heelDeg > 0 ? 'starboard down' : 'port down'}`;
@@ -568,11 +641,11 @@ export function hintFor(sim: Simulation): { text: string; urgent: boolean } {
     return { text: 'Capsized. The boat will right itself in a few seconds. Ease the sheet, and do not stay hiked out in a lull.', urgent: true };
   }
   if (s.inIrons) {
-    return { text: 'In irons — you are drifting backwards. Push the stick the other way. Reverse rudder will push the bow off the wind, then sheet in.', urgent: true };
+    return { text: 'In irons, drifting backwards. Push the stick the other way so the bow falls off, then sheet in.', urgent: true };
   }
   if (sim.assisted && sideChangeDue(s)) {
     return {
-      text: 'Change sides now. B moves you in across the boat, then A hikes you out. Too early heels the boat onto the new leeward and slows you; too late and you heel and stall.',
+      text: 'Change sides now. B moves you across, then A hikes you out. Too early or too late, and you heel and stall.',
       urgent: true,
     };
   }
