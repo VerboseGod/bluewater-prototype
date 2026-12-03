@@ -738,6 +738,27 @@ button.ghost.on { color: var(--amber); border-color: rgba(255, 193, 77, 0.7); }
 }
 .prompt { display: inline-flex; align-items: center; gap: 8px; font-size: 28px; }
 .prompt-bar .glyph { font-size: 28px; min-height: 28px; }
+.hint.persist {
+  position: absolute;
+  left: 5vw;
+  right: calc(5vw + 168px);
+  bottom: 5vh;
+  top: auto;
+  max-width: none;
+  width: auto;
+  margin: 0;
+  z-index: 3;
+  padding: 6px 12px 7px;
+  border-radius: 14px;
+  background: rgba(6, 16, 24, 0.9);
+  font-size: 22px;
+  line-height: 1.15;
+}
+.hint.persist .hint-line,
+.hint.persist .hint-gloss { display: block; }
+.hint.persist .hint-line { font-size: 22px; font-weight: 650; line-height: 1.15; }
+.hint.persist .hint-gloss { margin-top: 2px; font-size: 18px; font-weight: 650; line-height: 1.15; }
+#app:has(.hint.persist) #prompt-bar { visibility: hidden; }
 .diagram-list {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -759,6 +780,8 @@ html[data-text="large"] .lede,
 html[data-text="large"] .coach-line { font-size: 40px; }
 html[data-text="large"] .coach-gloss { font-size: 24px; }
 html[data-text="large"] .wheel-note { font-size: 18px; }
+html[data-text="large"] .hint.persist .hint-line { font-size: 28px; }
+html[data-text="large"] .hint.persist .hint-gloss { font-size: 22px; }
 html[data-text="large"] .ux-row, html[data-text="large"] .learn-row b { font-size: 44px; }
 
 @media (max-width: 800px) {
@@ -833,7 +856,8 @@ html[data-hud="minimal"] .bar { height: 6px; margin-top: 4px; }
 html[data-hud="minimal"] .heel.dim { opacity: 0.22; }
 html[data-hud="minimal"] #boat-status,
 html[data-hud="minimal"] #prompt-bar { display: none; }
-html[data-hud="minimal"] .hint {
+html[data-hud="minimal"] .hint,
+html[data-hud="minimal"] .hint.persist {
   position: absolute;
   left: calc(5vw + 256px);
   right: calc(5vw + 176px);

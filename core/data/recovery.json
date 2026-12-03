@@ -1,0 +1,21 @@
+{
+  "boardSeconds": 1.5,
+  "boardSecondsAssist": 0.9,
+  "liftSeconds": 2.6,
+  "liftSecondsAssist": 1.8,
+  "sinkSeconds": 4.8,
+  "assistFallbackSeconds": 20,
+  "stickBack": 0.55,
+  "stickBackAssist": 0.28,
+  "easedSheet": 0.2,
+  "lines": {
+    "swim": "Capsized. Hold A to climb onto the centreboard.",
+    "lift": "Pull LS back and hold to lean back and lift the sail.",
+    "in": "Climb back in: press A."
+  },
+  "gloss": {
+    "swim": "Centreboard = the fin under the boat",
+    "lift": "",
+    "in": ""
+  }
+}

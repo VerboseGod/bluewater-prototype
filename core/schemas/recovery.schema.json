@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bluewater.local/schemas/recovery.schema.json",
+  "title": "Dinghy capsize recovery",
+  "description": "Timings and prompt lines for the single-handed centreboard recovery. Seconds. Stick values are 0..1 of a pulled-back left stick.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "boardSeconds", "boardSecondsAssist", "liftSeconds", "liftSecondsAssist", "sinkSeconds",
+    "assistFallbackSeconds", "stickBack", "stickBackAssist", "easedSheet", "lines", "gloss"
+  ],
+  "properties": {
+    "boardSeconds": { "type": "number", "description": "Hold A this long to climb onto the centreboard" },
+    "boardSecondsAssist": { "type": "number", "description": "Shorter hold in Assisted" },
+    "liftSeconds": { "type": "number", "description": "Hold the stick back this long to bring the mast up" },
+    "liftSecondsAssist": { "type": "number", "description": "Shorter pull in Assisted" },
+    "sinkSeconds": { "type": "number", "description": "Time for a full sink-back if the stick is released" },
+    "assistFallbackSeconds": { "type": "number", "description": "Assisted only. No input for this long and the boat rights itself" },
+    "stickBack": { "type": "number", "description": "Left stick Y, pulled back, that counts as leaning" },
+    "stickBackAssist": { "type": "number" },
+    "easedSheet": { "type": "number", "description": "Sheet is eased to at most this once the boat is up. 0 is fully out" },
+    "lines": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["swim", "lift", "in"],
+      "properties": {
+        "swim": { "type": "string" },
+        "lift": { "type": "string" },
+        "in": { "type": "string" }
+      }
+    },
+    "gloss": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["swim", "lift", "in"],
+      "properties": {
+        "swim": { "type": "string" },
+        "lift": { "type": "string" },
+        "in": { "type": "string" }
+      }
+    }
+  }
+}

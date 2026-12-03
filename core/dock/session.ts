@@ -1,6 +1,7 @@
 import type { ScenarioInput as InputState } from '../input';
 import { KT } from '../sim/math';
 import { waterSpeed } from '../sim/lowspeed';
+import { freshRecovery } from '../recovery';
 import { Simulation, type BoatState } from '../sim/sim';
 import { AnchorRig } from './anchor';
 import { resolveContact, type ImpactClass } from './contact';
@@ -161,6 +162,7 @@ export class DockSession {
     sim.boomRate = 0;
     sim.planing = false;
     sim.capsized = false;
+    sim.recovery = freshRecovery();
     sim.wind.baseFrom = this.windFrom;
     this.applyTide();
     this.rig = new AnchorRig();

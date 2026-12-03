@@ -18,6 +18,9 @@ export function toBoatInput(input: InputState): BoatInput {
     sheetOut: input.sheetOut,
     hike: input.hike,
     moveIn: input.moveIn,
+    holdA: input.hike > 0.5,
+    pressA: !!input.confirmPressed || !!input.recoverPressed,
+    stickY: input.stickY ?? 0,
     anchor: input.anchorPressed,
     moor: input.moorPressed,
     scopeOut: input.scopeOut,
@@ -75,6 +78,10 @@ export interface InputState {
   backPressed?: boolean;
   /** First rising button this frame. The remap screen listens for it. */
   changedButton?: number | null;
+  /** Left stick Y. Positive is pulled back. Shift counts as fully back. */
+  stickY?: number;
+  /** Space pressed while the boat is up and waiting for the sailor. */
+  recoverPressed?: boolean;
 }
 
 const keys = new Set<string>();
@@ -144,6 +151,7 @@ export function readInput(): InputState {
   let confirmPressed = false;
   let backPressed = false;
   let changedButton: number | null = null;
+  let stickY = 0;
 
   if (pad && pad.connected) {
     usingGamepad = true;
@@ -186,6 +194,7 @@ export function readInput(): InputState {
     confirmPressed = actions.confirmPressed;
     backPressed = actions.backPressed;
     changedButton = actions.changedButton;
+    stickY = pad.axes[1] ?? 0;
   } else {
     prevDown = Array(16).fill(false);
     menuRepeat = freshRepeat();
@@ -208,6 +217,7 @@ export function readInput(): InputState {
     backPressed = backPressed || back;
   }
   if (!coopKeys && !menuKeys && keys.has('Space')) hike = Math.max(hike, 1);
+  if (keys.has('ShiftLeft') || keys.has('ShiftRight')) stickY = 1;
   if (!coopKeys && !menuKeys && (keys.has('KeyB') || keys.has('b'))) moveIn = Math.max(moveIn, 1);
   if (!coopKeys && keys.has('KeyJ')) orbitX -= 1;
   if (!coopKeys && keys.has('KeyL')) orbitX += 1;
@@ -249,6 +259,7 @@ export function readInput(): InputState {
     confirmPressed,
     backPressed,
     changedButton,
+    stickY,
   };
 }
 

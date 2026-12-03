@@ -15,6 +15,7 @@ import { Ocean } from './render/ocean';
 import { Marks, makeCoast } from './render/scenery';
 import { applySkyQuality, applyTimeOfDay, createSky, followBoat, setShadowStage, type SkyRig, type TimeOfDay } from './render/sky';
 import { controlsFromBoat, scenarioFromBoat } from '../core/input';
+import { recoveryGloss, recoveryLine } from '../core/recovery';
 import { coopOptions, openWaterOptions } from '../core/step';
 import scenarios from '../core/data/scenarios.json';
 import { wrapPi } from '../core/sim/math';
@@ -124,6 +125,8 @@ export class Game {
   private prevSheetIn = 0;
   private prevSheetOut = 0;
   private prevHike = 0;
+  /** Space or A rose while the boat was up and the sailor was still in the water. */
+  private recoverPress = false;
   private prevMove = 0;
 
   constructor(root: HTMLElement) {
@@ -356,13 +359,17 @@ export class Game {
     }
     this.applyInput(input, dt);
     this.draw(dt);
-    const hint = this.learn || this.coop || this.demo
-      ? { text: '', urgent: false }
-      : this.marina
-        ? this.marina.hint()
-        : this.dock
-          ? this.dock.hint()
-          : { text: '', urgent: false };
+    const phase = this.sim.snapshot.recoveryPhase;
+    const recovering = phase !== 'sailing' && !this.learn && !this.coop && !this.demo;
+    const hint = recovering
+      ? { text: recoveryLine(phase), urgent: true, gloss: recoveryGloss(phase), persist: true }
+      : this.learn || this.coop || this.demo
+        ? { text: '', urgent: false, gloss: '', persist: false }
+        : this.marina
+          ? { ...this.marina.hint(), gloss: '', persist: false }
+          : this.dock
+            ? { ...this.dock.hint(), gloss: '', persist: false }
+            : { text: '', urgent: false, gloss: '', persist: false };
     if (this.marina) {
       const strip = this.marina.strip();
       this.hud.setStrip(strip.text, strip.kind, !!strip.sticky);
@@ -370,7 +377,7 @@ export class Game {
       const strip = this.dock.strip();
       this.hud.setStrip(strip.text, strip.kind);
     } else this.hud.setStrip(null);
-    this.hud.render(this.sim, hint.text, hint.urgent, this.quality);
+    this.hud.render(this.sim, hint.text, hint.urgent, this.quality, hint.gloss, hint.persist);
     if (this.learn) {
       this.overlay.show(this.learn.view(sampleOf(this.sim.snapshot, this.sim.lastTackQuality)));
       this.ribbon.update(this.learn.ribbon);
@@ -481,6 +488,7 @@ export class Game {
             sheetOut: driven.sheetOut,
             hike: driven.hike,
             moveIn: driven.moveIn,
+            recoverPressed: this.recoverPress,
           };
           this.sim.step(this.step, this.stick ?? controlsFromBoat(toBoatInput(sailed)));
         }
@@ -511,9 +519,10 @@ export class Game {
     });
     if (this.harbour && this.dock) this.harbour.update(this.dock.view());
     if (this.herzliya && this.marina) this.herzliya.update(time);
-    this.boat.group.position.set(s.x, pose.y + (s.capsized ? 0.05 : 0), s.y);
+    const onSide = s.recoveryPhase === 'swim' || s.recoveryPhase === 'lift';
+    this.boat.group.position.set(s.x, pose.y + (onSide ? -0.45 : 0), s.y);
     this.boat.group.rotation.set(0, -s.heading, 0);
-    this.boat.group.rotateX(-s.heel - pose.roll + (s.capsized ? s.capsizeSide * 1.15 : 0));
+    this.boat.group.rotateX(-s.recoveryHeel - pose.roll);
     this.boat.group.rotateZ(pose.pitch);
     this.boat.update(s, s.rudder);
     const shake = s.shake;
@@ -569,6 +578,7 @@ export class Game {
     const behind = s.heading + Math.PI + orbit;
     const dest = new Vector3();
     const look = new Vector3(s.x, waterY + 1.15, s.y);
+    const recovering = s.recoveryPhase !== 'sailing' && !this.dock && !this.marina && !this.reel && !this.overview && !this.lockShot;
     if (this.camMode === 'top') {
       dest.set(s.x, waterY + 36, s.y + 0.2);
       look.set(s.x, waterY, s.y);
@@ -591,14 +601,24 @@ export class Game {
       look.y = waterY + (this.dock ? 1.1 : 1.35);
       this.camera.up.set(0, 1, 0);
     }
-    const chaseFollow = this.coop ? 9 : 2.8;
-    const posK = 1 - Math.exp(-dt * (this.camMode === 'cinema' ? 1.45 : chaseFollow));
-    const lookK = 1 - Math.exp(-dt * (this.camMode === 'cinema' ? 2.1 : this.coop ? 12 : 4.4));
+    if (recovering) {
+      const fx = Math.cos(s.heading);
+      const fz = Math.sin(s.heading);
+      const sx = Math.sin(s.heading);
+      const sz = -Math.cos(s.heading);
+      const board = s.capsizeSide < 0 ? 1 : -1;
+      dest.set(s.x + sx * board * 13 + fx * 4, waterY + 6.2, s.y + sz * board * 13 + fz * 4);
+      look.set(s.x, waterY + 1.4, s.y);
+      this.camera.up.set(0, 1, 0);
+    }
+    const chaseFollow = recovering ? 5.5 : this.coop ? 9 : 2.8;
+    const posK = 1 - Math.exp(-dt * (this.camMode === 'cinema' && !recovering ? 1.45 : chaseFollow));
+    const lookK = 1 - Math.exp(-dt * (recovering ? 6 : this.camMode === 'cinema' ? 2.1 : this.coop ? 12 : 4.4));
     this.camPos.lerp(dest, posK);
     this.smooth.lerp(look, lookK);
     this.camera.position.copy(this.camPos);
     this.camera.lookAt(this.smooth);
-    if (this.camMode !== 'top') {
+    if (this.camMode !== 'top' && !recovering) {
       const gain = this.camMode === 'cockpit' ? 0.48 : this.camMode === 'cinema' ? 0.22 : 0.14;
       this.camera.rotateZ(-s.heel * gain);
     }
@@ -1032,16 +1052,19 @@ export class Game {
       this.prevSheetOut = input.sheetOut;
       this.prevHike = input.hike;
       this.prevMove = input.moveIn;
+      this.recoverPress = false;
       return;
     }
     const rose = (now: number, prev: number) => now > 0.45 && prev <= 0.45;
-    if (input.confirmPressed && this.settings.assist === 'assisted' && !this.learn && !this.coop && !this.dock && !this.marina) {
+    const aboard = this.sim.snapshot.recoveryPhase === 'sailing';
+    this.recoverPress = this.sim.snapshot.recoveryPhase === 'in' && rose(input.hike, this.prevHike);
+    if (input.confirmPressed && this.settings.assist === 'assisted' && aboard && !this.learn && !this.coop && !this.dock && !this.marina) {
       this.tackSide = Math.sign(this.sim.snapshot.twa) || this.tackSide || 1;
       this.tackUntil = this.sim.time + 2.6;
       this.say('Tacking...');
     } else if (rose(input.sheetOut, this.prevSheetOut)) this.say('Sheet eased');
     else if (rose(input.sheetIn, this.prevSheetIn)) this.say('Trimming in');
-    else if (rose(input.hike, this.prevHike)) this.say('Hiking out');
+    else if (rose(input.hike, this.prevHike) && aboard) this.say('Hiking out');
     else if (rose(input.moveIn, this.prevMove)) this.say('Moving in');
     else if (input.windPressed) this.say('Wind changed');
     else if (input.moorPressed) this.say('Mooring line');
@@ -1131,7 +1154,7 @@ export class Game {
 
   private paintShell(): void {
     const s = this.sim.snapshot;
-    const kn = Math.max(0, s.vFwd) * KT;
+    const kn = (s.recoveryPhase === 'sailing' ? Math.max(0, s.vFwd) : s.speed) * KT;
     const showStatus = this.shell.screen === 'play' && !this.learn;
     this.shell.setStatus(boatReadout({
       twa: s.twa,
