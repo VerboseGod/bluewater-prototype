@@ -47,6 +47,7 @@ describe('core stays engine-free', () => {
   it('ships a schema beside each content file', () => {
     const pairs: [string, string][] = [
       ['data/boat.json', 'schemas/boat.schema.json'],
+      ['data/recovery.json', 'schemas/recovery.schema.json'],
       ['data/lessons.json', 'schemas/lessons.schema.json'],
       ['data/coaching.json', 'schemas/coaching.schema.json'],
       ['data/scenarios.json', 'schemas/scenarios.schema.json'],

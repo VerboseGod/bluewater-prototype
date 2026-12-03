@@ -5,6 +5,7 @@ import { ASSUMPTIONS, BATHY_CREDIT, OSM_CREDIT } from '../core/harbour/credits';
 import type { HarbourReport } from '../core/harbour/session';
 import type { HarbourWorld } from '../core/harbour/world';
 import { POINT_LABEL, pointOfSail } from '../core/learn/model';
+import { recoveryLine } from '../core/recovery';
 import { KT, RAD } from '../core/sim/math';
 import { sailorStation, windwardSign, type ManeuverMark, type Simulation, type TrackPoint } from '../core/sim/sim';
 
@@ -109,6 +110,8 @@ export class Hud {
   private placesPop: HTMLElement;
   private timeLabel: HTMLElement;
   private hintText = '';
+  private hintGloss = '';
+  private hintPersist = false;
   private hintAt = 0;
   onToggleMode: () => void = () => undefined;
   onToggleQuality: () => void = () => undefined;
@@ -354,9 +357,9 @@ export class Hud {
     this.fps.textContent = fps > 0 ? `${Math.round(fps)} fps` : '';
   }
 
-  render(sim: Simulation, hint: string, urgent: boolean, quality: string): void {
+  render(sim: Simulation, hint: string, urgent: boolean, quality: string, gloss = '', persist = false): void {
     const s = sim.snapshot;
-    const kn = Math.max(0, s.vFwd) * KT;
+    const kn = (s.recoveryPhase === 'sailing' ? Math.max(0, s.vFwd) : s.speed) * KT;
     this.speed.textContent = kn.toFixed(1);
     const hdg = ((s.heading * RAD) % 360 + 360) % 360;
     this.heading.textContent = `${kn.toFixed(1)} kn · heading ${hdg.toFixed(0).padStart(3, '0')}`;
@@ -384,35 +387,65 @@ export class Hud {
     const waiting = s.speed < 0.35 && s.sail === 'stalled' && !s.inIrons;
     const word = s.inIrons ? 'In irons' : waiting ? 'Waiting' : s.sail === 'aback' ? 'Aback' : s.sail[0].toUpperCase() + s.sail.slice(1);
     const braking = s.rudderStalled && Math.abs(s.rudder) > 0.55;
-    this.sheetWord.textContent = word + (s.planing ? ' · planing' : '') + (braking ? ' · rudder braking' : '');
-    this.sheetWord.className = `state-word ${waiting ? '' : s.inIrons ? 'luffing' : s.sail}`;
+    const onSide = s.recoveryPhase === 'swim' || s.recoveryPhase === 'lift';
+    this.sheetWord.textContent = onSide
+      ? 'Sail on the water'
+      : word + (s.planing ? ' · planing' : '') + (braking ? ' · rudder braking' : '');
+    this.sheetWord.className = `state-word ${onSide || waiting ? '' : s.inIrons ? 'luffing' : s.sail}`;
     const heelDeg = s.heel * RAD;
     const heelPct = Math.max(0, Math.min(100, 50 + heelDeg));
     this.heelFill.style.width = `${heelPct}%`;
-    const showHeel = this.hudMode === 'full' || this.heelPinned || Math.abs(heelDeg) >= 10;
+    const showHeel = this.hudMode === 'full' || this.heelPinned || Math.abs(heelDeg) >= 10 || s.recoveryPhase !== 'sailing';
     this.heelPanel.classList.toggle('dim', !showHeel);
-    this.heelWord.textContent = s.capsized
-      ? 'Capsized — righting'
-      : `${heelDeg.toFixed(0)}° ${Math.abs(heelDeg) < 3 ? 'flat' : heelDeg > 0 ? 'starboard down' : 'port down'}`;
+    this.heelWord.textContent = s.recoveryPhase === 'swim' || s.recoveryPhase === 'lift'
+      ? 'Capsized'
+      : s.recoveryPhase === 'in'
+        ? 'Head to wind'
+        : `${heelDeg.toFixed(0)}° ${Math.abs(heelDeg) < 3 ? 'flat' : heelDeg > 0 ? 'starboard down' : 'port down'}`;
     const windward = windwardSign(s.awa, s.twa);
     const station = sailorStation(s.crew, windward);
-    const stationWord =
-      station === 'hiked' ? 'Hiked out' : station === 'rail' ? 'Windward rail' : station === 'in' ? 'Sitting in' : 'To leeward';
+    const stationWord = s.recoveryPhase === 'swim'
+      ? 'In the water'
+      : s.recoveryPhase === 'lift'
+        ? 'On the centreboard'
+        : s.recoveryPhase === 'in'
+          ? 'Alongside'
+          : station === 'hiked' ? 'Hiked out' : station === 'rail' ? 'Windward rail' : station === 'in' ? 'Sitting in' : 'To leeward';
     this.sailorWord.textContent = stationWord;
     this.sailorWord.className = `state-word ${station === 'leeward' ? 'luffing' : 'trimmed'}`;
     const along = s.crew * windward;
     const sailorPct = Math.max(0, Math.min(100, ((along + 0.45) / 1.5) * 100));
     this.sailorFill.style.width = `${sailorPct}%`;
-    if (hint !== this.hintText) {
+    if (hint !== this.hintText || gloss !== this.hintGloss || persist !== this.hintPersist) {
       this.hintText = hint;
+      this.hintGloss = gloss;
+      this.hintPersist = persist;
       this.hintAt = performance.now();
+      this.paintHint(hint, gloss, persist);
     }
-    const opacity = hintOpacity(performance.now() - this.hintAt, urgent, hint);
-    this.hint.textContent = hint;
+    const opacity = persist ? (hint ? 1 : 0) : hintOpacity(performance.now() - this.hintAt, urgent, hint);
     this.hint.classList.toggle('urgent', urgent);
+    this.hint.classList.toggle('persist', persist && hint.length > 0);
     this.hint.style.opacity = opacity.toFixed(3);
     this.hint.style.visibility = opacity > 0.02 ? 'visible' : 'hidden';
     this.fadeStrip();
+  }
+
+  private paintHint(hint: string, gloss: string, persist: boolean): void {
+    this.hint.replaceChildren();
+    if (!persist) {
+      this.hint.textContent = hint;
+      return;
+    }
+    const line = document.createElement('span');
+    line.className = 'hint-line';
+    line.textContent = hint;
+    this.hint.append(line);
+    if (!gloss) return;
+    const note = document.createElement('span');
+    note.className = 'hint-gloss';
+    note.textContent = gloss;
+    this.hint.append(note);
   }
 
   private fadeStrip(): void {
@@ -636,10 +669,11 @@ function boundsOf(pts: TrackPoint[], x: number, y: number): { minX: number; minY
 
 export function hintFor(sim: Simulation): { text: string; urgent: boolean } {
   const s = sim.snapshot;
-  if (sim.time > 600 && !s.capsized && !s.inIrons) return { text: '', urgent: false };
-  if (s.capsized) {
-    return { text: 'Capsized. The boat will right itself in a few seconds. Ease the sheet, and do not stay hiked out in a lull.', urgent: true };
+  if (s.recoveryPhase !== 'sailing' || s.capsized) {
+    const phase = s.recoveryPhase !== 'sailing' ? s.recoveryPhase : 'swim';
+    return { text: recoveryLine(phase), urgent: true };
   }
+  if (sim.time > 600 && !s.inIrons) return { text: '', urgent: false };
   if (s.inIrons) {
     return { text: 'In irons, drifting backwards. Push the stick the other way so the bow falls off, then sheet in.', urgent: true };
   }

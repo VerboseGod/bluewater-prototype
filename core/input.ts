@@ -39,6 +39,12 @@ export interface BoatInput {
   cycleWind: boolean;
   /** Toggle the light dock tide. Edge, one step. */
   toggleTide: boolean;
+  /** A held. Capsize recovery. Sailing does not read it. */
+  holdA?: boolean;
+  /** A pressed this step. Climb back in. */
+  pressA?: boolean;
+  /** Left stick Y. Positive is pulled back. */
+  stickY?: number;
 }
 
 export function neutralInput(): BoatInput {
@@ -85,6 +91,9 @@ export function controlsFromBoat(input: BoatInput): Controls {
     sheetOut: input.sheetOut,
     hike: input.hike,
     moveIn: input.moveIn,
+    holdA: input.holdA,
+    pressA: input.pressA,
+    stickY: input.stickY,
   };
 }
 

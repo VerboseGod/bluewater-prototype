@@ -1,5 +1,5 @@
 {
-  "capsize": "Capsized. Ease with {lt} and wait for the boat to right.",
+  "capsize": "Capsized. Hold A to climb onto the centreboard.",
   "byTheLee": [
     "By the lee. The wind is on the same side as the boom, and it can gybe itself.",
     "Still by the lee. Steer so the wind comes back onto the windward quarter."
@@ -48,7 +48,7 @@
     "pointsOk": "You visited the points of sail. Close-hauled is toward the wind, a reach is across it, a run is away.",
     "stop": "Lying-to. The sail is luffing and the boat has stopped. Bear away when you want to sail again.",
     "irons": "Out of irons. The bow fell off, the sail filled, and you have drive again.",
-    "capsize": "If you capsize, ease the sheet and stay with the boat. It floats. Do not swim for shore.",
+    "capsize": "Climb onto the centreboard, lean back, and the boat comes up head to wind. Climb in. Do not swim for shore.",
     "card": "Read it once before you need it. The boat will still be here."
   }
 }

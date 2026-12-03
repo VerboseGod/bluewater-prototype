@@ -29,7 +29,7 @@
     { "terms": ["depowered"], "say": "Depowered = the sail is let out so it stops pulling hard" },
     { "terms": ["fend off"], "say": "Fend off = push the boat off with your hands or feet. Never do that" },
     { "terms": ["makes fast", "made fast"], "say": "Made fast = tied on, so the boat stays put" },
-    { "terms": ["centreboard"], "say": "Centreboard = the fin under the boat. Stand on it to pull the boat upright" },
+    { "terms": ["centreboard"], "say": "Centreboard = the fin under the boat" },
     { "terms": ["tiller"], "say": "Tiller = the stick that steers the boat" },
     { "terms": ["boom"], "say": "Boom = the pole along the bottom of the sail" },
     { "terms": ["beam"], "say": "Beam = the side of the boat" },
@@ -256,26 +256,26 @@
     {
       "id": "capsize",
       "title": "Capsize (extra)",
-      "goal": "Know why a dinghy capsizes, and what you do when it does.",
-      "blurb": "Extra. Ease the sheet. Stay with the boat.",
+      "goal": "Right the boat the single-handed way: centreboard, lean back, climb in.",
+      "blurb": "Extra. Climb the centreboard and pull the boat up.",
       "steps": [
         {
-          "id": "why",
+          "id": "board",
           "gate": "shown",
           "hold": 2.2,
-          "say": "A capsize comes from too much sail, a hike held through a lull, or a gybe that rolls you. Ease the sheet early."
+          "say": "The boat is over and the sail is flat on the water. Hold {a} to climb onto the centreboard."
         },
         {
-          "id": "do",
+          "id": "lift",
           "gate": "shown",
           "hold": 2.2,
-          "say": "If you capsize, stay with the boat. It floats. Climb onto the centreboard and right it. Do not swim for shore."
+          "say": "Pull {ls} back and hold to lean back and lift the sail. Let go early and it sinks back. The boat comes up head to wind, slow, with the sheet eased."
         },
         {
-          "id": "after",
+          "id": "in",
           "gate": "shown",
           "hold": 2.2,
-          "say": "Once it is up, bail, count the crew, and sail only when everyone is back aboard."
+          "say": "Climb back in: press {a}. Sail once you are aboard. In Assisted, if you do nothing for a while, the boat rights itself. Do not swim for shore."
         }
       ]
     },

@@ -41,7 +41,7 @@ export function boatReadout(boat: BoatFacts): BoatReadout {
     return {
       point: 'Capsized',
       sail: 'Too much sail, or you stayed hiked out. Ease the sheet and stay with the boat.',
-      line: `${speed} · the boat will right itself. Do not swim away from it.`,
+      line: `${speed} · Do not swim away from it.`,
     };
   }
   if (boat.grounded) {

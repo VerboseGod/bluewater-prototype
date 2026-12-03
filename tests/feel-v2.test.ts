@@ -28,7 +28,10 @@ describe('feel pass 2', () => {
       const windward = windwardSign(sim.snapshot.awa, sim.snapshot.twa);
       const crew = place === 'hike' ? windward * 1 : place === 'lee' ? -windward * 0.3 : 0;
       for (let i = 0; i < 60 * 16; i++) hold(sim, heading, crew, { rudder: 0, sheetIn: 0, sheetOut: 0, hike: 0, moveIn: 0 });
-      return Math.max(0, sim.snapshot.vFwd) * KT;
+      // A full hike in this air capsizes to windward and stays over until the sailor
+      // recovers. Water speed is what is left. Forward speed is not being sailed.
+      const moving = sim.capsized ? sim.snapshot.speed : Math.max(0, sim.snapshot.vFwd);
+      return moving * KT;
     };
     const hiked = speed('hike');
     const sitting = speed('in');

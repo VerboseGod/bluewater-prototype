@@ -104,6 +104,7 @@ Open water uses a 5.66 m/s true wind (about 11 kn) from the north unless a scena
 | File | Schema | What it is |
 | --- | --- | --- |
 | `core/data/boat.json` | `core/schemas/boat.schema.json` | Hull, rig, sailor, planing, capsize coefficients |
+| `core/data/recovery.json` | `core/schemas/recovery.schema.json` | Capsize recovery timings and the three prompt lines |
 | `core/data/lessons.json` | `core/schemas/lessons.schema.json` | Six lessons: titles, goals, steps, gates, hold times |
 | `core/data/coaching.json` | `core/schemas/coaching.schema.json` | Struggle lines and debrief sentences |
 | `core/data/scenarios.json` | `core/schemas/scenarios.schema.json` | Open-water start, dock geometry, learn launches, co-op marks, harbour winds |

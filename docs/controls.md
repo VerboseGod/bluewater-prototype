@@ -50,6 +50,16 @@ Keyboard, for a desk, not the television:
 
 Assisted trims the sail for you. Manual trim is in Settings, and it unlocks after the three-step intro. The intro is steer, then trim, then tack. B skips it.
 
+## Capsize
+
+The sail lies flat on the water. The prompt strip shows one line, and a plain-language gloss under it when the line uses a sailing word.
+
+1. Hold A for about a second and a half. The sailor climbs onto the centreboard. Centreboard = the fin under the boat. Space does this on a keyboard.
+2. Pull the left stick back and hold it. The sailor leans back and the mast comes up over about two or three seconds. Let go early and it sinks back slowly. Shift does this on a keyboard.
+3. The boat comes up head to wind, slow, with the sheet eased. Press A to climb back in. Then you are sailing.
+
+Assisted uses the same three steps, with a shorter hold and a lighter pull on the stick. If you give it no input for 20 seconds, it rights itself so you are not stuck. Manual waits for you.
+
 ## What was wrong
 
 These are the bindings that were dead, duplicated, or did something other than the words on screen.
@@ -65,7 +75,7 @@ These are the bindings that were dead, duplicated, or did something other than t
 
 ## Exceptions
 
-- **A** selects in a menu, tacks on a press while Assisted, and hikes while held. Manual trim has no tack on A. You steer through the wind.
+- **A** selects in a menu, tacks on a press while Assisted, and hikes while held. Manual trim has no tack on A. You steer through the wind. While the boat is capsized, holding A climbs onto the centreboard and a press climbs back in. It does not tack until you are aboard.
 - **B** goes back in a menu and moves the sailor while sailing.
 - **D-pad** moves a menu, changes the camera while sailing, and pays the rode or paddles in the dock and the harbour.
 - **LB** cycles the wind only in Docking and Harbour. It does nothing in open water, on purpose, so it is not a secret mode change.
@@ -75,5 +85,7 @@ These are the bindings that were dead, duplicated, or did something other than t
 ## Lessons
 
 Wind and no-go zone, Stopping (lying-to), Beam reach, Points of sail, Tack, Out of irons, Return to the pontoon. Gybe and Capsize are extras, then Safety, Man overboard, and Right of way. Progress is stored by lesson id in `bluewater.learn.v1`, so an older save still marks the lessons you finished. New lessons start undone.
+
+Capsize teaches the recovery in order: hold A and climb onto the centreboard, pull the left stick back to lift the sail, then press A to climb in. The same lines are on the prompt strip if you capsize while sailing.
 
 Beam reach starts already moving, with the wind on the side of the boat and the sail let out so it flaps. A sailing word in the coach line has a shorter plain-language line under it. In Beam reach, Points of sail, and Tack, sitting pointed too close to the wind for about a second says which way to push the stick, away from the wind arrow. Getting stuck facing the wind speaks after about two and a half seconds, in every lesson.

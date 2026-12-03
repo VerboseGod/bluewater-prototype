@@ -6,6 +6,7 @@ import type { ScenarioInput as InputState } from '../input';
 import scenarios from '../data/scenarios.json';
 import { headingFwd, KT, wrapPi } from '../sim/math';
 import { boomForSheet } from '../sim/sail';
+import { freshRecovery } from '../recovery';
 import { Simulation } from '../sim/sim';
 import { collideSolids } from './collide';
 import { advanceCourse, initialCourse, type CourseState, type HarbourPhase } from './course';
@@ -127,6 +128,7 @@ export class HarbourSession {
     sim.boomRate = 0;
     sim.planing = false;
     sim.capsized = false;
+    sim.recovery = freshRecovery();
     sim.wind.baseFrom = this.windFrom;
     sim.wind.baseSpeed = HARBOUR_WIND_MS;
     this.course = initialCourse();

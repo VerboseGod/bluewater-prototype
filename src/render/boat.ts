@@ -181,7 +181,11 @@ export class DinghyView {
     }
     // Crew is starboard-positive. Mesh +z is the positive-awa side, so the pose flips it.
     // Out on the rail the torso hikes; sitting in or to leeward stays nearer the cockpit.
-    if (this.pair && !s.capsized) {
+    if (s.recoveryPhase !== 'sailing') {
+      this.helmBody.visible = false;
+      this.crewBody.visible = false;
+      this.poseRecovery(this.sailor, this.torso, s);
+    } else if (this.pair && !s.capsized) {
       this.sailor.visible = false;
       this.poseSailor(this.helmBody, this.helmTorso, this.pair.helm, -0.85);
       this.poseSailor(this.crewBody, this.crewTorso, this.pair.crew, 0.2);
@@ -191,6 +195,32 @@ export class DinghyView {
       this.poseSailor(this.sailor, this.torso, s.crew, -0.15);
       this.sailor.visible = !s.capsized;
     }
+  }
+
+  /**
+   * Swim, stand on the centreboard, lean back, then wait beside the cockpit.
+   * The boat roll turns the board up out of the water; the pose stays in hull space.
+   */
+  private poseRecovery(root: Group, torso: Group, s: SimSnapshot): void {
+    const side = s.capsizeSide < 0 ? -1 : 1;
+    root.visible = true;
+    if (s.recoveryPhase === 'in') {
+      root.position.set(-0.4, 0.38, -side * 0.9);
+      root.rotation.set(0.7, 0, side * 0.35);
+      torso.rotation.set(0, 0, 0);
+      return;
+    }
+    const climb = s.recoveryPhase === 'swim' ? s.recoveryBoard : 1;
+    const lean = s.recoveryPhase === 'lift' ? s.recoveryLift : 0;
+    root.position.set(
+      0.5 + (0.02 - 0.5) * climb,
+      0.15 + (-0.62 - lean * 0.3 - 0.15) * climb,
+      -side * 0.4 * (1 - climb),
+    );
+    const stand = side * (Math.PI / 2);
+    const lie = side * 1.2;
+    root.rotation.set(lie + (stand - lie) * climb - side * lean * 0.7, 0, 0);
+    torso.rotation.set(-lean * 0.45, 0, 0);
   }
 
   private poseSailor(root: Group, torso: Group, starboard: number, along: number): void {

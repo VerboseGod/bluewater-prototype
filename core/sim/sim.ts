@@ -24,7 +24,6 @@ import {
   MAX_RUDDER,
   PLANING_OFF,
   PLANING_ONSET,
-  RECOVERY_TIME,
   RHO_AIR,
   ROLL_DAMP,
   RUDDER_STALL,
@@ -38,6 +37,16 @@ import {
 } from './constants';
 import { hullForces, rudderForces } from './hydro';
 import { DEG, KT, headingFwd, headingStbd, passedAngle, smoothstep, wrapPi } from './math';
+import {
+  RECOVERY,
+  beginRecovery,
+  copyRecovery,
+  freshRecovery,
+  stepRecovery as advanceRecovery,
+  visualHeel,
+  type Recovery,
+  type RecoveryPhase,
+} from '../recovery';
 import { boomForSheet, sailForces, suggestedSheet, type SailMode } from './sail';
 import { apparentWind, WindField, type Gust, type WindSample } from './wind';
 import { sampleWater } from './water';
@@ -59,6 +68,12 @@ export interface Controls {
    * Omit it to keep the old "hike is always on the windward side" behaviour.
    */
   moveIn?: number;
+  /** A held. Capsize recovery climbs onto the centreboard. Sailing ignores it. */
+  holdA?: boolean;
+  /** A pressed this step. Climb back in after the boat is up. */
+  pressA?: boolean;
+  /** Left stick Y. Positive is pulled back (W3C). Recovery leans on this. */
+  stickY?: number;
 }
 
 export const NEUTRAL: Controls = { rudder: 0, sheetIn: 0, sheetOut: 0, hike: 0 };
@@ -119,6 +134,17 @@ export interface SimSnapshot {
   capsized: boolean;
   capsizeCount: number;
   capsizeSide: number;
+  /** `sailing` while the sailor is aboard. Otherwise a capsize recovery step. */
+  recoveryPhase: RecoveryPhase;
+  /** 0..1 climb onto the centreboard. */
+  recoveryBoard: number;
+  /** 0 = sail on the water, 1 = mast up. */
+  recoveryLift: number;
+  /**
+   * Heel the shell should draw. While sailing this is `heel`.
+   * While capsized it is the mast angle, π/2 flat on the water down to 0.
+   */
+  recoveryHeel: number;
   assisted: boolean;
   drive: number;
   side: number;
@@ -167,6 +193,8 @@ export interface BoatState {
   capsizeTimer: number;
   capsizeCount: number;
   capsizeSide: number;
+  /** Missing on older saved states. `applyState` fills a fresh recovery. */
+  recovery?: Recovery;
   time: number;
   timeLuffing: number;
   timeStalled: number;
@@ -246,6 +274,7 @@ export class Simulation {
   capsizeTimer = 0;
   capsizeCount = 0;
   capsizeSide = 0;
+  recovery: Recovery = freshRecovery();
 
   time = 0;
   timeLuffing = 0;
@@ -298,9 +327,10 @@ export class Simulation {
 
   /** One fixed tick. Pass 1/60 from the game loop. */
   step(dt: number, controls: Controls): void {
-    if (this.capsized) {
+    if (this.capsized && this.recovery.phase === 'sailing') this.recovery = beginRecovery();
+    if (this.capsized || this.recovery.phase !== 'sailing') {
       this.lastTackQuality = 0;
-      this.stepCapsize(dt);
+      this.stepRecovery(dt, controls);
       return;
     }
 
@@ -547,6 +577,7 @@ export class Simulation {
       this.capsizeCount += 1;
       this.capsizeSide = Math.sign(this.heel);
       this.planing = false;
+      this.recovery = beginRecovery();
       this.requestRumble(1, 0.8, 700);
     }
 
@@ -629,6 +660,7 @@ export class Simulation {
     this.heel = 0;
     this.heelRate = 0;
     this.capsized = false;
+    this.recovery = freshRecovery();
     this.planing = false;
     const windward = windwardSign(sign, sign);
     this.crew = windward * 0.7;
@@ -656,10 +688,15 @@ export class Simulation {
     this.planing = false;
     this.capsized = false;
     this.capsizeTimer = 0;
+    this.recovery = freshRecovery();
     this.track.push({ x: Number.NaN, y: Number.NaN, t: this.time });
   }
 
-  private stepCapsize(dt: number): void {
+  /**
+   * Capsized drift is the same coast-down the timer used to run.
+   * The boat comes up only when the recovery says so.
+   */
+  private stepRecovery(dt: number, controls: Controls): void {
     this.time += dt;
     this.capsizeTimer += dt;
     this.vx *= Math.exp(-dt * 1.4);
@@ -667,18 +704,17 @@ export class Simulation {
     this.yawRate *= Math.exp(-dt * 2);
     this.x += this.vx * dt;
     this.y += this.vy * dt;
-    if (this.capsizeTimer >= RECOVERY_TIME) {
-      this.heel = 0;
-      this.heelRate = 0;
-      this.boomRate = 0;
-      this.boom *= 0.2;
-      this.vx *= 0.15;
-      this.vy *= 0.15;
-      this.yawRate = 0;
-      this.capsized = false;
-      this.sheet = Math.min(this.sheet, 0.35);
-    }
+    const result = advanceRecovery(this.recovery, {
+      holdA: !!controls.holdA,
+      pressA: !!controls.pressA,
+      stickY: controls.stickY ?? 0,
+      assisted: this.assisted,
+    }, dt);
+    this.recovery = result.recovery;
+    if (result.righted) this.applyRighting();
+    if (this.recovery.phase === 'in') this.holdHeadToWind();
     this.noteStats(dt, 0, this.wind.sample(this.x, this.y, this.time), 'luffing');
+    const view = this.recoveryView();
     this.snapshot = {
       ...this.snapshot,
       time: this.time,
@@ -690,6 +726,68 @@ export class Simulation {
       speed: Math.hypot(this.vx, this.vy),
       vx: this.vx,
       vy: this.vy,
+      ...view,
+    };
+    if (this.recovery.phase === 'in' || this.recovery.phase === 'sailing') {
+      const wind = this.wind.sample(this.x, this.y, this.time);
+      const twa = wrapPi(wind.from - this.heading);
+      const fwd = headingFwd(this.heading);
+      const stbd = headingStbd(this.heading);
+      this.snapshot = {
+        ...this.snapshot,
+        heading: this.heading,
+        sheet: this.sheet,
+        boom: this.boom,
+        heel: this.heel,
+        heelRate: this.heelRate,
+        yawRate: this.yawRate,
+        twa,
+        awa: twa,
+        sail: 'luffing',
+        capsized: this.capsized,
+        vFwd: this.vx * fwd.x + this.vy * fwd.y,
+        vStbd: this.vx * stbd.x + this.vy * stbd.y,
+        ...view,
+      };
+    }
+  }
+
+  /** Mast up, sheet eased, bow into the wind, almost stopped. */
+  private applyRighting(): void {
+    const wind = this.wind.sample(this.x, this.y, this.time);
+    this.heading = wind.from;
+    this.prevHeading = this.heading;
+    this.heel = 0;
+    this.heelRate = 0;
+    this.boomRate = 0;
+    this.boom *= 0.2;
+    this.vx *= 0.15;
+    this.vy *= 0.15;
+    this.yawRate = 0;
+    this.sheet = Math.min(this.sheet, RECOVERY.easedSheet);
+    this.capsized = false;
+    this.planing = false;
+  }
+
+  /** Stay head to wind until the sailor climbs back in. */
+  private holdHeadToWind(): void {
+    const wind = this.wind.sample(this.x, this.y, this.time);
+    this.heading = wind.from;
+    this.prevHeading = this.heading;
+    this.heel = 0;
+    this.heelRate = 0;
+    this.yawRate = 0;
+    this.sheet = Math.min(this.sheet, RECOVERY.easedSheet);
+    this.capsized = false;
+  }
+
+  private recoveryView(): Pick<SimSnapshot, 'recoveryPhase' | 'recoveryBoard' | 'recoveryLift' | 'recoveryHeel'> {
+    const phase = this.recovery.phase;
+    return {
+      recoveryPhase: phase,
+      recoveryBoard: this.recovery.board,
+      recoveryLift: this.recovery.lift,
+      recoveryHeel: phase === 'sailing' ? this.heel : visualHeel(phase, this.recovery.lift, this.capsizeSide),
     };
   }
 
@@ -826,6 +924,7 @@ export class Simulation {
       capsized: this.capsized,
       capsizeCount: this.capsizeCount,
       capsizeSide: this.capsizeSide,
+      ...this.recoveryView(),
       assisted: this.assisted,
       drive,
       side,
@@ -902,6 +1001,7 @@ export class Simulation {
       capsizeTimer: this.capsizeTimer,
       capsizeCount: this.capsizeCount,
       capsizeSide: this.capsizeSide,
+      recovery: { ...this.recovery },
       time: this.time,
       timeLuffing: this.timeLuffing,
       timeStalled: this.timeStalled,
@@ -957,6 +1057,7 @@ export class Simulation {
     this.capsizeTimer = state.capsizeTimer;
     this.capsizeCount = state.capsizeCount;
     this.capsizeSide = state.capsizeSide;
+    this.recovery = copyRecovery(state.recovery);
     this.time = state.time;
     this.timeLuffing = state.timeLuffing;
     this.timeStalled = state.timeStalled;

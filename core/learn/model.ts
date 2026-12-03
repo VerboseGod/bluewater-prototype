@@ -1,6 +1,7 @@
 import coaching from '../data/coaching.json';
 import lessonsFile from '../data/lessons.json';
 import scenarios from '../data/scenarios.json';
+import { recoveryLine, type RecoveryPhase } from '../recovery';
 import { DEG, RAD, wrapPi } from '../sim/math';
 import type { SailMode } from '../sim/sail';
 import type { SimSnapshot } from '../sim/sim';
@@ -82,6 +83,8 @@ export interface SailSample {
   speed: number;
   inIrons: boolean;
   capsized: boolean;
+  /** Set while a capsize recovery is in progress. Absent means not recovering. */
+  recoveryPhase?: RecoveryPhase;
   crew: number;
   boom: number;
   rudder: number;
@@ -105,6 +108,7 @@ export function sampleOf(s: SimSnapshot, tackQuality = 0): SailSample {
     speed: s.speed,
     inIrons: s.inIrons,
     capsized: s.capsized,
+    recoveryPhase: s.recoveryPhase,
     crew: s.crew,
     boom: s.boom,
     rudder: s.rudder,
@@ -282,8 +286,9 @@ function withSteer(template: string, twa: number): string {
 
 /** One coaching line. A longer struggle replaces it with the next line. */
 export function coachHint(lesson: LessonId, sample: SailSample, struggle: Struggle): Hint | null {
-  if (sample.capsized) {
-    return { id: 'capsize', level: 1, urgent: true, text: coaching.capsize };
+  if (sample.capsized || (sample.recoveryPhase && sample.recoveryPhase !== 'sailing')) {
+    const phase = sample.recoveryPhase && sample.recoveryPhase !== 'sailing' ? sample.recoveryPhase : 'swim';
+    return { id: 'capsize', level: 1, urgent: true, text: recoveryLine(phase) };
   }
   if ((lesson === 'gybe' || lesson === 'points') && struggle.byTheLee >= 0.8) {
     const level = struggle.byTheLee >= 2.2 ? 2 : 1;
