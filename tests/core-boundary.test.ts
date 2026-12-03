@@ -48,6 +48,7 @@ describe('core stays engine-free', () => {
     const pairs: [string, string][] = [
       ['data/boat.json', 'schemas/boat.schema.json'],
       ['data/recovery.json', 'schemas/recovery.schema.json'],
+      ['data/mob.json', 'schemas/mob.schema.json'],
       ['data/lessons.json', 'schemas/lessons.schema.json'],
       ['data/coaching.json', 'schemas/coaching.schema.json'],
       ['data/scenarios.json', 'schemas/scenarios.schema.json'],

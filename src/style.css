@@ -777,6 +777,20 @@ html[data-text="large"] .boat-status em,
 html[data-text="large"] .prompt-bar,
 html[data-text="large"] .hint,
 html[data-text="large"] .lede,
+#mob-mark {
+  position: absolute;
+  z-index: 3;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+  color: #ffb703;
+  font-size: 16px;
+  line-height: 22px;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
 html[data-text="large"] .coach-line { font-size: 40px; }
 html[data-text="large"] .coach-gloss { font-size: 24px; }
 html[data-text="large"] .wheel-note { font-size: 18px; }

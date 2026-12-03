@@ -16,6 +16,17 @@ import { Marks, makeCoast } from './render/scenery';
 import { applySkyQuality, applyTimeOfDay, createSky, followBoat, setShadowStage, type SkyRig, type TimeOfDay } from './render/sky';
 import { controlsFromBoat, scenarioFromBoat } from '../core/input';
 import { recoveryGloss, recoveryLine } from '../core/recovery';
+import {
+  beginMob,
+  mobClaimsPress,
+  mobGloss,
+  mobHint,
+  mobSay,
+  mobStepId,
+  stepMob,
+  type MobBoat,
+  type MobState,
+} from '../core/mob';
 import { coopOptions, openWaterOptions } from '../core/step';
 import scenarios from '../core/data/scenarios.json';
 import { wrapPi } from '../core/sim/math';
@@ -25,7 +36,8 @@ import { HarbourSession, type HarbourReport } from '../core/harbour/session';
 import { HerzliyaView } from './render/herzliya';
 import { Hud } from './hud';
 import { LearnDirector } from '../core/learn/director';
-import { LESSONS, launchFor, sampleOf, type DockView, type LessonLaunch } from '../core/learn/model';
+import { LESSONS, glossFor, launchFor, sampleOf, type DockView, type LessonLaunch } from '../core/learn/model';
+import { OverboardView } from './render/overboard';
 import { LearnOverlay } from './learn/overlay';
 import { pilotStick } from '../core/learn/pilot';
 import { attachKeyboard, readCoopKeys, readInput, readPads, rumble, setInputOptions, setPadLayout, toBoatInput, type InputState } from './input';
@@ -128,6 +140,9 @@ export class Game {
   /** Space or A rose while the boat was up and the sailor was still in the water. */
   private recoverPress = false;
   private prevMove = 0;
+  /** Free-sail man-overboard drill. The learn lesson keeps its own. */
+  private mob: MobState | null = null;
+  private overboard: OverboardView;
 
   constructor(root: HTMLElement) {
     const scenario = params.get('scenario');
@@ -178,7 +193,8 @@ export class Game {
     this.coopOverlay.onJoin = () => this.coop?.joinHuman();
     this.coopOverlay.onAi = () => this.coop?.joinAi();
     this.ribbon = new TrackRibbon();
-    this.scene.add(this.ocean.mesh, this.coast, this.marks.group, this.cues.group, this.wake.mesh, this.spray.mesh, this.boat.group, this.ribbon.mesh);
+    this.overboard = new OverboardView(root);
+    this.scene.add(this.ocean.mesh, this.coast, this.marks.group, this.cues.group, this.wake.mesh, this.spray.mesh, this.boat.group, this.ribbon.mesh, this.overboard.group);
     this.overlay.onConfirm = () => this.confirmLearn();
     this.overlay.onBack = () => this.backLearn();
     this.overlay.onPick = (index) => {
@@ -213,6 +229,11 @@ export class Game {
         this.enterOpen();
       },
       onChange: (settings) => this.applySettings(settings),
+      onPractise: () => {
+        this.paused = false;
+        this.hud.setPaused(false);
+        this.startMob();
+      },
     });
     this.applySettings(this.settings);
     attachKeyboard(window);
@@ -382,6 +403,18 @@ export class Game {
       this.overlay.show(this.learn.view(sampleOf(this.sim.snapshot, this.sim.lastTackQuality)));
       this.ribbon.update(this.learn.ribbon);
       this.hud.root.classList.toggle('picking-lesson', this.learn.phase === 'menu');
+    } else if (this.mob && this.mob.phase !== 'idle') {
+      const recovering = this.sim.snapshot.recoveryPhase !== 'sailing';
+      const say = recovering ? recoveryLine(this.sim.snapshot.recoveryPhase) : mobSay(this.mob);
+      this.overlay.showDrill({
+        title: 'Man overboard',
+        say,
+        gloss: recovering ? recoveryGloss(this.sim.snapshot.recoveryPhase) : mobGloss(say, glossFor(say)),
+        stepId: mobStepId(this.mob),
+        urgent: recovering || this.mob.failLeft > 0,
+      });
+      this.ribbon.clear();
+      this.hud.root.classList.remove('picking-lesson');
     } else {
       this.overlay.hide();
       this.ribbon.clear();
@@ -456,6 +489,7 @@ export class Game {
     if (!this.paused) {
       this.acc += dt * this.pace;
       let guard = 0;
+      let stepped = 0;
       const guardMax = this.coop ? 8 : this.pace > 1 ? 90 : this.reel ? 24 : 5;
       while (this.acc >= this.step && guard < guardMax) {
         let frameInput = this.stick ? { ...input, ...this.stick } : input;
@@ -496,8 +530,10 @@ export class Game {
         if (buzz) this.feel(buzz.strong, buzz.weak, buzz.ms);
         this.acc -= this.step;
         guard++;
+        stepped += this.step;
       }
       if (this.acc > this.step) this.acc = 0;
+      if (stepped > 0) this.stepMob(!!input.confirmPressed, stepped);
     }
   }
 
@@ -547,7 +583,11 @@ export class Game {
     this.sky.sky.material.uniforms.time.value = clock;
     followBoat(this.sky, s.x, s.y, this.marina ? 130 : 36);
     this.placeCamera(s, pose.y, dt);
+    this.paintOverboard(s, time);
     this.renderer.render(this.scene, this.camera);
+    const drill = this.liveMob();
+    const spot = drill?.object && !drill.passed ? drill.object : null;
+    this.overboard.placeMark(this.camera, spot ? spot.x : null, spot ? spot.y : null, this.shell.screen !== 'play');
   }
 
   private placeCamera(s: SimSnapshot, waterY: number, dt: number): void {
@@ -812,6 +852,7 @@ export class Game {
   private enterOpen(): void {
     this.clearCoop();
     this.closeLearn();
+    this.mob = null;
     this.dock = null;
     this.marina = null;
     this.pace = 1;
@@ -886,7 +927,10 @@ export class Game {
     if (this.acc > this.step) this.acc = 0;
     if (stepped <= 0) return;
     const added = this.sim.marks.length > marksBefore ? this.sim.marks[this.sim.marks.length - 1].type : null;
-    const phase = learn.tick(stepped, sampleOf(this.sim.snapshot, this.sim.lastTackQuality), this.dockGrade(), added);
+    const phase = learn.tick(stepped, sampleOf(this.sim.snapshot, this.sim.lastTackQuality), this.dockGrade(), added, {
+      pickup: input.confirmPressed,
+      assisted: this.settings.assist === 'assisted',
+    });
     if (learn.consumeReset()) this.dock?.reset();
     if (phase === 'debrief') this.onLearnDebrief();
   }
@@ -995,6 +1039,7 @@ export class Game {
     else if (this.marina) this.marina.reset();
     else if (this.dock) this.dock.reset();
     else this.sim.resetBoat();
+    if (!this.learn) this.mob = null;
     this.shell.toast('Restarted');
   }
 
@@ -1058,7 +1103,8 @@ export class Game {
     const rose = (now: number, prev: number) => now > 0.45 && prev <= 0.45;
     const aboard = this.sim.snapshot.recoveryPhase === 'sailing';
     this.recoverPress = this.sim.snapshot.recoveryPhase === 'in' && rose(input.hike, this.prevHike);
-    if (input.confirmPressed && this.settings.assist === 'assisted' && aboard && !this.learn && !this.coop && !this.dock && !this.marina) {
+    const grabbing = !!(this.mob && input.confirmPressed && mobClaimsPress(this.mob, this.mobBoat(true)));
+    if (!grabbing && input.confirmPressed && this.settings.assist === 'assisted' && aboard && !this.learn && !this.coop && !this.dock && !this.marina) {
       this.tackSide = Math.sign(this.sim.snapshot.twa) || this.tackSide || 1;
       this.tackUntil = this.sim.time + 2.6;
       this.say('Tacking...');
@@ -1108,6 +1154,73 @@ export class Game {
     this.shell.setIntro(null);
     this.applySettings({ ...this.settings, introDone: true });
     this.shell.toast('You are sailing. Manual trim is in Settings.');
+  }
+
+  private startMob(): void {
+    if (this.learn || this.dock || this.marina || this.coop) return;
+    this.mob = beginMob(this.mobBoat(false));
+  }
+
+  private stepMob(pressA: boolean, dt: number): void {
+    if (!this.mob || this.learn) return;
+    const s = this.sim.snapshot;
+    if (s.recoveryPhase !== 'sailing' || s.capsized) return;
+    this.mob = stepMob(this.mob, this.mobBoat(pressA), dt);
+    if (this.mob.phase === 'done' && this.mob.elapsed > this.mob.doneAt + 12) this.mob = null;
+  }
+
+  private mobBoat(pressA: boolean): MobBoat {
+    const s = this.sim.snapshot;
+    return {
+      x: s.x,
+      y: s.y,
+      heading: s.heading,
+      speed: s.speed,
+      twa: s.twa,
+      windFrom: s.windFrom,
+      pressA,
+      assisted: this.settings.assist === 'assisted',
+    };
+  }
+
+  /** The drill to draw. The learn lesson wins over a free-sail one. */
+  private liveMob(): MobState | null {
+    if (this.learn) return this.learn.phase === 'sail' ? this.learn.mob : null;
+    return this.mob;
+  }
+
+  private paintOverboard(s: SimSnapshot, time: number): void {
+    const drill = this.liveMob();
+    const show = drill?.object && !drill.passed ? drill.object : null;
+    this.overboard.setFender(show ? show.x : null, show ? show.y : null, time);
+    const hint = drill && show ? mobHint(drill, this.mobBoat(false)) : null;
+    this.overboard.setHint(s.x, s.y, hint ? hint.x : null, hint ? hint.y : null);
+  }
+
+  mobReport(): {
+    phase: string;
+    step: string;
+    x: number;
+    y: number;
+    passed: boolean;
+    say: string;
+    fail: string;
+    awaySign: number;
+    failLeft: number;
+  } | null {
+    const drill = this.learn && this.learn.phase !== 'menu' ? this.learn.mob : this.mob;
+    if (!drill?.object) return null;
+    return {
+      phase: drill.phase,
+      step: mobStepId(drill),
+      x: drill.object.x,
+      y: drill.object.y,
+      passed: drill.passed,
+      say: mobSay(drill),
+      fail: drill.fail,
+      awaySign: drill.awaySign,
+      failLeft: drill.failLeft,
+    };
   }
 
   /** Screen rectangle of the dinghy, including the sail, in CSS pixels. */

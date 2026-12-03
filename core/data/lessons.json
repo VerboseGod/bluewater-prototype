@@ -42,7 +42,9 @@
     { "terms": ["bail"], "say": "Bail = scoop the water out" },
     { "terms": ["lull"], "say": "Lull = a brief drop in the wind" },
     { "terms": ["draws"], "say": "Draws = the sail fills and pulls the boat forward" },
-    { "terms": ["capsize", "capsizes", "capsized"], "say": "Capsize = the boat turns over" }
+    { "terms": ["capsize", "capsizes", "capsized"], "say": "Capsize = the boat turns over" },
+    { "terms": ["man overboard"], "say": "MOB = man overboard" },
+    { "terms": ["boat lengths", "boat length"], "say": "Boat length = how long the boat is, about 4 metres" }
   ],
   "lessons": [
     {
@@ -250,6 +252,50 @@
           "gate": "gybe-settled",
           "hold": 1.4,
           "say": "Straighten up on the new gybe. By the lee, the boom can crash across. Keep the wind to windward."
+        }
+      ]
+    },
+    {
+      "id": "overboard",
+      "title": "Man overboard",
+      "goal": "Sail away, tack back, and stop to windward of what fell in.",
+      "blurb": "A fender drops off. Sail back and pick it up.",
+      "steps": [
+        {
+          "id": "sight",
+          "gate": "mob-sight",
+          "hold": 1.6,
+          "say": "Man overboard! Keep your eyes on it."
+        },
+        {
+          "id": "away",
+          "gate": "mob-away",
+          "hold": 0.4,
+          "say": "Sail away on a beam reach for a few boat lengths."
+        },
+        {
+          "id": "tack",
+          "gate": "mob-tack",
+          "hold": 0.4,
+          "say": "Tack round."
+        },
+        {
+          "id": "return",
+          "gate": "mob-return",
+          "hold": 0.4,
+          "say": "Come back on a close reach so you can slow down by easing the sail."
+        },
+        {
+          "id": "stop",
+          "gate": "mob-stop",
+          "hold": 0.4,
+          "say": "Stop with the object just to windward of the bow."
+        },
+        {
+          "id": "pick",
+          "gate": "mob-pick",
+          "hold": 0.2,
+          "say": "Press {a} to pick it up when it is close and the boat is slow."
         }
       ]
     },

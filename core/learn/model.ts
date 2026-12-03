@@ -15,6 +15,7 @@ export type LessonId =
   | 'irons'
   | 'return'
   | 'gybe'
+  | 'overboard'
   | 'capsize'
   | 'safety'
   | 'mob'
@@ -87,6 +88,9 @@ export interface SailSample {
   recoveryPhase?: RecoveryPhase;
   crew: number;
   boom: number;
+  /** Present when the sample comes from the sim. The man-overboard drill needs both. */
+  heading?: number;
+  windFrom?: number;
   rudder: number;
   aoa: number;
   shake: number;
@@ -111,6 +115,8 @@ export function sampleOf(s: SimSnapshot, tackQuality = 0): SailSample {
     recoveryPhase: s.recoveryPhase,
     crew: s.crew,
     boom: s.boom,
+    heading: s.heading,
+    windFrom: s.windFrom,
     rudder: s.rudder,
     aoa: s.aoa,
     shake: s.shake,
@@ -182,6 +188,9 @@ export interface LessonMemory {
   gybes: GybeRecord[];
   dock: DockView | null;
   clean: { close: boolean; reach: boolean; run: boolean };
+  /** Set when the man-overboard drill finishes. */
+  mobNote?: string;
+  mobFails?: number;
 }
 
 export function freshMemory(helmSide = 1): LessonMemory {
@@ -433,6 +442,7 @@ export function lessonStars(id: LessonId, sample: SailSample, mem: LessonMemory)
     return stars === 0 ? 1 : stars;
   }
   if (id === 'return') return comingBackGrade(mem.dock, sample).stars || 1;
+  if (id === 'overboard') return (mem.mobFails ?? 0) > 0 ? 2 : 3;
   if (id === 'wind') {
     if (Math.abs(sample.twa) < 18 * DEG && sample.sail === 'luffing' && !sample.inIrons) return 3;
     if (!sample.inIrons) return 2;
@@ -477,6 +487,7 @@ export function debriefLine(id: LessonId, stars: number, mem: LessonMemory): str
   if (id === 'stop') return line.stop;
   if (id === 'irons') return line.irons;
   if (id === 'capsize') return line.capsize;
+  if (id === 'overboard') return mem.mobNote || line.card;
   if (id === 'safety' || id === 'mob' || id === 'rules') return line.card;
   if (id === 'reach') return stars === 3 ? line.reachClean : line.reachOk;
   return stars === 3 ? line.pointsClean : line.pointsOk;

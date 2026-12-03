@@ -13,6 +13,7 @@ export interface ShellHooks {
   onRestart: () => void;
   onMain: () => void;
   onChange: (settings: Settings) => void;
+  onPractise: () => void;
 }
 
 const MAIN = [
@@ -223,6 +224,13 @@ export class Shell {
     this.hint.classList.toggle('hidden', !show);
   }
 
+  /** Free sail adds the man-overboard drill. Other modes keep the old list. */
+  private pauseLabels(): string[] {
+    const labels: string[] = [...PAUSE];
+    if (this.mode === 'open' && this.pausedFrom === 'play') labels.splice(1, 0, 'Practise man overboard');
+    return labels;
+  }
+
   private move(dir: -1 | 1): void {
     const n = this.count();
     if (n <= 0) return;
@@ -231,7 +239,7 @@ export class Shell {
 
   private count(): number {
     if (this.screen === 'main') return MAIN.length;
-    if (this.screen === 'pause') return PAUSE.length;
+    if (this.screen === 'pause') return this.pauseLabels().length;
     if (this.screen === 'settings') return 10;
     if (this.screen === 'controls') return 1;
     return 0;
@@ -250,9 +258,12 @@ export class Shell {
       return;
     }
     if (this.screen === 'pause') {
-      const item = PAUSE[this.index];
+      const item = this.pauseLabels()[this.index];
       if (item === 'Resume') this.resume();
-      else if (item === 'Controls') this.openControls();
+      else if (item === 'Practise man overboard') {
+        this.closeToPlay();
+        this.hooks.onPractise();
+      } else if (item === 'Controls') this.openControls();
       else if (item === 'Restart') {
         this.closeToPlay();
         this.hooks.onRestart();
@@ -388,7 +399,7 @@ export class Shell {
     show(this.remapEl, this.screen === 'remap');
     this.host.classList.toggle('menu-open', this.screen !== 'play');
     if (this.screen === 'main') this.paintRows('main-list', MAIN.map((item) => item[1]), 'mainKey');
-    if (this.screen === 'pause') this.paintRows('pause-list', [...PAUSE], 'pauseKey');
+    if (this.screen === 'pause') this.paintRows('pause-list', this.pauseLabels(), 'pauseKey');
     if (this.screen === 'settings') this.paintSettings();
     if (this.screen === 'controls') this.paintRows('controls-list', ['Back'], 'controls');
     if (this.screen === 'remap' && this.remapKey) {
