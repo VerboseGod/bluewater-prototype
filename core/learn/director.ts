@@ -32,7 +32,7 @@ export type LearnPhase = 'menu' | 'sail' | 'debrief';
 export interface LearnView {
   phase: LearnPhase;
   cursor: number;
-  titles: { id: LessonId; title: string; blurb: string; stars: number }[];
+  titles: { id: LessonId; title: string; blurb: string; goal: string; stars: number }[];
   lesson: number | null;
   lessonCount: number;
   title: string;
@@ -199,6 +199,7 @@ export class LearnDirector {
         id: item.id,
         title: item.title,
         blurb: item.blurb,
+        goal: item.goal,
         stars: this.progress.stars[item.id] ?? 0,
       })),
       lesson: lesson ? this.lessonIndex + 1 : null,

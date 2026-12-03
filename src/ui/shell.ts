@@ -80,6 +80,7 @@ export class Shell {
       <section id="pause-menu" class="sheet-menu hidden" data-screen="pause">
         <p class="kicker">Paused</p>
         <h1>Pause</h1>
+        <p id="pause-goal" class="pause-goal hidden"></p>
         <div id="pause-list"></div>
       </section>
       <section id="settings-menu" class="sheet-menu hidden" data-screen="settings">
@@ -231,7 +232,7 @@ export class Shell {
   private count(): number {
     if (this.screen === 'main') return MAIN.length;
     if (this.screen === 'pause') return PAUSE.length;
-    if (this.screen === 'settings') return 9;
+    if (this.screen === 'settings') return 10;
     if (this.screen === 'controls') return 1;
     return 0;
   }
@@ -276,6 +277,7 @@ export class Shell {
     else if (this.index === 5) return this.beginRemap('sheetOut');
     else if (this.index === 6) return this.beginRemap('hike');
     else if (this.index === 7) return this.beginRemap('moveIn');
+    else if (this.index === 8) next.hud = next.hud === 'full' ? 'minimal' : 'full';
     else {
       this.back();
       return;
@@ -360,8 +362,21 @@ export class Shell {
     this.paint();
   }
 
+  setPauseGoal(text: string): void {
+    const goal = this.host.querySelector<HTMLElement>('#pause-goal');
+    if (!goal) return;
+    goal.textContent = text;
+    goal.classList.toggle('hidden', text.length === 0);
+  }
+
+  /** The sailing prompt row is the Menu/View legend. Hide it once the player has seen it. */
+  setPromptLegend(show: boolean): void {
+    this.prompts.classList.toggle('legend-hide', !show);
+  }
+
   private applyText(): void {
     document.documentElement.dataset.text = this.settings.text;
+    document.documentElement.dataset.hud = this.settings.hud;
   }
 
   private paint(): void {
@@ -412,6 +427,7 @@ export class Shell {
       `Remap ease · ${BUTTON_NAME[s.remap.sheetOut] ?? 'LT'}`,
       `Remap hike · ${BUTTON_NAME[s.remap.hike] ?? 'A'}`,
       `Remap move in · ${BUTTON_NAME[s.remap.moveIn] ?? 'B'}`,
+      `HUD · ${s.hud === 'full' ? 'Full' : 'Minimal'}`,
       'Back',
     ];
     const key = `${this.index}:${rows.join('|')}`;

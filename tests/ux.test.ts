@@ -108,6 +108,7 @@ describe('settings', () => {
       invert: true,
       rumble: false,
       text: 'large',
+      hud: 'full',
       remap: { sheetIn: PAD.A, sheetOut: PAD.B, hike: PAD.X, moveIn: PAD.Y },
       introDone: true,
     }, store);
@@ -116,8 +117,13 @@ describe('settings', () => {
     expect(loaded.invert).toBe(true);
     expect(loaded.rumble).toBe(false);
     expect(loaded.text).toBe('large');
+    expect(loaded.hud).toBe('full');
     expect(loaded.remap.sheetIn).toBe(PAD.A);
     expect(loaded.introDone).toBe(true);
-    expect(loadSettings(new Memory()).assist).toBe('assisted');
+    const fresh = loadSettings(new Memory());
+    expect(fresh.assist).toBe('assisted');
+    expect(fresh.hud).toBe('minimal');
+    saveSettings({ ...fresh, introDone: true }, store);
+    expect(loadSettings(store).hud).toBe('minimal');
   });
 });

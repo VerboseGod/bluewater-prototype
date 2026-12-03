@@ -1,5 +1,6 @@
 import {
   ACESFilmicToneMapping,
+  Box3,
   PCFSoftShadowMap,
   PerspectiveCamera,
   Scene,
@@ -118,6 +119,8 @@ export class Game {
   private tackUntil = 0;
   private tackSide = 1;
   private lastTackAt = -10;
+  private legendAt = performance.now();
+  private legendKey = '';
   private prevSheetIn = 0;
   private prevSheetOut = 0;
   private prevHike = 0;
@@ -379,6 +382,7 @@ export class Game {
     }
     this.paintCoop();
     this.paintShell();
+    this.syncChrome();
     this.hud.setFps(this.capture ? 0 : this.fps);
     this.noteBench(raw);
     if (this.capture) {
@@ -984,6 +988,7 @@ export class Game {
   private applySettings(settings: Settings): void {
     this.settings = settings;
     this.sim.assisted = settings.assist === 'assisted';
+    this.hud.setHudMode(settings.hud);
     setInputOptions({ invert: settings.invert, remap: settings.remap });
     saveSettings(settings);
     this.shell.setSettings(settings);
@@ -1080,6 +1085,48 @@ export class Game {
     this.shell.setIntro(null);
     this.applySettings({ ...this.settings, introDone: true });
     this.shell.toast('You are sailing. Manual trim is in Settings.');
+  }
+
+  /** Screen rectangle of the dinghy, including the sail, in CSS pixels. */
+  boatScreen(): { left: number; top: number; right: number; bottom: number } {
+    const box = new Box3().setFromObject(this.boat.group);
+    const corner = new Vector3();
+    let left = Number.POSITIVE_INFINITY;
+    let top = Number.POSITIVE_INFINITY;
+    let right = Number.NEGATIVE_INFINITY;
+    let bottom = Number.NEGATIVE_INFINITY;
+    const w = this.renderer.domElement.clientWidth || window.innerWidth;
+    const h = this.renderer.domElement.clientHeight || window.innerHeight;
+    for (const x of [box.min.x, box.max.x]) {
+      for (const y of [box.min.y, box.max.y]) {
+        for (const z of [box.min.z, box.max.z]) {
+          corner.set(x, y, z).project(this.camera);
+          const sx = (corner.x * 0.5 + 0.5) * w;
+          const sy = (-corner.y * 0.5 + 0.5) * h;
+          left = Math.min(left, sx);
+          right = Math.max(right, sx);
+          top = Math.min(top, sy);
+          bottom = Math.max(bottom, sy);
+        }
+      }
+    }
+    return { left, top, right, bottom };
+  }
+
+  private syncChrome(): void {
+    const phase = this.learn?.phase ?? 'play';
+    const key = `${this.scenario()}:${phase}`;
+    if (key !== this.legendKey) {
+      this.legendKey = key;
+      this.legendAt = performance.now();
+    }
+    const show = this.shell.screen === 'pause' || performance.now() - this.legendAt < 5000;
+    this.hud.setLegendVisible(show);
+    this.overlay.setKeysVisible(show);
+    this.shell.setPromptLegend(show);
+    const sailing = this.learn?.phase === 'sail' ? this.learn.view() : null;
+    this.hud.setHeelPinned(sailing?.stepId === 'flat');
+    this.shell.setPauseGoal(this.learn && this.learn.phase !== 'menu' ? this.learn.view().goal : '');
   }
 
   private paintShell(): void {

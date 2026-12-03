@@ -201,13 +201,13 @@ button.ghost.on { color: var(--amber); border-color: rgba(255, 193, 77, 0.7); }
 .state-word.stalled { color: var(--bad); }
 .state-word.trimmed { color: var(--good); }
 
-#app.pad-on .legend,
+#app.pad-on .badges,
 #app.pad-on .kbd,
 #app.pad-on .gauge-caption,
 #app.pad-on .dial text { display: none; }
 
 .legend {
-  display: none;
+  display: block;
   position: absolute;
   left: 5vw;
   right: 5vw;
@@ -222,6 +222,8 @@ button.ghost.on { color: var(--amber); border-color: rgba(255, 193, 77, 0.7); }
   text-overflow: ellipsis;
   color: rgba(243, 247, 248, 0.55);
 }
+.legend.legend-hide,
+#prompt-bar.legend-hide { display: none; }
 
 .debrief {
   position: absolute;
@@ -343,7 +345,7 @@ button.ghost.on { color: var(--amber); border-color: rgba(255, 193, 77, 0.7); }
 }
 .learn-row b { font-size: 32px; font-weight: 680; grid-column: 1; }
 .learn-row span { font-size: 22px; color: rgba(243, 247, 248, 0.75); grid-column: 1; }
-.learn-row em { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-style: normal; font-size: 28px; color: var(--amber); }
+.learn-row em { grid-row: 1 / span 3; grid-column: 2; align-self: center; font-style: normal; font-size: 28px; color: var(--amber); }
 .learn-row.focus, .ux-row.focus {
   border-color: #ffffff;
   background: #ffc14d;
@@ -384,66 +386,94 @@ button.ghost.on { color: var(--amber); border-color: rgba(255, 193, 77, 0.7); }
   border-radius: 20px;
   background: rgba(6, 16, 24, 0.96);
 }
-/* The coach owns the left side, and the points wheel owns the lower right.
-   Hide the gauges and the prompt bar they would cover, so the boat stays in the middle. */
+/* The lesson strip sits on the bottom. Hide the sheet gauge and the prompt bar it would cover. */
 #app:has(#coach:not(.hidden)) .sheet,
-#app:has(#coach:not(.hidden)) #prompt-bar,
-#app:has(#pos-wheel:not(.hidden)) .heel {
+#app:has(#coach:not(.hidden)) #prompt-bar {
   visibility: hidden;
 }
+.coach {
+  position: absolute;
+  left: 5vw;
+  right: calc(5vw + 168px);
+  bottom: 5vh;
+  top: auto;
+  width: auto;
+  padding: 5px 12px 6px;
+  border-radius: 14px;
+  background: rgba(6, 16, 24, 0.9);
+}
+.coach-meta {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 2px;
+}
 .coach-kicker {
-  font-size: 22px;
+  flex: none;
+  font-size: 13px;
+  line-height: 1.35;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--sea);
-  margin-bottom: 6px;
+  margin: 0;
+  white-space: nowrap;
 }
 .coach-line {
   margin: 0;
-  font-size: 36px;
-  line-height: 1.18;
+  font-size: 27px;
+  line-height: 1.05;
   font-weight: 650;
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.65);
 }
-.coach-line.urgent { color: var(--warn); }
-.coach .coach-goal {
-  font-size: 24px;
-  margin-bottom: 8px;
+.coach-line .glyph {
+  font-size: 16px;
+  line-height: 1.1;
+  min-width: 28px;
+  padding: 0 6px;
 }
+.coach.urgent {
+  background: rgba(74, 36, 8, 0.94);
+  box-shadow: inset 0 0 0 3px #ffe08a;
+}
+.coach-line.urgent { color: var(--warn); }
+.coach .coach-goal { display: none; }
 .coach-gloss {
-  margin: 6px 0 0;
-  font-size: 26px;
-  line-height: 1.25;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.05;
   font-weight: 650;
   color: #f4f8fb;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
 }
 .coach-gloss.hidden { display: none; }
-.wheel-wrap {
-  position: absolute;
-  right: 5vw;
-  bottom: 8vh;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0;
-  padding: 8px 12px;
-  border-radius: 18px;
-  background: rgba(6, 16, 24, 0.94);
-}
-.wheel-wrap.hidden, .coach.hidden, .learn-menu.hidden, .learn-debrief.hidden { display: none; }
-.wheel-wrap svg { width: 188px; height: 188px; flex: none; }
-.wheel-copy { min-width: 0; }
-.point-name { font-size: 32px; font-weight: 700; }
+.coach .learn-keys { flex: none; margin: 0; font-size: 13px; line-height: 1.35; white-space: nowrap; }
+.coach.keys-hidden .learn-keys { display: none; }
+.coach:not(.keys-hidden) .coach-kicker { display: none; }
+.coach.hidden, .learn-menu.hidden, .learn-debrief.hidden { display: none; }
+.point-name { font-size: 14px; font-weight: 700; line-height: 1.05; }
 .point-name.nogo { color: #ffb4b4; }
 .wheel-note {
-  margin: 6px 0 0;
-  max-width: 180px;
-  font-size: 24px;
-  line-height: 1.25;
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.15;
   font-weight: 700;
   color: #ffd5d5;
 }
+.learn-goal {
+  grid-column: 1;
+  font-size: 18px;
+  line-height: 1.25;
+  color: rgba(243, 247, 248, 0.72);
+}
+.pause-goal {
+  margin: 0 0 14px;
+  font-size: 26px;
+  line-height: 1.3;
+  color: rgba(243, 247, 248, 0.9);
+}
+.pause-goal.hidden { display: none; }
 .learn-debrief {
   pointer-events: auto;
   position: absolute;
@@ -674,6 +704,7 @@ button.ghost.on { color: var(--amber); border-color: rgba(255, 193, 77, 0.7); }
 .intro { top: 22vh; bottom: auto; left: auto; right: 5vw; transform: none; width: min(640px, 34vw); text-align: left; }
 .intro h2 { font-size: 48px; }
 #app:has(#shell.menu-open) .hud { visibility: hidden; }
+#app:has(#shell.menu-open) #legend { visibility: visible; }
 .boat-status {
   position: absolute;
   left: 5vw;
@@ -726,8 +757,8 @@ html[data-text="large"] .prompt-bar,
 html[data-text="large"] .hint,
 html[data-text="large"] .lede,
 html[data-text="large"] .coach-line { font-size: 40px; }
-html[data-text="large"] .coach-gloss { font-size: 26px; }
-html[data-text="large"] .wheel-note { font-size: 24px; }
+html[data-text="large"] .coach-gloss { font-size: 24px; }
+html[data-text="large"] .wheel-note { font-size: 18px; }
 html[data-text="large"] .ux-row, html[data-text="large"] .learn-row b { font-size: 44px; }
 
 @media (max-width: 800px) {
@@ -736,3 +767,119 @@ html[data-text="large"] .ux-row, html[data-text="large"] .learn-row b { font-siz
   .speed b { font-size: 56px; }
   .dial { width: 120px; height: 120px; }
 }
+
+/* One corner instrument. Up on the dial is the bow. The camera already keeps the hull below centre. */
+.dial-wrap {
+  position: absolute;
+  right: 5vw;
+  bottom: 5vh;
+  z-index: 2;
+  width: clamp(120px, 13vh, 140px);
+  min-width: 0;
+  padding: 4px 6px 4px;
+  text-align: center;
+}
+.dial {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 2px auto 0;
+}
+#app.coop-on .dial-wrap {
+  top: 5vh;
+  bottom: auto;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+}
+
+html[data-hud="minimal"] .speed {
+  min-width: 0;
+  padding: 4px 10px;
+}
+html[data-hud="minimal"] .speed b {
+  display: inline;
+  font-size: 32px;
+  line-height: 1;
+}
+html[data-hud="minimal"] .speed .unit {
+  font-size: 16px;
+  margin-left: 4px;
+}
+html[data-hud="minimal"] #hdg { display: none; }
+html[data-hud="full"] .speed .unit { display: none; }
+html[data-hud="minimal"] .bottom { margin-bottom: 0; pointer-events: none; }
+html[data-hud="minimal"] .sheet,
+html[data-hud="minimal"] .heel {
+  min-width: 0;
+  width: min(240px, 28vw);
+  padding: 4px 10px 6px;
+  border-radius: 12px;
+}
+html[data-hud="minimal"] .sheet {
+  position: absolute;
+  left: 5vw;
+  bottom: 5vh;
+}
+html[data-hud="minimal"] .heel {
+  position: absolute;
+  left: 5vw;
+  top: calc(5vh + 56px);
+}
+html[data-hud="minimal"] .heel .sailor-block,
+html[data-hud="minimal"] .gauge-caption { display: none; }
+html[data-hud="minimal"] .state-word { font-size: 16px; margin-top: 2px; }
+html[data-hud="minimal"] .bar { height: 6px; margin-top: 4px; }
+html[data-hud="minimal"] .heel.dim { opacity: 0.22; }
+html[data-hud="minimal"] #boat-status,
+html[data-hud="minimal"] #prompt-bar { display: none; }
+html[data-hud="minimal"] .hint {
+  position: absolute;
+  left: calc(5vw + 256px);
+  right: calc(5vw + 176px);
+  bottom: 5vh;
+  max-width: none;
+  font-size: 22px;
+  line-height: 1.2;
+  padding: 8px 12px;
+}
+html[data-hud="minimal"] .hint:empty { display: none; }
+html[data-hud="minimal"] .hint.urgent,
+html[data-hud="minimal"] .dockstrip.bad {
+  background: rgba(74, 36, 8, 0.94);
+  box-shadow: inset 0 0 0 3px #ffe08a;
+  color: #ffe08a;
+}
+html[data-hud="minimal"] .dockstrip {
+  position: absolute;
+  left: calc(5vw + 256px);
+  right: calc(5vw + 176px);
+  bottom: calc(5vh + 72px);
+  width: auto;
+  font-size: 20px;
+  padding: 6px 12px;
+}
+html[data-hud="minimal"] .dial-wrap strong {
+  font-size: 12px;
+  letter-spacing: 0;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+html[data-hud="minimal"] .badges { gap: 4px; }
+html[data-hud="minimal"] .badge,
+html[data-hud="minimal"] button.ghost {
+  padding: 4px 10px;
+  font-size: 14px;
+}
+html[data-hud="minimal"] .coach {
+  padding: 3px 12px 3px;
+}
+.legend {
+  left: 20vw;
+  right: 16vw;
+  top: 5vh;
+  bottom: auto;
+  height: 22px;
+  text-align: center;
+}
+#app:has(#coach:not(.hidden)) .legend { display: none; }
