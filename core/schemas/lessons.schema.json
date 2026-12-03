@@ -47,7 +47,7 @@
         "required": ["id", "title", "goal", "blurb", "steps"],
         "properties": {
           "id": {
-            "enum": ["wind", "stop", "reach", "points", "tack", "irons", "return", "gybe", "capsize", "safety", "mob", "rules"]
+            "enum": ["wind", "stop", "reach", "points", "tack", "irons", "return", "gybe", "overboard", "capsize", "safety", "mob", "rules"]
           },
           "title": { "type": "string" },
           "goal": { "type": "string" },

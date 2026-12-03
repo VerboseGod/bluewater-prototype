@@ -43,6 +43,17 @@ declare global {
           stars: number | null;
           passed: boolean;
         } | null;
+        mob: {
+          phase: string;
+          step: string;
+          x: number;
+          y: number;
+          passed: boolean;
+          say: string;
+          fail: string;
+          awaySign: number;
+          failLeft: number;
+        } | null;
       };
       frame: number;
       ack: number;
@@ -67,6 +78,7 @@ window.__BLUEWATER__ = {
     harbour: game.harbourReport(),
     learn: game.learnState(),
     coop: game.coopState(),
+    mob: game.mobReport(),
   }),
   frame: 0,
   ack: 0,

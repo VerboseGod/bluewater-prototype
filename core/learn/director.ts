@@ -26,8 +26,24 @@ import {
 } from './model';
 import { loadProgress, recordPass, saveProgress, type Kv, type Progress } from './progress';
 import { ManeuverWatch } from './watch';
+import {
+  beginMob,
+  mobGloss,
+  mobDebrief,
+  mobSay,
+  mobStepId,
+  stepMob,
+  type MobBoat,
+  type MobState,
+} from '../mob';
 
 export type LearnPhase = 'menu' | 'sail' | 'debrief';
+
+export interface LearnCmd {
+  /** A pressed this frame. Picks the fender up when it is close and the boat is slow. */
+  pickup?: boolean;
+  assisted?: boolean;
+}
 
 export interface LearnView {
   phase: LearnPhase;
@@ -70,6 +86,8 @@ export class LearnDirector {
   private approachReset = false;
   private approachNote = 0;
   private readonly store: Kv | null | undefined;
+  /** Live only during the man-overboard lesson. */
+  mob: MobState | null = null;
 
   constructor(store?: Kv | null) {
     this.store = store;
@@ -132,6 +150,18 @@ export class LearnDirector {
     this.ribbonAcc = 0;
     const side = Math.sign(wrapHeading(launch)) || 1;
     this.memory = freshMemory(side);
+    this.mob = launch.id === 'overboard'
+      ? beginMob({
+          x: launch.x,
+          y: launch.y,
+          heading: launch.heading,
+          speed: Math.hypot(launch.vx, launch.vy),
+          twa: wrapPi(launch.windFrom - launch.heading),
+          windFrom: launch.windFrom,
+          pressA: false,
+          assisted: true,
+        })
+      : null;
     return launch;
   }
 
@@ -146,7 +176,7 @@ export class LearnDirector {
     return pending;
   }
 
-  tick(dt: number, sample: SailSample, dock: DockView | null, added: 'tack' | 'gybe' | null): LearnPhase {
+  tick(dt: number, sample: SailSample, dock: DockView | null, added: 'tack' | 'gybe' | null, cmd?: LearnCmd): LearnPhase {
     if (this.phase !== 'sail') return this.phase;
     const lesson = LESSONS[this.lessonIndex];
     this.memory.stepTime += dt;
@@ -156,6 +186,7 @@ export class LearnDirector {
     this.memory.tacks = this.watch.tacks;
     this.memory.gybes = this.watch.gybes;
     this.pushRibbon(sample, dt);
+    if (lesson.id === 'overboard' && this.mob) return this.tickMob(dt, sample, cmd);
     const tooFast = lesson.id === 'return' && approachTooFast(dock);
     if (tooFast) {
       this.stepIndex = 0;
@@ -191,7 +222,8 @@ export class LearnDirector {
   view(sample?: SailSample | null): LearnView {
     const lesson = this.phase === 'menu' ? null : LESSONS[this.lessonIndex];
     const step = lesson?.steps[this.stepIndex];
-    const say = this.hint?.text ?? step?.say ?? '';
+    const say = this.hint?.text ?? (lesson?.id === 'overboard' && this.mob ? mobSay(this.mob) : step?.say ?? '');
+    const gloss = lesson?.id === 'overboard' ? mobGloss(say, glossFor(say)) : glossFor(say);
     return {
       phase: this.phase,
       cursor: this.cursor,
@@ -207,9 +239,9 @@ export class LearnDirector {
       title: lesson?.title ?? 'Learn to sail',
       goal: lesson?.goal ?? '',
       say,
-      gloss: glossFor(say),
+      gloss,
       urgent: !!this.hint?.urgent,
-      stepId: step?.id ?? '',
+      stepId: lesson?.id === 'overboard' && this.mob && this.phase === 'sail' ? mobStepId(this.mob) : step?.id ?? '',
       point: sample ? pointOfSail(sample.twa) : null,
       twa: sample?.twa ?? 0,
       showWheel: lesson?.id === 'points' && this.phase === 'sail',
@@ -219,6 +251,42 @@ export class LearnDirector {
       ribbon: this.ribbon,
       passed: this.phase === 'debrief',
     };
+  }
+
+  private tickMob(dt: number, sample: SailSample, cmd?: LearnCmd): LearnPhase {
+    const capsized = coachHint('overboard', sample, this.struggle);
+    if (capsized?.id === 'capsize') {
+      this.hint = capsized;
+      return this.phase;
+    }
+    const boat: MobBoat = {
+      x: sample.x,
+      y: sample.y,
+      heading: sample.heading ?? 0,
+      speed: sample.speed,
+      twa: sample.twa,
+      windFrom: sample.windFrom ?? sample.heading ?? 0,
+      pressA: !!cmd?.pickup,
+      assisted: cmd?.assisted !== false,
+    };
+    this.mob = stepMob(this.mob as MobState, boat, dt);
+    if (this.mob.passed) {
+      this.memory.mobNote = mobDebrief(this.mob);
+      this.memory.mobFails = this.mob.fails;
+      this.stars = lessonStars('overboard', sample, this.memory);
+      this.phase = 'debrief';
+      this.hint = null;
+      this.progress = recordPass(this.progress, 'overboard', this.stars);
+      saveProgress(this.progress, this.store);
+      return this.phase;
+    }
+    const stuck = coachHint('overboard', sample, this.struggle);
+    if (this.mob.failLeft > 0) this.hint = { id: 'mob-fail', level: 1, urgent: true, text: mobSay(this.mob) };
+    else if (stuck?.id === 'irons') this.hint = stuck;
+    else this.hint = null;
+    const idx = LESSONS[this.lessonIndex].steps.findIndex((step) => step.id === mobStepId(this.mob as MobState));
+    if (idx >= 0) this.stepIndex = idx;
+    return this.phase;
   }
 
   private noteClean(gate: string, sample: SailSample): void {

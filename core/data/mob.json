@@ -1,0 +1,52 @@
+{
+  "boatLength": 3.85,
+  "awayLengths": 3,
+  "astern": 2.4,
+  "abeam": 1.3,
+  "bow": 1.65,
+  "range": 1.5,
+  "rangeAssist": 2.5,
+  "maxKn": 1,
+  "maxKnAssist": 1.5,
+  "overrunAlongMin": -1.4,
+  "overrunAlongMax": 1.15,
+  "overrunLateral": 0.75,
+  "overrunSpeed": 0.35,
+  "sightSeconds": 1.6,
+  "failSeconds": 4,
+  "holdSeconds": 0.4,
+  "shortSeconds": 1.2,
+  "shortSpeed": 0.4,
+  "tackSpeed": 0.6,
+  "tackDeg": 50,
+  "beamMinDeg": 75,
+  "beamMaxDeg": 115,
+  "returnMinDeg": 55,
+  "returnMaxDeg": 85,
+  "nogoDeg": 45,
+  "approach": 18,
+  "pickShow": 6,
+  "lines": {
+    "sight": "Man overboard! Keep your eyes on it.",
+    "away": "Sail away on a beam reach for a few boat lengths.",
+    "tack": "Tack round.",
+    "return": "Come back on a close reach so you can slow down by easing the sail.",
+    "stop": "Stop with the object just to windward of the bow.",
+    "pick": "Press {a} to pick it up when it is close and the boat is slow."
+  },
+  "fails": {
+    "too-fast": "too fast, ease the sail earlier and try again",
+    "short": "stopped short in the no-go, bear away and sail up to it",
+    "overrun": "you ran over it, go round and stop to windward"
+  },
+  "gloss": {
+    "closeReach": "Close reach = wind just ahead of the side, so easing the sail slows the boat"
+  },
+  "debrief": "Picked up in {time}. {tip}",
+  "tips": {
+    "clean": "Ease the sail on the way back, so you arrive slowly.",
+    "too-fast": "Ease the sail earlier, before you reach it.",
+    "short": "Stay on a close reach until you are beside it, then head up.",
+    "overrun": "Stop to windward of it. Do not sail over it."
+  }
+}

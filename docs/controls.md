@@ -75,7 +75,7 @@ These are the bindings that were dead, duplicated, or did something other than t
 
 ## Exceptions
 
-- **A** selects in a menu, tacks on a press while Assisted, and hikes while held. Manual trim has no tack on A. You steer through the wind. While the boat is capsized, holding A climbs onto the centreboard and a press climbs back in. It does not tack until you are aboard.
+- **A** selects in a menu, tacks on a press while Assisted, and hikes while held. Manual trim has no tack on A. You steer through the wind. During the man-overboard drill, A picks the fender up when it is close and the boat is slow. Assisted still tacks on A when you are not on it. While the boat is capsized, holding A climbs onto the centreboard and a press climbs back in. It does not tack until you are aboard.
 - **B** goes back in a menu and moves the sailor while sailing.
 - **D-pad** moves a menu, changes the camera while sailing, and pays the rode or paddles in the dock and the harbour.
 - **LB** cycles the wind only in Docking and Harbour. It does nothing in open water, on purpose, so it is not a secret mode change.
@@ -84,7 +84,11 @@ These are the bindings that were dead, duplicated, or did something other than t
 
 ## Lessons
 
-Wind and no-go zone, Stopping (lying-to), Beam reach, Points of sail, Tack, Out of irons, Return to the pontoon. Gybe and Capsize are extras, then Safety, Man overboard, and Right of way. Progress is stored by lesson id in `bluewater.learn.v1`, so an older save still marks the lessons you finished. New lessons start undone.
+Wind and no-go zone, Stopping (lying-to), Beam reach, Points of sail, Tack, Out of irons, Return to the pontoon. Gybe is an extra, then Man overboard (the pickup), then Capsize, Safety, the man-overboard briefing, and Right of way. Progress is stored by lesson id in `bluewater.learn.v1`, so an older save still marks the lessons you finished. New lessons start undone.
+
+## Man overboard
+
+In free sail, pause and choose Practise man overboard. In Learn, the lesson is the one after Gybe. A fender with a little flag drops off the boat. The bottom strip walks the recovery: sail away on a beam reach for a few boat lengths, tack, come back on a close reach and ease the sail, stop with the fender just to windward of the bow, then press A. Assisted allows about 2.5 m and 1.5 knots, and shows a hint arrow. Manual is about 1.5 m and 1 knot. A small arrow at the screen edge points at the fender when it leaves the screen. Too fast, stopping short in the no-go, or sailing over it each get one line and you go round again. The debrief says how long it took, and one tip.
 
 Capsize teaches the recovery in order: hold A and climb onto the centreboard, pull the left stick back to lift the sail, then press A to climb in. The same lines are on the prompt strip if you capsize while sailing.
 

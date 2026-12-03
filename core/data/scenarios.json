@@ -152,6 +152,14 @@
         "boom": 1.05
       },
       {
+        "id": "overboard",
+        "world": "open",
+        "twaDeg": 90,
+        "speed": 2.4,
+        "sheet": 0.55,
+        "boom": 0.5
+      },
+      {
         "id": "card",
         "world": "open",
         "twaDeg": 90,

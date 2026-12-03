@@ -642,7 +642,7 @@ describe('autopilot against the sim', () => {
     }
     expect(peak).toBeGreaterThan(0);
     expect(LESSONS.map((lesson) => lesson.id)).toEqual([
-      'wind', 'stop', 'reach', 'points', 'tack', 'irons', 'return', 'gybe', 'capsize', 'safety', 'mob', 'rules',
+      'wind', 'stop', 'reach', 'points', 'tack', 'irons', 'return', 'gybe', 'overboard', 'capsize', 'safety', 'mob', 'rules',
     ]);
     expect(LESSONS.find((lesson) => lesson.id === 'gybe')?.steps.map((step) => step.say).join(' ')).not.toContain('sheet on');
   });

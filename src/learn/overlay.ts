@@ -83,6 +83,22 @@ export class LearnOverlay {
     this.root.classList.add('hidden');
   }
 
+  /** The same bottom strip, for the free-sail man-overboard drill. */
+  showDrill(line: { title: string; say: string; gloss: string; stepId: string; urgent: boolean }): void {
+    this.root.classList.remove('hidden');
+    this.menu.classList.add('hidden');
+    this.debrief.classList.add('hidden');
+    this.coach.classList.remove('hidden');
+    this.kicker.textContent = line.title;
+    this.goal.textContent = '';
+    this.coach.dataset.step = line.stepId;
+    this.coach.classList.toggle('urgent', line.urgent);
+    this.line.classList.toggle('urgent', line.urgent);
+    this.line.innerHTML = coachHtml(line.say);
+    this.gloss.textContent = line.gloss;
+    this.gloss.classList.toggle('hidden', line.gloss.length === 0);
+  }
+
   show(view: LearnView): void {
     this.root.classList.remove('hidden');
     const menu = view.phase === 'menu';

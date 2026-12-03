@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bluewater.local/schemas/mob.schema.json",
+  "title": "Man-overboard drill",
+  "description": "Thresholds and lines for the single-handed man-overboard pickup. Distances are metres. Speeds in maxKn are knots. Angles are degrees of true-wind angle.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "boatLength", "awayLengths", "astern", "abeam", "bow", "range", "rangeAssist",
+    "maxKn", "maxKnAssist", "overrunAlongMin", "overrunAlongMax", "overrunLateral", "overrunSpeed",
+    "sightSeconds", "failSeconds", "holdSeconds", "shortSeconds", "shortSpeed", "tackSpeed",
+    "tackDeg", "beamMinDeg", "beamMaxDeg", "returnMinDeg", "returnMaxDeg", "nogoDeg",
+    "approach", "pickShow", "lines", "fails", "gloss", "debrief", "tips"
+  ],
+  "properties": {
+    "boatLength": { "type": "number" },
+    "awayLengths": { "type": "number" },
+    "astern": { "type": "number" },
+    "abeam": { "type": "number" },
+    "bow": { "type": "number" },
+    "range": { "type": "number", "description": "Pickup distance from the bow, metres" },
+    "rangeAssist": { "type": "number" },
+    "maxKn": { "type": "number", "description": "Pickup speed, knots" },
+    "maxKnAssist": { "type": "number" },
+    "overrunAlongMin": { "type": "number" },
+    "overrunAlongMax": { "type": "number" },
+    "overrunLateral": { "type": "number" },
+    "overrunSpeed": { "type": "number" },
+    "sightSeconds": { "type": "number" },
+    "failSeconds": { "type": "number" },
+    "holdSeconds": { "type": "number" },
+    "shortSeconds": { "type": "number" },
+    "shortSpeed": { "type": "number" },
+    "tackSpeed": { "type": "number" },
+    "tackDeg": { "type": "number" },
+    "beamMinDeg": { "type": "number" },
+    "beamMaxDeg": { "type": "number" },
+    "returnMinDeg": { "type": "number" },
+    "returnMaxDeg": { "type": "number" },
+    "nogoDeg": { "type": "number" },
+    "approach": { "type": "number" },
+    "pickShow": { "type": "number" },
+    "lines": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sight", "away", "tack", "return", "stop", "pick"],
+      "properties": {
+        "sight": { "type": "string" },
+        "away": { "type": "string" },
+        "tack": { "type": "string" },
+        "return": { "type": "string" },
+        "stop": { "type": "string" },
+        "pick": { "type": "string" }
+      }
+    },
+    "fails": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["too-fast", "short", "overrun"],
+      "properties": {
+        "too-fast": { "type": "string" },
+        "short": { "type": "string" },
+        "overrun": { "type": "string" }
+      }
+    },
+    "gloss": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["closeReach"],
+      "properties": { "closeReach": { "type": "string" } }
+    },
+    "debrief": { "type": "string" },
+    "tips": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["clean", "too-fast", "short", "overrun"],
+      "properties": {
+        "clean": { "type": "string" },
+        "too-fast": { "type": "string" },
+        "short": { "type": "string" },
+        "overrun": { "type": "string" }
+      }
+    }
+  }
+}
