@@ -38,13 +38,21 @@ export function weightDrive(comStbd: number, simCrew: number, windward: number):
   return { hike: 0, moveIn: 0 };
 }
 
-export function composeControls(rudder: number, sheetIn: number, sheetOut: number, hike: number, moveIn: number): Controls {
+export function composeControls(
+  rudder: number,
+  sheetIn: number,
+  sheetOut: number,
+  hike: number,
+  moveIn: number,
+  backSail = 0,
+): Controls {
   return {
     rudder: clamp(rudder, -1, 1),
     sheetIn: clamp(sheetIn, 0, 1),
     sheetOut: clamp(sheetOut, 0, 1),
     hike: clamp(hike, 0, 1),
     moveIn: clamp(moveIn, 0, 1),
+    backSail: clamp(backSail, 0, 1),
   };
 }
 

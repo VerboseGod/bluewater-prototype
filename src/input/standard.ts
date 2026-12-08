@@ -93,6 +93,8 @@ export interface PadActions {
   windPressed: boolean;
   tidePressed: boolean;
   paddle: boolean;
+  /** Held. Pushes the boom out against the wind. */
+  backSail: boolean;
   menuUp: boolean;
   menuDown: boolean;
   menuConfirm: boolean;
@@ -168,6 +170,7 @@ function blank(prev: boolean[], repeat: MenuRepeat): PadActions {
     windPressed: false,
     tidePressed: false,
     paddle: false,
+    backSail: false,
     menuUp: false,
     menuDown: false,
     menuConfirm: false,
@@ -231,12 +234,15 @@ export function interpretPad(sample: PadSample, prevDown: readonly boolean[], op
     backPressed: back,
     camera,
     anchorPressed: edge[PAD.RS],
-    moorPressed: edge[PAD.RB],
+    moorPressed: layout === 'dock' && edge[PAD.RB],
     scopeOut: layout === 'dock' && down[PAD.UP],
     scopeIn: layout === 'dock' && down[PAD.DOWN],
     windPressed: layout === 'dock' && edge[PAD.LB],
     tidePressed: edge[PAD.LS],
     paddle: layout === 'dock' && down[PAD.LEFT],
+    // RB is free while sailing. In the dock it still throws the line on the press, and holding it backs the sail.
+    // Co-op uses RB for the tack call, so the helm's LB backs the sail there.
+    backSail: layout === 'coop' ? down[PAD.LB] : layout !== 'menu' && down[PAD.RB],
     menuUp,
     menuDown,
     menuConfirm: menuMode && confirm,

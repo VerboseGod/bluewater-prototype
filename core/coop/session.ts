@@ -191,7 +191,9 @@ export class CoopSession {
       ? { hike: 0.2, moveIn: 0 }
       : weightDrive(com, boat.crew, windward);
     this.lastRudder = stepped.rudder;
-    return composeControls(stepped.rudder, sheet.sheetIn, sheet.sheetOut, weight.hike, weight.moveIn);
+    // RB is the tack call. LB, or E, backs the sail.
+    const backSail = Math.max(helmPad.connected && (helmPad.buttons[4] ?? 0) > 0.5 ? 1 : 0, keys.helmBack ? 1 : 0);
+    return composeControls(stepped.rudder, sheet.sheetIn, sheet.sheetOut, weight.hike, weight.moveIn, backSail);
   }
 
   private tackBase = 0;
