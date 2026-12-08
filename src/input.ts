@@ -26,6 +26,7 @@ export function toBoatInput(input: InputState): BoatInput {
     scopeOut: input.scopeOut,
     scopeIn: input.scopeIn,
     paddle: !!input.paddle,
+    backSail: input.backSail ?? 0,
     cycleWind: input.windPressed,
     toggleTide: input.tidePressed,
   });
@@ -82,6 +83,8 @@ export interface InputState {
   stickY?: number;
   /** Space pressed while the boat is up and waiting for the sailor. */
   recoverPressed?: boolean;
+  /** 0..1. Hold RB, or E, to push the sail out against the wind. */
+  backSail?: number;
 }
 
 const keys = new Set<string>();
@@ -152,6 +155,7 @@ export function readInput(): InputState {
   let backPressed = false;
   let changedButton: number | null = null;
   let stickY = 0;
+  let backSail = 0;
 
   if (pad && pad.connected) {
     usingGamepad = true;
@@ -195,6 +199,7 @@ export function readInput(): InputState {
     backPressed = actions.backPressed;
     changedButton = actions.changedButton;
     stickY = pad.axes[1] ?? 0;
+    backSail = actions.backSail ? 1 : 0;
   } else {
     prevDown = Array(16).fill(false);
     menuRepeat = freshRepeat();
@@ -226,6 +231,7 @@ export function readInput(): InputState {
   if (keys.has('KeyU') || keys.has('u')) scopeOut = true;
   if (keys.has('KeyN') || keys.has('n')) scopeIn = true;
   if (keys.has('KeyQ') || keys.has('q')) paddle = true;
+  if (!menuKeys && !coopKeys && (keys.has('KeyE') || keys.has('e'))) backSail = 1;
   if (!menuKeys && (consumeKey('Backspace') || consumeKey('KeyB') || consumeKey('b'))) backPressed = true;
 
   return {
@@ -260,6 +266,7 @@ export function readInput(): InputState {
     backPressed,
     changedButton,
     stickY,
+    backSail,
   };
 }
 
@@ -307,6 +314,7 @@ export function readCoopKeys(): CoopKeys {
     helmOut: down('ArrowUp', 'arrowup') || down('KeyW', 'w'),
     helmIn: down('ArrowDown', 'arrowdown') || down('KeyS', 's'),
     helmCall: down('KeyQ', 'q'),
+    helmBack: down('KeyE', 'e'),
     crewSheetIn: down('KeyI', 'i'),
     crewSheetOut: down('KeyK', 'k'),
     crewOut: down('KeyJ', 'j'),

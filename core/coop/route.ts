@@ -12,6 +12,8 @@ export interface CoopKeys {
   helmOut: boolean;
   helmIn: boolean;
   helmCall: boolean;
+  /** Hold the boom out. E on the keyboard. LB on the helm pad, because RB calls the tack. */
+  helmBack?: boolean;
   crewSheetIn: boolean;
   crewSheetOut: boolean;
   crewOut: boolean;

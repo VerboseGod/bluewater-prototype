@@ -45,6 +45,17 @@ import { Shell } from './ui/shell';
 import { loadSettings, saveSettings, type Settings } from './ui/settings';
 import { promptsFor } from './ui/prompts';
 import { boatReadout } from './ui/status';
+import {
+  assistHelm,
+  assistOverlayText,
+  freshIronsAssist,
+  freshIronsWatch,
+  ironsOverlayText,
+  stepIronsAssist,
+  stepIronsWatch,
+  type IronsAssist,
+  type IronsWatch,
+} from './ui/irons';
 import { freshWatch, watchGamepad, type WatchState } from './ui/watch';
 import { browserStore } from './persistence';
 import { CoopOverlay } from './coop/overlay';
@@ -127,6 +138,8 @@ export class Game {
   private shell: Shell;
   private settings: Settings;
   private watch: WatchState = freshWatch();
+  private irons: IronsWatch = freshIronsWatch();
+  private ironsAssist: IronsAssist = freshIronsAssist();
   private latched = true;
   private introStep = 0;
   private tackUntil = 0;
@@ -282,6 +295,11 @@ export class Game {
     this.sim.wind.steady = steady;
   }
 
+  /** Test hook. Open water otherwise keeps the wave orbital. */
+  setWaves(on: boolean): void {
+    this.sim.waves = on;
+  }
+
   scenario(): 'open' | 'dock' | 'harbour' | 'learn' | 'coop' {
     if (this.coop) return 'coop';
     if (this.learn) return 'learn';
@@ -380,18 +398,38 @@ export class Game {
     }
     this.applyInput(input, dt);
     this.draw(dt);
+    if (!this.paused && this.shell.screen === 'play' && (!this.learn || this.learn.phase === 'sail')) {
+      this.irons = stepIronsWatch(this.irons, this.sim.snapshot, real);
+      const played = this.stick ? { ...input, ...this.stick } : input;
+      this.ironsAssist = stepIronsAssist(this.ironsAssist, this.sim.snapshot, {
+        assisted: this.sim.assisted && this.pilotMode === 'off' && !this.demo,
+        backSail: played.backSail ?? 0,
+        steer: played.rudder,
+      }, real);
+    }
     const phase = this.sim.snapshot.recoveryPhase;
     const recovering = phase !== 'sailing' && !this.learn && !this.coop && !this.demo;
+    const ironsText = phase !== 'sailing' || this.sim.snapshot.capsized
+      ? ''
+      : this.ironsAssist.on
+        ? assistOverlayText(this.ironsAssist.side)
+        : this.irons.shown
+          ? ironsOverlayText(input.usingGamepad, !!this.coop)
+          : '';
+    const onCoach = !!this.learn || (!!this.mob && this.mob.phase !== 'idle');
     const hint = recovering
       ? { text: recoveryLine(phase), urgent: true, gloss: recoveryGloss(phase), persist: true }
-      : this.learn || this.coop || this.demo
-        ? { text: '', urgent: false, gloss: '', persist: false }
-        : this.marina
-          ? { ...this.marina.hint(), gloss: '', persist: false }
-          : this.dock
-            ? { ...this.dock.hint(), gloss: '', persist: false }
-            : { text: '', urgent: false, gloss: '', persist: false };
-    if (this.marina) {
+      : ironsText && !onCoach
+        ? { text: ironsText, urgent: true, gloss: '', persist: true }
+        : this.learn || this.coop || this.demo
+          ? { text: '', urgent: false, gloss: '', persist: false }
+          : this.marina
+            ? { ...this.marina.hint(), gloss: '', persist: false }
+            : this.dock
+              ? { ...this.dock.hint(), gloss: '', persist: false }
+              : { text: '', urgent: false, gloss: '', persist: false };
+    if (ironsText) this.hud.setStrip(null);
+    else if (this.marina) {
       const strip = this.marina.strip();
       this.hud.setStrip(strip.text, strip.kind, !!strip.sticky);
     } else if (this.dock) {
@@ -400,18 +438,24 @@ export class Game {
     } else this.hud.setStrip(null);
     this.hud.render(this.sim, hint.text, hint.urgent, this.quality, hint.gloss, hint.persist);
     if (this.learn) {
-      this.overlay.show(this.learn.view(sampleOf(this.sim.snapshot, this.sim.lastTackQuality)));
+      const view = this.learn.view(sampleOf(this.sim.snapshot, this.sim.lastTackQuality));
+      if (ironsText && view.phase === 'sail') {
+        view.say = ironsText;
+        view.gloss = '';
+        view.urgent = true;
+      }
+      this.overlay.show(view);
       this.ribbon.update(this.learn.ribbon);
       this.hud.root.classList.toggle('picking-lesson', this.learn.phase === 'menu');
     } else if (this.mob && this.mob.phase !== 'idle') {
-      const recovering = this.sim.snapshot.recoveryPhase !== 'sailing';
-      const say = recovering ? recoveryLine(this.sim.snapshot.recoveryPhase) : mobSay(this.mob);
+      const recoveringMob = this.sim.snapshot.recoveryPhase !== 'sailing';
+      const say = ironsText ? ironsText : recoveringMob ? recoveryLine(this.sim.snapshot.recoveryPhase) : mobSay(this.mob);
       this.overlay.showDrill({
         title: 'Man overboard',
         say,
-        gloss: recovering ? recoveryGloss(this.sim.snapshot.recoveryPhase) : mobGloss(say, glossFor(say)),
+        gloss: ironsText ? '' : recoveringMob ? recoveryGloss(this.sim.snapshot.recoveryPhase) : mobGloss(say, glossFor(say)),
         stepId: mobStepId(this.mob),
-        urgent: recovering || this.mob.failLeft > 0,
+        urgent: !!ironsText || recoveringMob || this.mob.failLeft > 0,
       });
       this.ribbon.clear();
       this.hud.root.classList.remove('picking-lesson');
@@ -494,8 +538,9 @@ export class Game {
       while (this.acc >= this.step && guard < guardMax) {
         let frameInput = this.stick ? { ...input, ...this.stick } : input;
         if (this.reel && this.marina && !this.stick) frameInput = reelStick(frameInput, this.sim.heading, this.reelHeading, this.reelT, this.sim.snapshot.speed);
-        if (this.marina) this.marina.step(this.step, scenarioFromBoat(toBoatInput(frameInput)));
-        else if (this.dock) this.dock.step(this.step, scenarioFromBoat(toBoatInput(frameInput)));
+        const shaped = this.stick ? frameInput : this.withIrons(frameInput);
+        if (this.marina) this.marina.step(this.step, scenarioFromBoat(toBoatInput(shaped)));
+        else if (this.dock) this.dock.step(this.step, scenarioFromBoat(toBoatInput(shaped)));
         else if (this.coop) {
           this.coop.noteTime(this.sim.time);
           const controls = this.coop.tick(this.step, readPads()[0], readPads()[1], readCoopKeys(), {
@@ -513,9 +558,10 @@ export class Game {
             windFrom: this.sim.wind.baseFrom,
             tackCount: this.sim.marks.filter((mark) => mark.type === 'tack').length,
           });
-          this.sim.step(this.step, controls);
+          const helped = this.withIronsControls(controls);
+          this.sim.step(this.step, helped);
         } else {
-          const sailed = {
+          const sailed = this.withIrons({
             ...input,
             rudder: driven.rudder,
             sheetIn: driven.sheetIn,
@@ -523,7 +569,7 @@ export class Game {
             hike: driven.hike,
             moveIn: driven.moveIn,
             recoverPressed: this.recoverPress,
-          };
+          });
           this.sim.step(this.step, this.stick ?? controlsFromBoat(toBoatInput(sailed)));
         }
         const buzz = this.sim.consumeRumble();
@@ -765,6 +811,8 @@ export class Game {
   }
 
   private enterCoop(): void {
+    this.irons = freshIronsWatch();
+    this.ironsAssist = freshIronsAssist();
     this.clearCoop();
     this.closeLearn();
     this.dock = null;
@@ -797,6 +845,8 @@ export class Game {
   }
 
   private enterDock(demo: boolean): void {
+    this.irons = freshIronsWatch();
+    this.ironsAssist = freshIronsAssist();
     this.clearCoop();
     this.closeLearn();
     this.dock = new DockSession({ demo });
@@ -815,6 +865,8 @@ export class Game {
   }
 
   private enterHarbour(demo: boolean): void {
+    this.irons = freshIronsWatch();
+    this.ironsAssist = freshIronsAssist();
     this.clearCoop();
     this.closeLearn();
     if (this.dock) {
@@ -850,6 +902,8 @@ export class Game {
   }
 
   private enterOpen(): void {
+    this.irons = freshIronsWatch();
+    this.ironsAssist = freshIronsAssist();
     this.clearCoop();
     this.closeLearn();
     this.mob = null;
@@ -915,7 +969,7 @@ export class Game {
           ? pilotStick(lesson.id, learn.stepId, preview, learn.memory.helmSide)
           : null;
       const stick = this.stick ?? pilot;
-      const frameInput = stick ? { ...input, ...stick } : input;
+      const frameInput = this.withIrons(stick ? { ...input, ...stick } : input, !stick);
       if (this.dock) this.dock.step(this.step, scenarioFromBoat(toBoatInput(frameInput)));
       else this.sim.step(this.step, controlsFromBoat(toBoatInput(frameInput)));
       const buzz = this.sim.consumeRumble();
@@ -1089,6 +1143,21 @@ export class Game {
     if (err > 0.04) return { ...next, sheetIn: Math.max(next.sheetIn, 0.65) };
     if (err < -0.04) return { ...next, sheetOut: Math.max(next.sheetOut, 0.65) };
     return next;
+  }
+
+  /** Assisted bear-away. A held back-sail, or a test stick, keeps the player's hands. */
+  private withIrons(input: InputState, apply = true): InputState {
+    if (!apply || !this.ironsAssist.on || !this.sim.assisted || this.pilotMode !== 'off') return input;
+    if ((input.backSail ?? 0) > 0.2) return input;
+    const helm = assistHelm(input.rudder);
+    return { ...input, rudder: helm.rudder, backSail: helm.backSail };
+  }
+
+  private withIronsControls(controls: Controls): Controls {
+    if (!this.ironsAssist.on || !this.sim.assisted) return controls;
+    if ((controls.backSail ?? 0) > 0.2) return controls;
+    const helm = assistHelm(controls.rudder);
+    return { ...controls, rudder: helm.rudder, backSail: helm.backSail };
   }
 
   private react(input: InputState, sailing: boolean): void {
@@ -1347,6 +1416,7 @@ function blankInput(): InputState {
     scopeIn: false,
     windPressed: false,
     tidePressed: false,
+    backSail: 0,
   };
 }
 

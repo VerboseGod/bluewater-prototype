@@ -98,6 +98,19 @@ describe('standard gamepad actions', () => {
     expect(eased.windPressed).toBe(false);
   });
 
+  it('backs the sail on a held RB, and still throws the dock line on the press', () => {
+    const sail = interpretPad(sample({ buttons: hold(PAD.RB) }), Array(16).fill(false), opts);
+    expect(sail.backSail).toBe(true);
+    expect(sail.moorPressed).toBe(false);
+    const dock = { ...opts, layout: 'dock' as const };
+    const line = interpretPad(sample({ buttons: hold(PAD.RB) }), Array(16).fill(false), dock);
+    expect(line.backSail).toBe(true);
+    expect(line.moorPressed).toBe(true);
+    const coop = interpretPad(sample({ buttons: hold(PAD.LB) }), Array(16).fill(false), { ...opts, layout: 'coop' });
+    expect(coop.backSail).toBe(true);
+    expect(coop.moorPressed).toBe(false);
+  });
+
   it('inverts the left stick without touching the triggers', () => {
     const plain = interpretPad(sample({ axes: [0.5, 0, 0, 0] }), Array(16).fill(false), opts);
     const flipped = interpretPad(sample({ axes: [0.5, 0, 0, 0] }), Array(16).fill(false), { ...opts, invert: true });

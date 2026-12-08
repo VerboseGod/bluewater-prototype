@@ -36,6 +36,7 @@ import {
   WINDAGE,
 } from './constants';
 import { hullForces, rudderForces } from './hydro';
+import { backedBoom, ironsForces } from './irons';
 import { DEG, KT, headingFwd, headingStbd, passedAngle, smoothstep, wrapPi } from './math';
 import {
   RECOVERY,
@@ -74,6 +75,11 @@ export interface Controls {
   pressA?: boolean;
   /** Left stick Y. Positive is pulled back (W3C). Recovery leans on this. */
   stickY?: number;
+  /**
+   * 0..1 hold the boom out against the wind, on the side opposite the helm.
+   * Backing the sail yaws a boat that has no way on.
+   */
+  backSail?: number;
 }
 
 export const NEUTRAL: Controls = { rudder: 0, sheetIn: 0, sheetOut: 0, hike: 0 };
@@ -244,7 +250,7 @@ export function sailorStation(crew: number, windward: number): SailorStation {
  */
 export class Simulation {
   readonly wind: WindField;
-  readonly waves: boolean;
+  waves: boolean;
   assisted: boolean;
 
   x: number;
@@ -381,7 +387,7 @@ export class Simulation {
     // about 45° either side of the true wind.
     const pinch = smoothstep(50 * DEG, 37 * DEG, twaAbsEarly);
     const sailAwa = flowAwa;
-    this.updateBoom(dt, sailAwa, flowAws, twa);
+    this.updateBoom(dt, sailAwa, flowAws, twa, controls);
     const stall = this.assisted ? STALL_AOA_ASSIST : STALL_AOA;
     const sail = sailForces(sailAwa, this.boom, flowAws, this.heel, stall);
     if (pinch > 0 || twaAbsEarly < 45 * DEG) {
@@ -473,6 +479,15 @@ export class Simulation {
 
     const tackQuality = this.tackQuality(controls, twaAbs, toWindward, toLeeward, sail.mode);
     this.lastTackQuality = tackQuality;
+    const escape = ironsForces({
+      twa,
+      aws: flowAws,
+      yawRate: this.yawRate,
+      steer: clamp(controls.rudder, -1, 1),
+      back: clamp(controls.backSail ?? 0, 0, 1),
+    });
+    drive += escape.drive;
+    side += escape.side;
     // A clean tack keeps a little sail drawing through the no-go instead of stalling dead.
     if (this.crewManual && tackQuality > 0.55 && twaAbs < 0.9 && sail.mode !== 'stalled' && vFwd > 0.4) {
       drive += 22 * tackQuality;
@@ -553,6 +568,9 @@ export class Simulation {
       const run = twaAbs > 2.4 ? (twaAbs - 2.4) / 0.7 : 0;
       yawMoment += slopeStbd * (18 + 70 * run);
     }
+    // Backed sail and the little zero-speed hull yaw. The rudder term above
+    // already uses |speed|, including sternway, where the same helm reverses.
+    yawMoment += escape.yaw;
     const helm = Math.abs(clamp(controls.rudder, -1, 1));
     const yawDamp = 18 + 26 * Math.abs(vFwd) + Math.min(55, Math.abs(side) * 0.08) + helm * 28 * Math.max(0, vFwd);
     yawMoment -= yawDamp * this.yawRate;
@@ -791,7 +809,16 @@ export class Simulation {
     };
   }
 
-  private updateBoom(dt: number, awa: number, aws: number, twa: number): void {
+  private updateBoom(dt: number, awa: number, aws: number, twa: number, controls: Controls): void {
+    const backed = backedBoom(controls.rudder, twa, controls.backSail ?? 0);
+    if (backed !== null) {
+      const err = backed - this.boom;
+      const acc = err * 14 - this.boomRate * 5;
+      this.boomRate = clamp(this.boomRate + acc * dt, -8, 8);
+      this.boom += this.boomRate * dt;
+      if (Math.abs(this.boom) > 0.02) this.prevBoomSign = Math.sign(this.boom);
+      return;
+    }
     const limit = boomForSheet(this.sheet);
     const sign = Math.abs(awa) > 0.08 ? Math.sign(awa) : Math.sign(this.boom) || 1;
     const target = sign * Math.min(Math.abs(awa), limit);

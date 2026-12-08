@@ -162,6 +162,7 @@ export class HarbourSession {
       sheetOut: auto ? auto.sheetOut : input.sheetOut,
       hike: auto ? auto.hike : input.hike,
       moveIn: auto ? auto.moveIn : input.moveIn,
+      backSail: auto ? 0 : input.backSail,
     });
 
     const paddle = auto ? auto.paddle : !!input.paddle;

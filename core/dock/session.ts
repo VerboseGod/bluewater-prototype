@@ -205,6 +205,7 @@ export class DockSession {
       sheetOut: auto ? auto.sheetOut : input.sheetOut,
       hike: auto ? auto.hike : input.hike,
       moveIn: auto ? 0 : input.moveIn,
+      backSail: auto ? 0 : input.backSail,
     });
     const contact = resolveContact(this.sim, this.touching, true);
     this.touching = contact.touching;

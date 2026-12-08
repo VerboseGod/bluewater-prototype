@@ -13,7 +13,7 @@ Standard Gamepad, the mapping Edge on Xbox reports. The same button does the sam
 | 2 | X | Graphics, Low or High. One press. |
 | 3 | Y | Assisted or Manual trim. One press. |
 | 4 | LB | Cycle the wind in Docking and Harbour. One press. |
-| 5 | RB | Throw or let go the mooring line. One press. In co-op the helm's RB calls the tack. |
+| 5 | RB | Hold to back the sail: the boom is pushed out against the wind so the bow can fall off when you are in irons. A press still throws the mooring line in Docking and Harbour. In co-op the helm's RB calls the tack, and LB backs the sail. |
 | 8 | View | Controls diagram for the mode you are in. One press. Press again, or B, to close it. |
 | 9 | Menu | Pause. Resume, Controls, Restart, Settings, Main menu. One press. |
 | 10 | LS click | Toggle the light tide in Docking and Harbour. One press. |
@@ -41,6 +41,7 @@ Keyboard, for a desk, not the television:
 | F | Anchor |
 | M | Mooring line |
 | Q | Paddle |
+| E | Back the sail. Hold it. In co-op this is the helm. |
 | H | Docking, from the pause screen |
 | R | Restart |
 | P or Esc | Pause. Esc is Back while a menu is open. |

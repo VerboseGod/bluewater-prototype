@@ -59,11 +59,12 @@ declare global {
       ack: number;
       bench: { fps: number; ms: number; quality: string } | null;
       demoPhase: string;
-      setStick: (controls: { rudder: number; sheetIn: number; sheetOut: number; hike: number; moveIn?: number } | null) => void;
+      setStick: (controls: { rudder: number; sheetIn: number; sheetOut: number; hike: number; moveIn?: number; backSail?: number } | null) => void;
       place: (twaDeg: number, speedKn: number, sign?: number) => void;
       setWindKn: (kn: number) => void;
       setGust: (factor: number) => void;
       setSteady: (steady: boolean) => void;
+      setWaves: (on: boolean) => void;
       scriptPads: (memory: ScriptMemory | null, now: number) => ReturnType<typeof scriptedPads>;
       boatBox: () => { left: number; top: number; right: number; bottom: number };
     };
@@ -89,6 +90,7 @@ window.__BLUEWATER__ = {
   setWindKn: (kn) => game.setWindKn(kn),
   setGust: (factor) => game.setGust(factor),
   setSteady: (steady) => game.setSteady(steady),
+  setWaves: (on) => game.setWaves(on),
   boatBox: () => game.boatScreen(),
   scriptPads: (memory, now) => {
     const state = game.state();

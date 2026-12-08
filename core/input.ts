@@ -35,6 +35,8 @@ export interface BoatInput {
   scopeIn: boolean;
   /** Short paddle, used to leave a berth. */
   paddle: boolean;
+  /** 0..1 hold the boom out against the wind. */
+  backSail?: number;
   /** Cycle the scenario wind. Edge, one step. */
   cycleWind: boolean;
   /** Toggle the light dock tide. Edge, one step. */
@@ -82,6 +84,8 @@ export interface ScenarioInput {
   windPressed: boolean;
   tidePressed: boolean;
   paddle?: boolean;
+  /** 0..1 hold the boom out against the wind. */
+  backSail?: number;
 }
 
 export function controlsFromBoat(input: BoatInput): Controls {
@@ -94,6 +98,7 @@ export function controlsFromBoat(input: BoatInput): Controls {
     holdA: input.holdA,
     pressA: input.pressA,
     stickY: input.stickY,
+    backSail: input.backSail,
   };
 }
 
@@ -111,6 +116,7 @@ export function scenarioFromBoat(input: BoatInput): ScenarioInput {
     windPressed: input.cycleWind,
     tidePressed: input.toggleTide,
     paddle: input.paddle,
+    backSail: input.backSail,
   };
 }
 
