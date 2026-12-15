@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bluewater.local/schemas/assisted.schema.json",
+  "title": "Assisted sailing aids",
+  "description": "Named switches for the teaching aids. Manual ignores every one of them. Turning a flag off leaves that aid out; the boat's force model is unchanged.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sheetTrim", "tillerDamp", "nogoGuard", "tackHelper", "markCue", "markGuide", "capsizeRight", "capsizeRightSeconds"],
+  "properties": {
+    "sheetTrim": { "type": "boolean", "description": "Ease or trim toward the amber sheet mark when the sailor's hands are off it" },
+    "tillerDamp": { "type": "boolean", "description": "Rate-limit a slammed tiller so an over-steer does not snap the bow through" },
+    "nogoGuard": { "type": "boolean", "description": "Bear away, and ease, when the boat is stopped too close to the wind" },
+    "tackHelper": { "type": "boolean", "description": "Once a tack has started and the helm fights it, finish the turn" },
+    "markCue": { "type": "boolean", "description": "HUD layline line, including Tack now when the mark is on the other tack" },
+    "markGuide": { "type": "boolean", "description": "When the cue says tack now, start the turn so a learner gets through" },
+    "capsizeRight": { "type": "boolean", "description": "Right the boat if a capsize is not actually being recovered" },
+    "capsizeRightSeconds": { "type": "number", "description": "Seconds without recovery progress before Assisted rights the boat" },
+    "nogoDeg": { "type": "number", "description": "True-wind angle below this, while slow, counts as pinching" },
+    "nogoMaxKn": { "type": "number", "description": "Pinch guard stays quiet above this forward speed" },
+    "tillerLimit": { "type": "number", "description": "Steers past this are the ones the damper pulls back" },
+    "tillerRate": { "type": "number", "description": "How fast a slammed tiller is allowed to move, per second" }
+  }
+}

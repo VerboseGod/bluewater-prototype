@@ -59,7 +59,7 @@ The sail lies flat on the water. The prompt strip shows one line, and a plain-la
 2. Pull the left stick back and hold it. The sailor leans back and the mast comes up over about two or three seconds. Let go early and it sinks back slowly. Shift does this on a keyboard.
 3. The boat comes up head to wind, slow, with the sheet eased. Press A to climb back in. Then you are sailing.
 
-Assisted uses the same three steps, with a shorter hold and a lighter pull on the stick. If you give it no input for 20 seconds, it rights itself so you are not stuck. Manual waits for you.
+Assisted uses the same three steps, with a shorter hold and a lighter pull on the stick. If you are not actually climbing on or lifting for about 6 seconds, Assisted rights the boat and says so. Hold A, pull the left stick back, then press A to do it yourself. Manual waits for you.
 
 ## What was wrong
 

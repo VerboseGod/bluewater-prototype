@@ -53,6 +53,7 @@ describe('core stays engine-free', () => {
       ['data/coaching.json', 'schemas/coaching.schema.json'],
       ['data/scenarios.json', 'schemas/scenarios.schema.json'],
       ['data/playtest.json', 'schemas/playtest.schema.json'],
+      ['data/assisted.json', 'schemas/assisted.schema.json'],
     ];
     for (const [dataPath, schemaPath] of pairs) {
       const data = JSON.parse(readFileSync(join(ROOT, dataPath), 'utf8')) as Record<string, unknown>;

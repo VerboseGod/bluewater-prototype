@@ -14,8 +14,10 @@ import { BowSpray, Wake, WindCues } from './render/effects';
 import { Ocean } from './render/ocean';
 import { Marks, makeCoast } from './render/scenery';
 import { applySkyQuality, applyTimeOfDay, createSky, followBoat, setShadowStage, type SkyRig, type TimeOfDay } from './render/sky';
+import { applyAssisted, boatFromStick, freshAssist, type AssistMemory } from '../core/assist';
 import { scenarioById } from '../core/agent/catalog';
 import { expertPilot, freshExpert, type ExpertMemory } from '../core/agent/expert';
+import { freshNovice, novicePilot, type NoviceMemory } from '../core/agent/novice';
 import type { ScenarioSpec } from '../core/agent/types';
 import { viewOf } from '../core/agent/view';
 import { controlsFromBoat, scenarioFromBoat } from '../core/input';
@@ -137,8 +139,11 @@ export class Game {
   private overlay: LearnOverlay;
   private ribbon: TrackRibbon;
   private pilotMode: 'off' | 'basics' | 'tack' = 'off';
-  private autopilot: 'off' | 'expert' = params.get('autopilot') === 'expert' ? 'expert' : 'off';
+  private autopilot: 'off' | 'expert' | 'novice' =
+    params.get('autopilot') === 'novice' ? 'novice' : params.get('autopilot') === 'expert' ? 'expert' : 'off';
   private expertMem: ExpertMemory | null = null;
+  private noviceMem: NoviceMemory | null = null;
+  private aidMem: AssistMemory = freshAssist();
   private beatSpec: ScenarioSpec | null = null;
   private lessonQuery = 0;
   private visual = 0;
@@ -270,21 +275,29 @@ export class Game {
       this.latched = false;
       setPadLayout('menu');
     }
-    if (this.autopilot === 'expert') this.startAutopilot();
+    if (this.autopilot !== 'off') this.startAutopilot();
   }
 
-  /** `?autopilot=expert` sails the beat in core/data/playtest.json through the same stick the tests drive. */
+  /** `?autopilot=expert` or `?autopilot=novice` sails a playtest course through the same stick the tests drive. */
   private startAutopilot(): void {
-    const beat = scenarioById('autopilot-beat');
+    const beat = scenarioById(this.autopilot === 'novice' ? 'novice-mark' : 'autopilot-beat');
     this.beatSpec = beat;
     this.sim.wind.steady = beat.steady;
     this.sim.waves = beat.waves;
     this.sim.assisted = beat.assisted;
+    if (beat.assisted) this.settings = { ...this.settings, assist: 'assisted' };
     const start = beat.start;
     this.sim.placeCourse(start.twaDeg ?? 50, start.speedKn ?? 4.6, start.sign ?? 1);
+    this.sim.x = start.x ?? 0;
+    this.sim.y = start.y ?? 0;
     if (beat.mark) this.marks.setCourse([[beat.mark.x, beat.mark.y]]);
     this.sim.step(1 / 60, { rudder: 0, sheetIn: 0, sheetOut: 0, hike: 0.3, moveIn: 0 });
-    this.expertMem = freshExpert(start.sign ?? 1, 'sail');
+    if (this.autopilot === 'novice') {
+      this.noviceMem = freshNovice(beat);
+      this.pace = Math.max(1, Math.min(24, Number(params.get('pace')) || 8));
+    } else {
+      this.expertMem = freshExpert(start.sign ?? 1, 'sail');
+    }
     this.camMode = 'chase';
   }
 
@@ -413,11 +426,6 @@ export class Game {
     this.syncLayout();
     let input = readInput();
     this.noteGamepad(real);
-    if (this.autopilot === 'expert' && this.expertMem && this.beatSpec && !this.paused && this.shell.screen === 'play' && !this.dock && !this.marina && !this.learn && !this.coop) {
-      const stepped = expertPilot(this.expertMem, viewOf(this.sim.snapshot), this.beatSpec, null, dt);
-      this.expertMem = stepped.memory;
-      this.stick = controlsFromBoat(stepped.input);
-    }
     if (this.demo && !this.dock && !this.marina && !this.learn && !this.coop && !this.paused) {
       const s = this.sim.snapshot;
       const cmd = this.demo.step(dt, s.heading, s.sheet, s.vFwd);
@@ -464,6 +472,12 @@ export class Game {
             : this.dock
               ? { ...this.dock.hint(), gloss: '', persist: false }
               : { text: '', urgent: false, gloss: '', persist: false };
+    let coach = hint;
+    if (!coach.text && this.sim.assistBanner) {
+      coach = { text: this.sim.assistBanner, urgent: true, gloss: 'A climbs on, LS back lifts the sail, A climbs in.', persist: true };
+    } else if (!coach.text && this.sim.assisted && this.aidMem.cue) {
+      coach = { text: this.aidMem.cue, urgent: this.aidMem.cue.startsWith('Tack'), gloss: '', persist: true };
+    }
     if (ironsText) this.hud.setStrip(null);
     else if (this.marina) {
       const strip = this.marina.strip();
@@ -472,7 +486,7 @@ export class Game {
       const strip = this.dock.strip();
       this.hud.setStrip(strip.text, strip.kind);
     } else this.hud.setStrip(null);
-    this.hud.render(this.sim, hint.text, hint.urgent, this.quality, hint.gloss, hint.persist);
+    this.hud.render(this.sim, coach.text, coach.urgent, this.quality, coach.gloss, coach.persist);
     if (this.learn) {
       const view = this.learn.view(sampleOf(this.sim.snapshot, this.sim.lastTackQuality));
       if (ironsText && view.phase === 'sail') {
@@ -570,7 +584,9 @@ export class Game {
       this.acc += dt * this.pace;
       let guard = 0;
       let stepped = 0;
-      const guardMax = this.coop ? 8 : this.pace > 1 ? 90 : this.autopilot !== 'off' ? 12 : this.reel ? 24 : 5;
+      const guardMax = this.autopilot === 'novice'
+        ? Math.ceil((0.15 * this.pace) / this.step) + 4
+        : this.coop ? 8 : this.pace > 1 ? 90 : this.autopilot !== 'off' ? 12 : this.reel ? 24 : 5;
       while (this.acc >= this.step && guard < guardMax) {
         let frameInput = this.stick ? { ...input, ...this.stick } : input;
         if (this.reel && this.marina && !this.stick) frameInput = reelStick(frameInput, this.sim.heading, this.reelHeading, this.reelT, this.sim.snapshot.speed);
@@ -606,7 +622,38 @@ export class Game {
             moveIn: driven.moveIn,
             recoverPressed: this.recoverPress,
           });
-          this.sim.step(this.step, this.stick ?? controlsFromBoat(toBoatInput(sailed)));
+          let controls = this.stick ?? controlsFromBoat(toBoatInput(sailed));
+          if (this.autopilot === 'expert' && this.expertMem && this.beatSpec) {
+            const stepped = expertPilot(this.expertMem, viewOf(this.sim.snapshot), this.beatSpec, null, this.step);
+            this.expertMem = stepped.memory;
+            controls = controlsFromBoat(stepped.input);
+          } else if (this.autopilot === 'novice' && this.noviceMem && this.beatSpec) {
+            const stepped = novicePilot(this.noviceMem, viewOf(this.sim.snapshot), this.beatSpec, null, this.step);
+            this.noviceMem = stepped.memory;
+            controls = controlsFromBoat(stepped.input);
+          }
+          if (this.sim.assisted && !this.learn) {
+            const shaped = applyAssisted(
+              boatFromStick({
+                steer: controls.rudder,
+                sheetIn: controls.sheetIn,
+                sheetOut: controls.sheetOut,
+                hike: controls.hike,
+                moveIn: controls.moveIn,
+                backSail: controls.backSail,
+                holdA: controls.holdA,
+                pressA: controls.pressA,
+                stickY: controls.stickY,
+              }),
+              viewOf(this.sim.snapshot),
+              this.aidMem,
+              this.step,
+              this.beatSpec?.goal === 'beat' ? this.beatSpec.mark ?? null : null,
+            );
+            this.aidMem = shaped.memory;
+            controls = controlsFromBoat(shaped.input);
+          }
+          this.sim.step(this.step, controls);
         }
         const buzz = this.sim.consumeRumble();
         if (buzz) this.feel(buzz.strong, buzz.weak, buzz.ms);

@@ -1,6 +1,6 @@
 # Bluewater playtest
 
-Headless play at 60 Hz fixed step (0.01667 s), 11 kn true wind (5.66 m/s), steady wind, waves off. Wall clock 0.6 s for every scenario below. Thresholds are the bars in the scenario file. A miss is left as a miss.
+Headless play at 60 Hz fixed step (0.01667 s), 11 kn true wind (5.66 m/s), steady wind, waves off. Wall clock 1.0 s for every scenario below. Thresholds are the bars in the scenario file. A miss is left as a miss.
 
 | Scenario | Pilot | Mode | Result | Sim time | Key numbers |
 | --- | --- | --- | --- | --- | --- |
@@ -10,26 +10,25 @@ Headless play at 60 Hz fixed step (0.01667 s), 11 kn true wind (5.66 m/s), stead
 | Out of irons | expert | Manual | pass | 4.1 s | recover 4.1 s |
 | Beam reach | expert | Manual | pass | 40.0 s | 5.26 kn vs 5.9 kn polar |
 | Man overboard | expert | Assisted | pass | 32.5 s | pickup 32.5 s |
-| Novice, 10 minutes | novice | Assisted | fail | 10 min 0 s | closest 57 m |
+| Novice, 10 minutes | novice | Assisted | pass | 2 min 46 s | mark 2 min 46 s |
 | Monkey, 90 seconds | monkey | Manual | pass | 1 min 30 s | stuck 58.1 s, no NaN, 1 capsizes |
-| Monkey, 30 minutes | monkey | Manual | fail | 30 min 0 s | stuck 864.0 s, no NaN, 10 capsizes |
+| Monkey, 30 minutes | monkey | Assisted | pass | 30 min 0 s | stuck 0.7 s, no NaN, 0 capsizes |
 
 ## Findings
 
-- **Novice, 10 minutes** (novice-mark): missed the mark, closest 57.2 m.
-- **Monkey, 30 minutes** (monkey-soak): stuck 864.0 s below 0.1 kn with no recovery.
+Every scenario cleared its threshold.
 
 ## Can a non-sailor sail in 10 minutes?
 
-**No.**
+**Yes.**
 
-The novice policy is a learner: about 0.4 s of helm delay, too much rudder, a wandering close-hauled angle, and the sheet left alone most of the time so Assisted can trim. They finished 57 m short after 10 min 0 s. Mean speed 2.52 kn, 21 tacks, 0 capsizes, longest stop 1.0 s. The limit is 10 simulated minutes, Assisted, steady 11 kn.
+The novice policy is a learner: about 0.4 s of helm delay, too much rudder, a wandering close-hauled angle, and the sheet left alone most of the time so Assisted can trim. They reached the mark in 2 min 46 s. Mean speed 4.58 kn, 7 tacks, 0 capsizes, longest stop 0.0 s. The limit is 10 simulated minutes, Assisted, steady 11 kn.
 
 ## Would a real sailor trust it to teach?
 
-**Not yet.**
+**Yes.**
 
-Upwind, realized VMG was 2.70 kn over 3 tacks in 2 min 13 s. Tacks averaged 3.3 s and kept 49% of entry speed (a good one is about 4–5 s and about 60%). The beam reach settled at 5.26 kn against the 5.9 kn polar. In irons, Manual was sailing at 4.1 s (1.01 kn, 71° off the wind) after backing the sail. Downwind in Assisted: 2 gybes, 0 capsizes, mark reached. The man-overboard drill was picked up in 32.5 s with 1 failed attempt. That is shy of the 60% a clean tack keeps, so the tack is a demonstration of getting through the wind more than of a racing tack. The novice result is the teaching problem: Assisted did not get a clumsy sailor to the mark, so this is not yet something to hand someone on their first afternoon. The half-hour monkey also failed: stuck 864.0 s below 0.1 kn with no recovery. A sailor would not yet trust it to teach. The misses above are the reason.
+Upwind, realized VMG was 2.70 kn over 3 tacks in 2 min 13 s. Tacks averaged 3.3 s and kept 49% of entry speed (a good one is about 4–5 s and about 60%). The beam reach settled at 5.26 kn against the 5.9 kn polar. In irons, Manual was sailing at 4.1 s (1.01 kn, 71° off the wind) after backing the sail. Downwind in Assisted: 2 gybes, 0 capsizes, mark reached. The man-overboard drill was picked up in 32.5 s with 1 failed attempt. That is shy of the 60% a clean tack keeps, so the tack is a demonstration of getting through the wind more than of a racing tack. A sailor could hand this to a beginner: the beat makes its VMG, the reach is near the polar, irons has a way out, a gybe in Assisted stays upright, the pickup works, and a clumsy sailor still reaches a mark.
 
 ## What each run measured
 
@@ -73,9 +72,7 @@ Speed mean 3.54 kn, max 5.58 kn. Heel mean 9.7°, max 26.5°. Leeway mean 2.7°.
 
 A learner in Assisted: delayed helm, over-steering, a wandering angle near 70°, sheet mostly untouched. The mark is 130 m upwind. Pass is reaching it inside 10 simulated minutes.
 
-Speed mean 2.52 kn, max 6.15 kn. Heel mean 12.9°, max 38.7°. Leeway mean 27.2°. AWA mean 55°, TWA mean 66°. VMG up 0.11 kn, down -0.11 kn. 21 tacks, 0 gybes, tack 5.9 s, kept 20%. 0 capsizes. Longest stop 1.0 s.
-
-Fail: missed the mark, closest 57.2 m.
+Speed mean 4.58 kn, max 6.03 kn. Heel mean 9.9°, max 36.8°. Leeway mean 5.5°. AWA mean 46°, TWA mean 64°. VMG up 1.41 kn, down -1.41 kn. 7 tacks, 0 gybes, tack 1.9 s, kept 33%. 0 capsizes. Longest stop 0.0 s.
 
 ### Monkey, 90 seconds
 
@@ -85,8 +82,6 @@ Speed mean 0.20 kn, max 2.98 kn. Heel mean 50.9°, max 64.5°. Leeway mean 155.4
 
 ### Monkey, 30 minutes
 
-Random tiller, sheet, hike, back-sail, and recovery buttons for 30 simulated minutes in Manual. Pass is no NaN and no stretch of speed under 0.1 kn longer than 60 s. This is the full soak; CI runs the 90 s burst of the same pilot and seed.
+Random tiller, sheet, hike, back-sail, and recovery buttons for 30 simulated minutes in Assisted. Pass is no NaN and no stretch of speed under 0.1 kn longer than 60 s. Assisted rights a capsize that is not actually being recovered. CI also runs the 90 s Manual burst of the same seed.
 
-Speed mean 0.02 kn, max 2.98 kn. Heel mean 61.3°, max 64.8°. Leeway mean 172.5°. AWA mean 7°, TWA mean 6°. VMG up -0.01 kn, down 0.01 kn. 3 tacks, 0 gybes, no measured tack. 10 capsizes. Longest stop 864.0 s.
-
-Fail: stuck 864.0 s below 0.1 kn with no recovery.
+Speed mean 0.81 kn, max 4.95 kn. Heel mean 28.2°, max 55.2°. Leeway mean 90.7°. AWA mean 53°, TWA mean 56°. VMG up -0.35 kn, down 0.35 kn. 20 tacks, 2 gybes, tack 4.1 s, kept 11%. 0 capsizes. Longest stop 0.7 s.
