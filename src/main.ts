@@ -54,6 +54,7 @@ declare global {
           awaySign: number;
           failLeft: number;
         } | null;
+        playtest: { pilot: string; tacks: number; gybes: number };
       };
       frame: number;
       ack: number;
@@ -80,6 +81,7 @@ window.__BLUEWATER__ = {
     learn: game.learnState(),
     coop: game.coopState(),
     mob: game.mobReport(),
+    playtest: game.playtestState(),
   }),
   frame: 0,
   ack: 0,

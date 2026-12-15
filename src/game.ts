@@ -14,6 +14,10 @@ import { BowSpray, Wake, WindCues } from './render/effects';
 import { Ocean } from './render/ocean';
 import { Marks, makeCoast } from './render/scenery';
 import { applySkyQuality, applyTimeOfDay, createSky, followBoat, setShadowStage, type SkyRig, type TimeOfDay } from './render/sky';
+import { scenarioById } from '../core/agent/catalog';
+import { expertPilot, freshExpert, type ExpertMemory } from '../core/agent/expert';
+import type { ScenarioSpec } from '../core/agent/types';
+import { viewOf } from '../core/agent/view';
 import { controlsFromBoat, scenarioFromBoat } from '../core/input';
 import { recoveryGloss, recoveryLine } from '../core/recovery';
 import {
@@ -133,6 +137,9 @@ export class Game {
   private overlay: LearnOverlay;
   private ribbon: TrackRibbon;
   private pilotMode: 'off' | 'basics' | 'tack' = 'off';
+  private autopilot: 'off' | 'expert' = params.get('autopilot') === 'expert' ? 'expert' : 'off';
+  private expertMem: ExpertMemory | null = null;
+  private beatSpec: ScenarioSpec | null = null;
   private lessonQuery = 0;
   private visual = 0;
   private shell: Shell;
@@ -257,12 +264,36 @@ export class Game {
     if (harbourQuery) this.enterHarbour(params.has('demo') && !this.reel);
     if (learnQuery) this.enterLearn(true);
     if (coopQuery) this.enterCoop();
-    const skipMenu = dockQuery || harbourQuery || learnQuery || coopQuery || !!this.demo || this.capture || this.bench || this.lockShot || this.overview || this.reel;
+    const skipMenu = dockQuery || harbourQuery || learnQuery || coopQuery || !!this.demo || this.capture || this.bench || this.lockShot || this.overview || this.reel || this.autopilot !== 'off';
     if (!skipMenu) {
       this.shell.openMain();
       this.latched = false;
       setPadLayout('menu');
     }
+    if (this.autopilot === 'expert') this.startAutopilot();
+  }
+
+  /** `?autopilot=expert` sails the beat in core/data/playtest.json through the same stick the tests drive. */
+  private startAutopilot(): void {
+    const beat = scenarioById('autopilot-beat');
+    this.beatSpec = beat;
+    this.sim.wind.steady = beat.steady;
+    this.sim.waves = beat.waves;
+    this.sim.assisted = beat.assisted;
+    const start = beat.start;
+    this.sim.placeCourse(start.twaDeg ?? 50, start.speedKn ?? 4.6, start.sign ?? 1);
+    if (beat.mark) this.marks.setCourse([[beat.mark.x, beat.mark.y]]);
+    this.sim.step(1 / 60, { rudder: 0, sheetIn: 0, sheetOut: 0, hike: 0.3, moveIn: 0 });
+    this.expertMem = freshExpert(start.sign ?? 1, 'sail');
+    this.camMode = 'chase';
+  }
+
+  playtestState(): { pilot: string; tacks: number; gybes: number } {
+    return {
+      pilot: this.autopilot,
+      tacks: this.sim.marks.filter((mark) => mark.type === 'tack').length,
+      gybes: this.sim.marks.filter((mark) => mark.type === 'gybe').length,
+    };
   }
 
   start(): void {
@@ -373,7 +404,7 @@ export class Game {
 
   private frame(t: number): void {
     const raw = this.last ? (t - this.last) / 1000 : this.step;
-    const real = Math.min(this.coop ? 0.1 : this.reel ? 0.3 : this.pace > 1 ? 0.12 : 0.05, raw);
+    const real = Math.min(this.coop ? 0.1 : this.reel ? 0.3 : this.pace > 1 || this.autopilot !== 'off' ? 0.12 : 0.05, raw);
     if (this.reel && !this.paused) this.reelT += Math.min(0.3, raw);
     const dt = this.capture ? 1 / 30 : real;
     this.visual += dt;
@@ -382,6 +413,11 @@ export class Game {
     this.syncLayout();
     let input = readInput();
     this.noteGamepad(real);
+    if (this.autopilot === 'expert' && this.expertMem && this.beatSpec && !this.paused && this.shell.screen === 'play' && !this.dock && !this.marina && !this.learn && !this.coop) {
+      const stepped = expertPilot(this.expertMem, viewOf(this.sim.snapshot), this.beatSpec, null, dt);
+      this.expertMem = stepped.memory;
+      this.stick = controlsFromBoat(stepped.input);
+    }
     if (this.demo && !this.dock && !this.marina && !this.learn && !this.coop && !this.paused) {
       const s = this.sim.snapshot;
       const cmd = this.demo.step(dt, s.heading, s.sheet, s.vFwd);
@@ -534,7 +570,7 @@ export class Game {
       this.acc += dt * this.pace;
       let guard = 0;
       let stepped = 0;
-      const guardMax = this.coop ? 8 : this.pace > 1 ? 90 : this.reel ? 24 : 5;
+      const guardMax = this.coop ? 8 : this.pace > 1 ? 90 : this.autopilot !== 'off' ? 12 : this.reel ? 24 : 5;
       while (this.acc >= this.step && guard < guardMax) {
         let frameInput = this.stick ? { ...input, ...this.stick } : input;
         if (this.reel && this.marina && !this.stick) frameInput = reelStick(frameInput, this.sim.heading, this.reelHeading, this.reelT, this.sim.snapshot.speed);

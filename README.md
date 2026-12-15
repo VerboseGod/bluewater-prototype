@@ -14,11 +14,14 @@ npm run dev
 Open http://127.0.0.1:8734/.
 
 ```bash
-npm test            # vitest physics
+npm test            # vitest physics, including the fast playtest scenarios
+npm run playtest    # every scenario, headless, writes playtest/report.md
 npm run build       # dist/ for GitHub Pages, and dist-single/index.html
 npm run preview     # serves dist at http://127.0.0.1:8735/bluewater-prototype/
 npm run test:e2e    # needs a build first; Playwright loads the preview
 ```
+
+`npm run playtest` steps the dinghy at 60 Hz with tiller, sheet, hike, and back-sail, faster than real time. `?autopilot=expert` sails the same expert on the upwind beat in the browser. The fast scenarios also run under `npm test`, so a regression fails the build. Thresholds live in `core/data/playtest.json`.
 
 `dist/` is the static site with `base` set to `/bluewater-prototype/` so it can sit on GitHub Pages. GitHub Pages (source: GitHub Actions) publishes from `.github/workflows/pages.yml` on every push to `main`: https://verbosegod.github.io/bluewater-prototype/
 
