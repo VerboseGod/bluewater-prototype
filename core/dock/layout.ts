@@ -20,10 +20,25 @@ export const BREAKWATER_E: Aabb = dock.breakwaterE;
 
 export const SOLIDS: readonly Aabb[] = [PONTOON, FINGER, BREAKWATER_N, BREAKWATER_E];
 
-/** Cleat on the south face, where the mooring line is made fast. */
+/** Cleat on the south face, where the single mooring line is made fast. */
 export const CLEAT = { x: dock.cleatX, y: PONTOON.minY };
 
+export interface Cleat {
+  id: string;
+  x: number;
+  y: number;
+}
+
+/** Bow and stern cleats on the berth face, plus the mid cleat the line already used. */
+export const BOW_CLEAT: Cleat = dock.cleats[0];
+export const STERN_CLEAT: Cleat = dock.cleats[1];
+export const CLEATS: readonly Cleat[] = [BOW_CLEAT, STERN_CLEAT, { id: 'mid', ...CLEAT }];
+
 export const BUOY = dock.buoy;
+
+/** Marked anchorage and the sand under it. Depth is the basin depth, in metres. */
+export const ANCHORAGE = dock.anchorage;
+export const SAND = dock.sand;
 
 export const DEPTH = dock.depth;
 export const BOW = dock.bow;
@@ -64,6 +79,10 @@ export type WindId = 'offshore' | 'onshore' | 'along';
 
 export function bowOf(x: number, y: number, heading: number): { x: number; y: number } {
   return { x: x + Math.cos(heading) * BOW, y: y + Math.sin(heading) * BOW };
+}
+
+export function sternOf(x: number, y: number, heading: number): { x: number; y: number } {
+  return { x: x - Math.cos(heading) * STERN, y: y - Math.sin(heading) * STERN };
 }
 
 /** Degrees off the pontoon's long axis. Zero means alongside. Axis 0 is east-west. */

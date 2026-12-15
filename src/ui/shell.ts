@@ -14,6 +14,7 @@ export interface ShellHooks {
   onMain: () => void;
   onChange: (settings: Settings) => void;
   onPractise: () => void;
+  onDock: () => void;
 }
 
 const MAIN = [
@@ -27,6 +28,13 @@ const MAIN = [
 ] as const;
 
 const PAUSE = ['Resume', 'Controls', 'Restart', 'Settings', 'Main menu'] as const;
+
+/** Free-sail pause adds the drills. Learn and the other modes keep Resume then Controls. */
+export function pauseEntries(mode: Place, fromPlay: boolean): string[] {
+  const labels: string[] = [...PAUSE];
+  if (mode === 'open' && fromPlay) labels.splice(1, 0, 'Practise man overboard', 'Docking & anchoring');
+  return labels;
+}
 
 const BUTTON_NAME = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'LS', 'RS', 'Up', 'Down', 'Left', 'Right'];
 
@@ -224,11 +232,9 @@ export class Shell {
     this.hint.classList.toggle('hidden', !show);
   }
 
-  /** Free sail adds the man-overboard drill. Other modes keep the old list. */
+  /** Free sail adds the drills. Other modes keep the old list, so a lesson pause still opens on Controls. */
   private pauseLabels(): string[] {
-    const labels: string[] = [...PAUSE];
-    if (this.mode === 'open' && this.pausedFrom === 'play') labels.splice(1, 0, 'Practise man overboard');
-    return labels;
+    return pauseEntries(this.mode, this.pausedFrom === 'play');
   }
 
   private move(dir: -1 | 1): void {
@@ -263,6 +269,9 @@ export class Shell {
       else if (item === 'Practise man overboard') {
         this.closeToPlay();
         this.hooks.onPractise();
+      } else if (item === 'Docking & anchoring') {
+        this.closeToPlay();
+        this.hooks.onDock();
       } else if (item === 'Controls') this.openControls();
       else if (item === 'Restart') {
         this.closeToPlay();
@@ -519,11 +528,11 @@ function diagramLines(mode: Place): {
       lb: 'Cycle wind',
       rb: 'Mooring line. Hold backs the sail.',
       ls: 'Steer',
-      a: 'Hike out',
+      a: 'Press to tie lines or drop the anchor. Hold to hike.',
       b: 'Move in',
       rs: 'Anchor',
-      dpad: 'Up and down pay scope. Left paddles. Right is the cockpit.',
-      notes: ['Come in on a reach, sail eased, at walking pace.', 'If you are too fast, bear away and go round. Never fend off with hands or feet.'],
+      dpad: 'Up and down choose the rode. Left paddles. Right is the cockpit.',
+      notes: ['Sail across the berth, then luff to slow. Press A beside a cleat.', 'Drift back under 0.8 kn with scope at least 3:1 or the anchor drags.'],
     };
   }
   if (mode === 'harbour') {

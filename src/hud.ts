@@ -1,4 +1,4 @@
-import { BUOY, CLEAT, SOLIDS } from '../core/dock/layout';
+import { ANCHORAGE, BOW_CLEAT, BUOY, CLEAT, SAND, SOLIDS, STERN_CLEAT } from '../core/dock/layout';
 import type { DockReport } from '../core/dock/score';
 import { drawHarbourChart } from './harbour/chart';
 import { ASSUMPTIONS, BATHY_CREDIT, OSM_CREDIT } from '../core/harbour/credits';
@@ -329,20 +329,31 @@ export class Hud {
 
   private stripSticky = false;
 
-  setStrip(text: string | null, kind: 'info' | 'good' | 'bad' = 'info', sticky = false): void {
+  setStrip(text: string | null, kind: 'info' | 'good' | 'bad' = 'info', sticky = false, gloss = ''): void {
     if ((this.scenario !== 'dock' && this.scenario !== 'harbour' && this.scenario !== 'learn') || !text) {
       this.strip.classList.add('hidden');
       this.stripText = '';
       return;
     }
     this.stripSticky = sticky;
-    if (text !== this.stripText) {
-      this.stripText = text;
+    const key = `${text}\n${gloss}`;
+    if (key !== this.stripText) {
+      this.stripText = key;
       this.stripAt = performance.now();
     }
     this.strip.classList.remove('hidden', 'good', 'bad');
     if (kind !== 'info') this.strip.classList.add(kind);
-    this.strip.textContent = text;
+    this.strip.replaceChildren();
+    const line = document.createElement('span');
+    line.className = 'hint-line';
+    line.textContent = text;
+    this.strip.append(line);
+    if (gloss) {
+      const note = document.createElement('span');
+      note.className = 'hint-gloss';
+      note.textContent = gloss;
+      this.strip.append(note);
+    }
     this.fadeStrip();
   }
 
@@ -553,7 +564,11 @@ export class Hud {
         { x: b.maxX, y: b.maxY, t: 0 },
       ]),
       { x: CLEAT.x, y: CLEAT.y, t: 0 },
+      { x: BOW_CLEAT.x, y: BOW_CLEAT.y, t: 0 },
+      { x: STERN_CLEAT.x, y: STERN_CLEAT.y, t: 0 },
       { x: BUOY.x, y: BUOY.y, t: 0 },
+      { x: ANCHORAGE.x - ANCHORAGE.r, y: ANCHORAGE.y - ANCHORAGE.r, t: 0 },
+      { x: ANCHORAGE.x + ANCHORAGE.r, y: ANCHORAGE.y + ANCHORAGE.r, t: 0 },
     ];
     const pts = sim.track.filter((p) => Number.isFinite(p.x)).concat(extra);
     const bounds = boundsOf(pts, sim.x, sim.y);
@@ -564,6 +579,19 @@ export class Hud {
       const x = mapX(b.minX);
       const y = mapY(b.maxY);
       ctx.fillRect(x, y, mapX(b.maxX) - x, mapY(b.minY) - y);
+    }
+    ctx.fillStyle = 'rgba(214, 184, 122, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(mapX(SAND.x), mapY(SAND.y), ((SAND.rx * 2) / bounds.span) * (w - 40), ((SAND.ry * 2) / bounds.span) * (h - 40), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#f0d060';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(mapX(ANCHORAGE.x), mapY(ANCHORAGE.y), (ANCHORAGE.r / bounds.span) * (w - 40), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#d5dde2';
+    for (const cleat of [BOW_CLEAT, STERN_CLEAT]) {
+      ctx.fillRect(mapX(cleat.x) - 3, mapY(cleat.y) - 2, 6, 4);
     }
     ctx.fillStyle = '#ffb703';
     ctx.beginPath();
@@ -597,20 +625,27 @@ export class Hud {
 
     const kn = report.approachKn == null ? '—' : `${report.approachKn.toFixed(1)} kn`;
     const impact = report.impactMs < 0.05 ? 'none' : `${report.impactMs.toFixed(2)} m/s ${report.impactClass}`;
+    const bumps = report.bumps.length === 0
+      ? 'none'
+      : report.bumps.length === 1
+        ? `1 at ${report.bumps[0].toFixed(1)} kn`
+        : `${report.bumps.length} · worst ${report.bumpKn?.toFixed(1)} kn`;
     const dist = report.distAtStop == null ? '—' : `${report.distAtStop.toFixed(1)} m`;
     const angle = report.angleAtStopDeg == null ? '—' : `${report.angleAtStopDeg.toFixed(0)}°`;
     const time = report.timeSec == null ? `${report.elapsed.toFixed(0)} s` : `${report.timeSec.toFixed(0)} s`;
     const scope = report.scope == null ? '—' : `${report.scope.toFixed(1)}:1`;
-    const held = !report.anchorDown ? 'not dropped' : report.anchorHeld ? 'held' : 'dragged';
+    const held = report.anchorResult === 'set' ? 'set' : report.anchorResult === 'drag' ? 'drag' : 'not dropped';
     const rows = [
+      [time, 'Time'],
       [kn, 'Approach speed'],
+      [bumps, 'Bumps'],
+      [scope, 'Scope'],
+      [held, 'Set or drag'],
+      [report.linesTied ? 'bow and stern' : report.moored ? 'yes' : 'no', 'Lines'],
+      [report.berthed ? 'yes' : 'no', 'Alongside'],
       [impact, 'Impact'],
       [dist, 'Distance at stop'],
       [angle, 'Angle at stop'],
-      [time, 'Time'],
-      [scope, 'Anchor scope'],
-      [held, 'Anchor'],
-      [report.moored ? 'yes' : 'no', 'Mooring line'],
     ];
     this.stats.innerHTML = rows
       .map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`)

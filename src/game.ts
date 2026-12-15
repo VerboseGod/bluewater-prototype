@@ -180,7 +180,7 @@ export class Game {
     const pilot = params.get('pilot');
     this.pilotMode = pilot === 'tack' ? 'tack' : pilot === '1' || pilot === 'basics' ? 'basics' : 'off';
     this.lessonQuery = Number(params.get('lesson')) || 0;
-    this.pace = harbourQuery ? Math.max(1, Math.min(16, Number(params.get('pace')) || 1)) : 1;
+    this.pace = harbourQuery || dockQuery ? Math.max(1, Math.min(16, Number(params.get('pace')) || 1)) : 1;
     const shot = params.get('shot');
     this.overview = harbourQuery && (shot === 'overview' || shot === 'entrance' || shot === 'berth');
     this.shot = shot === 'berth' || shot === 'entrance' || shot === 'overview' ? shot : '';
@@ -258,6 +258,11 @@ export class Game {
         this.paused = false;
         this.hud.setPaused(false);
         this.startMob();
+      },
+      onDock: () => {
+        this.paused = false;
+        this.hud.setPaused(false);
+        this.enterDock(false);
       },
     });
     this.applySettings(this.settings);
@@ -461,16 +466,18 @@ export class Game {
           ? ironsOverlayText(input.usingGamepad, !!this.coop)
           : '';
     const onCoach = !!this.learn || (!!this.mob && this.mob.phase !== 'idle');
+    const dockView = this.dock?.view();
+    const dockSettled = !!dockView && (dockView.anchorHeld || dockView.linesTied || dockView.moored);
     const hint = recovering
       ? { text: recoveryLine(phase), urgent: true, gloss: recoveryGloss(phase), persist: true }
-      : ironsText && !onCoach
+      : ironsText && !onCoach && !dockSettled
         ? { text: ironsText, urgent: true, gloss: '', persist: true }
         : this.learn || this.coop || this.demo
           ? { text: '', urgent: false, gloss: '', persist: false }
           : this.marina
             ? { ...this.marina.hint(), gloss: '', persist: false }
             : this.dock
-              ? { ...this.dock.hint(), gloss: '', persist: false }
+              ? { ...this.dock.hint(), persist: true }
               : { text: '', urgent: false, gloss: '', persist: false };
     let coach = hint;
     if (!coach.text && this.sim.assistBanner) {
@@ -482,9 +489,6 @@ export class Game {
     else if (this.marina) {
       const strip = this.marina.strip();
       this.hud.setStrip(strip.text, strip.kind, !!strip.sticky);
-    } else if (this.dock) {
-      const strip = this.dock.strip();
-      this.hud.setStrip(strip.text, strip.kind);
     } else this.hud.setStrip(null);
     this.hud.render(this.sim, coach.text, coach.urgent, this.quality, coach.gloss, coach.persist);
     if (this.learn) {
@@ -590,7 +594,8 @@ export class Game {
       while (this.acc >= this.step && guard < guardMax) {
         let frameInput = this.stick ? { ...input, ...this.stick } : input;
         if (this.reel && this.marina && !this.stick) frameInput = reelStick(frameInput, this.sim.heading, this.reelHeading, this.reelT, this.sim.snapshot.speed);
-        const shaped = this.stick ? frameInput : this.withIrons(frameInput);
+        const dockHeld = !!this.dock && (this.dock.view().anchorDown || this.dock.view().moored || this.dock.view().linesTied);
+        const shaped = this.stick || dockHeld ? frameInput : this.withIrons(frameInput);
         if (this.marina) this.marina.step(this.step, scenarioFromBoat(toBoatInput(shaped)));
         else if (this.dock) this.dock.step(this.step, scenarioFromBoat(toBoatInput(shaped)));
         else if (this.coop) {

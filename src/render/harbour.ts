@@ -2,6 +2,7 @@ import {
   BoxGeometry,
   BufferAttribute,
   BufferGeometry,
+  CircleGeometry,
   Color,
   ConeGeometry,
   CylinderGeometry,
@@ -14,7 +15,20 @@ import {
   SphereGeometry,
 } from 'three';
 import type { HarbourState } from '../../core/dock/session';
-import { BREAKWATER_E, BREAKWATER_N, BUOY, CLEAT, FINGER, PONTOON, bowOf } from '../../core/dock/layout';
+import {
+  ANCHORAGE,
+  BOW_CLEAT,
+  BREAKWATER_E,
+  BREAKWATER_N,
+  BUOY,
+  CLEAT,
+  FINGER,
+  PONTOON,
+  SAND,
+  STERN_CLEAT,
+  bowOf,
+  sternOf,
+} from '../../core/dock/layout';
 
 const DECK = new MeshStandardMaterial({ color: '#b7c0c4', roughness: 0.72, metalness: 0.08 });
 const EDGE = new MeshStandardMaterial({ color: '#5e6d76', roughness: 0.6, metalness: 0.12 });
@@ -30,6 +44,13 @@ const AMBER = new MeshStandardMaterial({
   emissiveIntensity: 0.55,
   roughness: 0.4,
 });
+const SAND_MAT = new MeshBasicMaterial({
+  color: '#e4c98a',
+  transparent: true,
+  opacity: 0.72,
+  depthWrite: false,
+});
+const MARK = new MeshStandardMaterial({ color: '#f0d060', roughness: 0.45, metalness: 0.1 });
 
 function pontoonBox(minX: number, maxX: number, minY: number, maxY: number, top: number, depth: number): Group {
   const g = new Group();
@@ -76,6 +97,37 @@ function fenders(): Group {
   return g;
 }
 
+function cleatHorn(x: number, z: number): Group {
+  const g = new Group();
+  const horn = new Mesh(new BoxGeometry(0.34, 0.07, 0.09), METAL);
+  horn.position.set(x, 0.58, z - 0.06);
+  const base = new Mesh(new CylinderGeometry(0.05, 0.06, 0.16, 6), METAL);
+  base.position.set(x, 0.5, z - 0.02);
+  g.add(horn, base);
+  return g;
+}
+
+function anchoragePatch(): Group {
+  const g = new Group();
+  const sand = new Mesh(new CircleGeometry(1, 48), SAND_MAT);
+  sand.rotation.x = -Math.PI / 2;
+  sand.scale.set(SAND.rx, SAND.ry, 1);
+  sand.position.set(SAND.x, 0.05, SAND.y);
+  g.add(sand);
+  const geo = new SphereGeometry(0.22, 10, 8);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const buoy = new Mesh(geo, MARK);
+    buoy.position.set(
+      ANCHORAGE.x + Math.cos(a) * ANCHORAGE.r * 0.72,
+      0.18,
+      ANCHORAGE.y + Math.sin(a) * ANCHORAGE.r * 0.55,
+    );
+    g.add(buoy);
+  }
+  return g;
+}
+
 function line(color: string): Line {
   const geo = new BufferGeometry();
   geo.setAttribute('position', new BufferAttribute(new Float32Array(6), 3));
@@ -90,6 +142,8 @@ export class HarbourView {
   private buoy: Group;
   private rode: Line;
   private warp: Line;
+  private bowLine: Line;
+  private sternLine: Line;
 
   constructor() {
     this.group.add(pontoonBox(PONTOON.minX, PONTOON.maxX, PONTOON.minY, PONTOON.maxY, 0.72, 0.22));
@@ -131,6 +185,9 @@ export class HarbourView {
     const horn = new Mesh(new BoxGeometry(0.28, 0.06, 0.08), METAL);
     horn.position.set(CLEAT.x, 0.55, CLEAT.y - 0.05);
     this.group.add(post, lamp, horn);
+    this.group.add(cleatHorn(BOW_CLEAT.x, BOW_CLEAT.y));
+    this.group.add(cleatHorn(STERN_CLEAT.x, STERN_CLEAT.y));
+    this.group.add(anchoragePatch());
 
     this.buoy = new Group();
     const body = new Mesh(new SphereGeometry(BUOY.r, 16, 12), BUOY_RED);
@@ -146,16 +203,21 @@ export class HarbourView {
 
     this.rode = line('#f0e6cf');
     this.warp = line('#9ef0b0');
-    this.group.add(this.rode, this.warp);
+    this.bowLine = line('#9ef0b0');
+    this.sternLine = line('#9ef0b0');
+    this.group.add(this.rode, this.warp, this.bowLine, this.sternLine);
   }
 
   update(state: HarbourState): void {
     this.buoy.position.y = Math.sin(state.time * 1.3) * 0.05;
     const bow = bowOf(state.x, state.y, state.heading);
+    const stern = sternOf(state.x, state.y, state.heading);
     this.setLine(this.rode, bow.x, 0.45, bow.y, state.anchorX, 0.02, state.anchorY, state.anchorDown);
-    this.setLine(this.warp, state.fairX, 0.4, state.fairY, CLEAT.x, 0.55, CLEAT.y - 0.05, state.moored);
+    this.setLine(this.warp, state.fairX, 0.4, state.fairY, CLEAT.x, 0.55, CLEAT.y - 0.05, state.moored && !state.linesTied);
+    this.setLine(this.bowLine, bow.x, 0.42, bow.y, BOW_CLEAT.x, 0.58, BOW_CLEAT.y - 0.06, state.linesTied);
+    this.setLine(this.sternLine, stern.x, 0.36, stern.y, STERN_CLEAT.x, 0.58, STERN_CLEAT.y - 0.06, state.linesTied);
     const mat = this.rode.material as LineBasicMaterial;
-    mat.color.set(state.anchorHeld ? '#9ef0b0' : '#e7d7b0');
+    mat.color.set(state.anchorHeld ? '#9ef0b0' : state.anchorDown ? '#e07a5f' : '#e7d7b0');
   }
 
   private setLine(mesh: Line, x1: number, y1: number, z1: number, x2: number, y2: number, z2: number, show: boolean): void {

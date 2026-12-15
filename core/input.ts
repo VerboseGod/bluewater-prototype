@@ -43,7 +43,7 @@ export interface BoatInput {
   toggleTide: boolean;
   /** A held. Capsize recovery. Sailing does not read it. */
   holdA?: boolean;
-  /** A pressed this step. Climb back in. */
+  /** A pressed this step. Climb back in, and in the dock tie lines or drop the anchor. */
   pressA?: boolean;
   /** Left stick Y. Positive is pulled back. */
   stickY?: number;
@@ -79,6 +79,8 @@ export interface ScenarioInput {
   moveIn?: number;
   anchorPressed: boolean;
   moorPressed: boolean;
+  /** A pressed this step. Tie lines beside a cleat, or drop the anchor. */
+  pressA?: boolean;
   scopeOut: boolean;
   scopeIn: boolean;
   windPressed: boolean;
@@ -111,6 +113,7 @@ export function scenarioFromBoat(input: BoatInput): ScenarioInput {
     moveIn: input.moveIn,
     anchorPressed: input.anchor,
     moorPressed: input.moor,
+    pressA: input.pressA,
     scopeOut: input.scopeOut,
     scopeIn: input.scopeIn,
     windPressed: input.cycleWind,

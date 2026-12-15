@@ -16,8 +16,15 @@ export interface DockReport {
   scope: number | null;
   anchorHeld: boolean;
   anchorDown: boolean;
+  /** set, drag, or not dropped. */
+  anchorResult: 'set' | 'drag' | 'not dropped';
   setSpeedKn: number | null;
+  driftBackKn: number | null;
   moored: boolean;
+  linesTied: boolean;
+  berthed: boolean;
+  bumps: number[];
+  bumpKn: number | null;
   fast: boolean;
   tip: string;
 }
@@ -41,10 +48,10 @@ export function tipFor(r: {
     return `Made fast, and the anchor held at ${r.scope.toFixed(1)}:1 with the boat head-to-wind.`;
   }
   if (r.anchorDown && !r.anchorHeld && r.scope != null && r.scope < 3) {
-    return `Scope was ${r.scope.toFixed(1)}:1 and the anchor dragged. Pay out to about 5:1.`;
+    return `Scope was ${r.scope.toFixed(1)}:1 and the anchor dragged. Pay out to at least 3:1.`;
   }
-  if (r.anchorDown && !r.anchorHeld && r.setSpeedKn != null && r.setSpeedKn > 0.9) {
-    return `You dropped the hook at ${r.setSpeedKn.toFixed(1)} kn. Stop head-to-wind first.`;
+  if (r.anchorDown && !r.anchorHeld && r.setSpeedKn != null && r.setSpeedKn >= 0.8) {
+    return `You dropped the hook at ${r.setSpeedKn.toFixed(1)} kn. Drift back under 0.8 kn, head to wind.`;
   }
   if (r.anchorHeld && r.scope != null) {
     return `Anchor held at ${r.scope.toFixed(1)}:1 and the boat swung to the wind.`;
@@ -76,6 +83,8 @@ export class Scoreboard {
   gated = false;
   stopped = false;
   axis = 0;
+  berthed = false;
+  bumps: number[] = [];
 
   reset(time: number): void {
     this.approachKn = null;
@@ -88,6 +97,12 @@ export class Scoreboard {
     this.tHeld = null;
     this.gated = false;
     this.stopped = false;
+    this.berthed = false;
+    this.bumps = [];
+  }
+
+  noteBump(kn: number): void {
+    this.bumps.push(kn);
   }
 
   observe(
@@ -124,8 +139,9 @@ export class Scoreboard {
     this.angleAtStopDeg = alongsideAngleDeg(sim.heading, axis);
   }
 
-  report(sim: Simulation, anchor: AnchorRig, mooredOnce: boolean, fast: boolean): DockReport {
+  report(sim: Simulation, anchor: AnchorRig, mooredOnce: boolean, fast: boolean, linesTied = false): DockReport {
     const end = this.tMoored ?? this.tHeld;
+    const anchorResult: DockReport['anchorResult'] = !anchor.down ? 'not dropped' : anchor.held ? 'set' : 'drag';
     const partial = {
       approachKn: this.approachKn,
       impactMs: this.impactMs,
@@ -139,9 +155,15 @@ export class Scoreboard {
     };
     return {
       ...partial,
+      anchorResult,
+      driftBackKn: anchor.down ? anchor.driftBackKn : null,
       angleAtStopDeg: this.angleAtStopDeg,
       timeSec: end == null ? null : Math.max(0, end - this.t0),
       elapsed: Math.max(0, sim.time - this.t0),
+      linesTied,
+      berthed: this.berthed,
+      bumps: this.bumps.slice(),
+      bumpKn: this.bumps.length === 0 ? null : Math.max(...this.bumps),
       fast,
       tip: tipFor(partial),
     };
