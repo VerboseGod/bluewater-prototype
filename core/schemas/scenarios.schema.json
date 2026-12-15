@@ -16,7 +16,40 @@
         "finger": { "$ref": "#/$defs/aabb" },
         "breakwaterN": { "$ref": "#/$defs/aabb" },
         "breakwaterE": { "$ref": "#/$defs/aabb" },
-        "depth": { "type": "number", "description": "Basin depth, m" },
+        "depth": { "type": "number", "description": "Basin depth, m. Anchor scope is rode length over this." },
+        "cleats": {
+          "type": "array",
+          "description": "Bow and stern cleats on the berth face.",
+          "items": {
+            "type": "object",
+            "required": ["id", "x", "y"],
+            "properties": {
+              "id": { "type": "string" },
+              "x": { "type": "number" },
+              "y": { "type": "number" }
+            }
+          }
+        },
+        "anchorage": {
+          "type": "object",
+          "description": "Marked anchorage. Depth is metres, the same basin figure scope uses.",
+          "properties": {
+            "x": { "type": "number" },
+            "y": { "type": "number" },
+            "r": { "type": "number" },
+            "depth": { "type": "number" }
+          }
+        },
+        "sand": {
+          "type": "object",
+          "description": "Sand patch under the anchorage, metres.",
+          "properties": {
+            "x": { "type": "number" },
+            "y": { "type": "number" },
+            "rx": { "type": "number" },
+            "ry": { "type": "number" }
+          }
+        },
         "windSpeed": { "type": "number", "description": "True wind, m/s" },
         "winds": {
           "type": "array",

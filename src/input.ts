@@ -222,6 +222,7 @@ export function readInput(): InputState {
     backPressed = backPressed || back;
   }
   if (!coopKeys && !menuKeys && keys.has('Space')) hike = Math.max(hike, 1);
+  if (padLayout === 'dock' && consumeKey('Space')) confirmPressed = true;
   if (keys.has('ShiftLeft') || keys.has('ShiftRight')) stickY = 1;
   if (!coopKeys && !menuKeys && (keys.has('KeyB') || keys.has('b'))) moveIn = Math.max(moveIn, 1);
   if (!coopKeys && keys.has('KeyJ')) orbitX -= 1;

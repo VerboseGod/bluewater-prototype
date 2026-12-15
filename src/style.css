@@ -148,6 +148,14 @@ button.ghost.on { color: var(--amber); border-color: rgba(255, 193, 77, 0.7); }
 .dockstrip.good { color: var(--good); }
 .dockstrip.bad { color: var(--bad); }
 .dockstrip.hidden { display: none; }
+.dockstrip .hint-gloss {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.2;
+  color: #d5e4ea;
+}
 
 .debrief .ghost { margin-top: 12px; }
 

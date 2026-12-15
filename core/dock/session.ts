@@ -5,10 +5,12 @@ import { freshRecovery } from '../recovery';
 import { Simulation, type BoatState } from '../sim/sim';
 import { AnchorRig } from './anchor';
 import { resolveContact, type ImpactClass } from './contact';
-import { DOCK_WIND, START, TIDE_MS, WINDS, type WindId } from './layout';
-import { holdMooring, mooringReadiness, nearerFairlead } from './mooring';
+import { ANCHORAGE, DEPTH, DOCK_WIND, PONTOON, START, TIDE_MS, WINDS, alongsideAngleDeg, type WindId } from './layout';
+import { cleatDistance, holdLines, holdMooring, mooringReadiness, nearerFairlead } from './mooring';
+import { glossFor } from './prompts';
 import { DockPilot } from './practice';
 import { Scoreboard, type DockReport } from './score';
+import { NEAR_CLEAT_M, alongsideOk, hullGap, isBump } from './thresholds';
 
 export interface HarbourState {
   x: number;
@@ -19,6 +21,7 @@ export interface HarbourState {
   anchorY: number;
   anchorHeld: boolean;
   moored: boolean;
+  linesTied: boolean;
   fairX: number;
   fairY: number;
   time: number;
@@ -27,6 +30,7 @@ export interface HarbourState {
 export interface Strip {
   text: string;
   kind: 'info' | 'good' | 'bad';
+  gloss: string;
 }
 
 export interface AnchorState {
@@ -36,6 +40,8 @@ export interface AnchorState {
   rode: number;
   setSpeed: number;
   dragged: number;
+  driftBackKn: number;
+  latchedSet: boolean;
   held: boolean;
   dragging: boolean;
 }
@@ -52,6 +58,8 @@ export interface ScoreState {
   gated: boolean;
   stopped: boolean;
   axis: number;
+  berthed: boolean;
+  bumps: number[];
 }
 
 /** Plain dock attempt. `stepDock` is one fixed tick of this struct. */
@@ -61,6 +69,7 @@ export interface DockState {
   tide: boolean;
   moored: boolean;
   mooredOnce: boolean;
+  linesTied: boolean;
   touching: boolean;
   impactClass: ImpactClass;
   impactMs: number;
@@ -84,6 +93,7 @@ export class DockSession {
   tide = false;
   moored = false;
   mooredOnce = false;
+  linesTied = false;
   touching = false;
   /** Speed through the water, m/s, on a frame the hull is touching. Otherwise 0. */
   contactMs = 0;
@@ -168,6 +178,7 @@ export class DockSession {
     this.rig = new AnchorRig();
     this.moored = false;
     this.mooredOnce = false;
+    this.linesTied = false;
     this.touching = false;
     this.contactMs = 0;
     this.impactClass = 'none';
@@ -189,11 +200,13 @@ export class DockSession {
     const scopeOut = auto ? auto.scopeOut : input.scopeOut;
     const scopeIn = auto ? auto.scopeIn : input.scopeIn;
 
+    const pressA = auto ? false : !!input.pressA;
     if (anchorPressed) {
       if (this.rig.down) this.rig.weigh();
       else this.rig.drop(this.sim);
     }
     if (moorPressed) this.throwLine();
+    if (pressA) this.onA();
     if (scopeOut) this.rig.pay(dt);
     if (scopeIn) this.rig.shorten(dt);
     if (this.reject && this.sim.time > this.reject.until) this.reject = null;
@@ -207,7 +220,10 @@ export class DockSession {
       moveIn: auto ? 0 : input.moveIn,
       backSail: auto ? 0 : input.backSail,
     });
+    const speedBefore = waterSpeed(this.sim.vx, this.sim.vy, this.sim.currentX, this.sim.currentY) * KT;
     const contact = resolveContact(this.sim, this.touching, true);
+    const impactKn = Math.max(speedBefore, contact.closing * KT);
+    if (contact.hit !== 'none' && isBump(impactKn)) this.score.noteBump(impactKn);
     this.touching = contact.touching;
     this.contactMs = contact.touching
       ? waterSpeed(this.sim.vx, this.sim.vy, this.sim.currentX, this.sim.currentY)
@@ -221,8 +237,12 @@ export class DockSession {
     }
     if (contact.closing > this.impactMs) this.impactMs = contact.closing;
     if (this.moored) holdMooring(this.sim, dt);
+    if (this.linesTied) holdLines(this.sim, dt);
     this.rig.update(this.sim, dt);
     this.sim.syncPose();
+    const gap = hullGap(this.sim.x, this.sim.y, this.sim.heading);
+    const speedKn = waterSpeed(this.sim.vx, this.sim.vy, this.sim.currentX, this.sim.currentY) * KT;
+    if (alongsideOk(gap, speedKn, alongsideAngleDeg(this.sim.heading))) this.score.berthed = true;
     this.score.observe(
       this.sim,
       this.fairlead().dist,
@@ -234,15 +254,14 @@ export class DockSession {
   }
 
   private throwLine(): void {
-    if (this.moored) {
+    if (this.moored || this.linesTied) {
       this.moored = false;
+      this.linesTied = false;
       return;
     }
     const ready = mooringReadiness(this.sim);
     if (ready.ok) {
-      this.moored = true;
-      this.mooredOnce = true;
-      this.reject = null;
+      this.tieLines();
       return;
     }
     const why =
@@ -252,69 +271,89 @@ export class DockSession {
     this.reject = { text: why, until: this.sim.time + 3 };
   }
 
-  hint(): { text: string; urgent: boolean } {
-    if (this.reject) return { text: this.reject.text, urgent: true };
+  /** A near the berth ties bow and stern lines. Out in the anchorage it drops the hook. */
+  private onA(): void {
+    const gap = hullGap(this.sim.x, this.sim.y, this.sim.heading);
+    const angle = alongsideAngleDeg(this.sim.heading);
+    const berthing = gap < 2.2 && angle < 35 && this.sim.y < PONTOON.minY && !this.rig.down;
+    if (berthing && !this.linesTied) {
+      const near = cleatDistance(this.sim.x, this.sim.y, this.sim.heading);
+      const speedKn = waterSpeed(this.sim.vx, this.sim.vy, this.sim.currentX, this.sim.currentY) * KT;
+      if (near.dist <= NEAR_CLEAT_M && speedKn < 0.5) {
+        this.tieLines();
+        return;
+      }
+      const why =
+        speedKn >= 0.5
+          ? `Too much way on (${speedKn.toFixed(1)} kn). Get under half a knot, then tie to a cleat.`
+          : `Closer to a cleat. You are ${near.dist.toFixed(1)} m off.`;
+      this.reject = { text: why, until: this.sim.time + 3 };
+      return;
+    }
+    if (this.rig.down) this.rig.weigh();
+    else this.rig.drop(this.sim);
+  }
+
+  private tieLines(): void {
+    this.linesTied = true;
+    this.moored = true;
+    this.mooredOnce = true;
+    this.reject = null;
+  }
+
+  /** One short line for the bottom strip, plus a gloss for each sailing word in it. */
+  hint(): { text: string; urgent: boolean; gloss: string } {
+    if (this.reject) return { text: this.reject.text, urgent: true, gloss: glossFor(this.reject.text) };
+    const line = this.coach();
+    return { text: line.text, urgent: line.urgent, gloss: glossFor(line.text) };
+  }
+
+  private coach(): { text: string; urgent: boolean } {
+    const depth = ANCHORAGE.depth || DEPTH;
     if (this.rig.held) {
-      return {
-        text: `Anchor is holding at ${this.rig.scope.toFixed(1)}:1. F or right-stick click weighs the anchor, RB is the mooring line, D-pad up pays out scope, LB changes the wind.`,
-        urgent: false,
-      };
+      return { text: 'Anchor set on the rode. The boat swings head to wind.', urgent: false };
     }
-    if (this.rig.dragging && this.rig.scope < 3) {
+    if (this.rig.down && !this.rig.held) {
+      if (this.rig.scope < 3) {
+        return {
+          text: `Anchor dragging. Depth is ${depth.toFixed(0)} m, so pay out rode to 3:1 scope.`,
+          urgent: true,
+        };
+      }
       return {
-        text: `Scope is ${this.rig.scope.toFixed(1)}:1 and the anchor is dragging. D-pad up pays out toward 5:1. RB is the mooring line, LB the wind, left-stick click the tide.`,
+        text: `Anchor dragging at ${this.rig.driftBackKn.toFixed(1)} kn. Drift back under 0.8 kn. Scope is ${this.rig.scope.toFixed(1)}:1.`,
         urgent: true,
       };
     }
-    if (this.rig.dragging && this.rig.setSpeed > 0.45) {
-      return {
-        text: 'The hook skipped because you still had way on. Stop head-to-wind, weigh with F or right-stick click, and drop it again.',
-        urgent: true,
-      };
+    if (this.linesTied || this.moored) {
+      return { text: 'Head to wind, stop, press A to drop, then set the rode.', urgent: false };
     }
-    if (this.moored) {
-      return {
-        text: 'Made fast. F or right-stick click drops the anchor, RB lets the line go, D-pad up pays out scope, LB cycles the wind, left-stick click sets the tide.',
-        urgent: false,
-      };
+    const speedKn = waterSpeed(this.sim.vx, this.sim.vy, this.sim.currentX, this.sim.currentY) * KT;
+    const near = cleatDistance(this.sim.x, this.sim.y, this.sim.heading);
+    if (near.dist <= NEAR_CLEAT_M && speedKn < 0.5) {
+      return { text: 'Press A at a cleat to tie bow and stern lines.', urgent: false };
     }
-    if (this.impactClass === 'hard') {
-      return {
-        text: `Hard hit at ${this.impactMs.toFixed(1)} m/s. Let the sail fly earlier. F or right-stick click is the anchor · RB the mooring line · D-pad up/down scope · LB wind · left-stick click tide.`,
-        urgent: true,
-      };
+    const inHole = Math.hypot(this.sim.x - ANCHORAGE.x, this.sim.y - ANCHORAGE.y) <= ANCHORAGE.r;
+    if (inHole && speedKn < 1.2) {
+      return { text: 'Head to wind, stop, press A to drop, then choose the rode.', urgent: false };
     }
-    return {
-      text: 'Come alongside into the wind with the sail luffing. F or right-stick click drops the anchor · RB throws the mooring line · D-pad up pays out scope, down takes it in · LB cycles the wind · left-stick click sets a light tide. Y still toggles assisted mode.',
-      urgent: false,
-    };
+    if (this.score.bumps.length > 0 && speedKn >= 0.5) {
+      const worst = Math.max(...this.score.bumps);
+      return { text: `Bump at ${worst.toFixed(1)} kn. Luff earlier.`, urgent: true };
+    }
+    const gap = hullGap(this.sim.x, this.sim.y, this.sim.heading);
+    if (gap < 3 && speedKn >= 0.5) return { text: 'Luff to slow, then press A at a cleat.', urgent: false };
+    return { text: 'Sail across the berth, then luff to slow.', urgent: false };
   }
 
   strip(): Strip {
-    const ready = mooringReadiness(this.sim);
-    const kn = ready.speed * KT;
-    const wind = `${this.windLabel}${this.tide ? ' · tide 0.3 kn' : ' · tide off'}`;
-    if (this.rig.held) {
-      return { text: `${wind} · anchor held ${this.rig.scope.toFixed(1)}:1 · cleat ${ready.dist.toFixed(1)} m`, kind: 'good' };
-    }
-    if (this.moored) {
-      return { text: `${wind} · made fast · ${kn.toFixed(1)} kn`, kind: 'good' };
-    }
-    if (this.rig.dragging) {
-      return {
-        text: `${wind} · anchor dragging · scope ${this.rig.scope.toFixed(1)}:1 · ${kn.toFixed(1)} kn`,
-        kind: 'bad',
-      };
-    }
-    if (this.impactClass === 'hard') {
-      return { text: `${wind} · hard hit ${this.impactMs.toFixed(1)} m/s · cleat ${ready.dist.toFixed(1)} m`, kind: 'bad' };
-    }
-    const bump = this.impactClass === 'gentle' ? ` · bump ${this.impactMs.toFixed(1)} m/s` : '';
-    return { text: `${wind} · cleat ${ready.dist.toFixed(1)} m · ${kn.toFixed(1)} kn${bump}`, kind: 'info' };
+    const line = this.hint();
+    const kind = this.rig.held || this.linesTied ? 'good' : line.urgent ? 'bad' : 'info';
+    return { text: line.text, kind, gloss: line.gloss };
   }
 
   report(): DockReport {
-    return this.score.report(this.sim, this.rig, this.mooredOnce, this.moored);
+    return this.score.report(this.sim, this.rig, this.mooredOnce, this.moored, this.linesTied);
   }
 
   toState(): DockState {
@@ -326,6 +365,7 @@ export class DockSession {
       tide: this.tide,
       moored: this.moored,
       mooredOnce: this.mooredOnce,
+      linesTied: this.linesTied,
       touching: this.touching,
       impactClass: this.impactClass,
       impactMs: this.impactMs,
@@ -338,6 +378,8 @@ export class DockSession {
         rode: rig.rode,
         setSpeed: rig.setSpeed,
         dragged: rig.dragged,
+        driftBackKn: rig.driftBackKn,
+        latchedSet: rig.latchedSet,
         held: rig.held,
         dragging: rig.dragging,
       },
@@ -353,6 +395,8 @@ export class DockSession {
         gated: score.gated,
         stopped: score.stopped,
         axis: score.axis,
+        berthed: score.berthed,
+        bumps: score.bumps.slice(),
       },
     };
   }
@@ -364,6 +408,7 @@ export class DockSession {
     session.tide = state.tide;
     session.moored = state.moored;
     session.mooredOnce = state.mooredOnce;
+    session.linesTied = state.linesTied ?? false;
     session.touching = state.touching;
     session.impactClass = state.impactClass;
     session.impactMs = state.impactMs;
@@ -374,6 +419,8 @@ export class DockSession {
     session.rig.rode = state.rig.rode;
     session.rig.setSpeed = state.rig.setSpeed;
     session.rig.dragged = state.rig.dragged;
+    session.rig.driftBackKn = state.rig.driftBackKn ?? state.rig.setSpeed * KT;
+    session.rig.latchedSet = state.rig.latchedSet ?? state.rig.held;
     session.rig.held = state.rig.held;
     session.rig.dragging = state.rig.dragging;
     const score = session.score;
@@ -388,6 +435,8 @@ export class DockSession {
     score.gated = state.score.gated;
     score.stopped = state.score.stopped;
     score.axis = state.score.axis;
+    score.berthed = state.score.berthed ?? false;
+    score.bumps = state.score.bumps ? state.score.bumps.slice() : [];
     session.sim.applyState(state.boat);
     session.applyTide();
     return session;
@@ -404,6 +453,7 @@ export class DockSession {
       anchorY: this.rig.y,
       anchorHeld: this.rig.held,
       moored: this.moored,
+      linesTied: this.linesTied,
       fairX: lead.x,
       fairY: lead.y,
       time: this.sim.time,
