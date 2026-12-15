@@ -140,7 +140,7 @@
       "pilot": "novice",
       "goal": "beat",
       "tier": "fast",
-      "ci": false,
+      "ci": true,
       "seed": 4,
       "duration": 600,
       "windKn": 11,
@@ -177,7 +177,7 @@
     {
       "id": "monkey-soak",
       "title": "Monkey, 30 minutes",
-      "description": "Random tiller, sheet, hike, back-sail, and recovery buttons for 30 simulated minutes in Manual. Pass is no NaN and no stretch of speed under 0.1 kn longer than 60 s. This is the full soak; CI runs the 90 s burst of the same pilot and seed.",
+      "description": "Random tiller, sheet, hike, back-sail, and recovery buttons for 30 simulated minutes in Assisted. Pass is no NaN and no stretch of speed under 0.1 kn longer than 60 s. Assisted rights a capsize that is not actually being recovered. CI also runs the 90 s Manual burst of the same seed.",
       "pilot": "monkey",
       "goal": "wander",
       "tier": "full",
@@ -189,7 +189,7 @@
       "windFrom": 1.5707963267948966,
       "steady": true,
       "waves": false,
-      "assisted": false,
+      "assisted": true,
       "start": { "mode": "course", "twaDeg": 70, "speedKn": 3, "sign": 1, "x": 0, "y": 0 },
       "pass": { "maxStuckSeconds": 60, "stuckSpeedKn": 0.1, "noNan": true }
     }

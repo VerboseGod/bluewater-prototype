@@ -11,7 +11,8 @@
   "lines": {
     "swim": "Capsized. Hold A to climb onto the centreboard.",
     "lift": "Pull LS back and hold to lean back and lift the sail.",
-    "in": "Climb back in: press A."
+    "in": "Climb back in: press A.",
+    "assistedRight": "Assisted righted the boat. Hold A, pull LS back, then press A to do it yourself."
   },
   "gloss": {
     "swim": "Centreboard = the fin under the boat",

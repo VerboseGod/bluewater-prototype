@@ -22,11 +22,12 @@
     "lines": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["swim", "lift", "in"],
+      "required": ["swim", "lift", "in", "assistedRight"],
       "properties": {
         "swim": { "type": "string" },
         "lift": { "type": "string" },
-        "in": { "type": "string" }
+        "in": { "type": "string" },
+        "assistedRight": { "type": "string" }
       }
     },
     "gloss": {

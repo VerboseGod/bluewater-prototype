@@ -38,7 +38,9 @@ export function runScenario(spec: ScenarioSpec): ScenarioResult {
     const view = viewOf(sim.snapshot);
     const decision = stepPilot(spec, pilot, view, mob, FIXED_DT);
     pilot = decision.state;
-    const assisted = spec.assisted ? applyAssisted(decision.input, view, assist, FIXED_DT) : { input: decision.input, memory: assist };
+    const assisted = spec.assisted
+      ? applyAssisted(decision.input, view, assist, FIXED_DT, spec.goal === 'beat' ? spec.mark ?? null : null)
+      : { input: decision.input, memory: assist };
     assist = assisted.memory;
     input = assisted.input;
     sim.step(FIXED_DT, controlsFromBoat(input));

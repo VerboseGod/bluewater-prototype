@@ -83,15 +83,21 @@ describe('capsize recovery', () => {
     expect(state.board).toBe(0);
   });
 
-  it('auto-rights an assisted boat after 20 s with no input, and not before', () => {
+  it('auto-rights an assisted boat after 6 s without recovery progress, and not before', () => {
     const idle: RecoveryCommand = { ...still, assisted: true };
-    const waiting = stepRecovery(beginRecovery(), idle, 19.9);
+    const waiting = stepRecovery(beginRecovery(), idle, 5.9);
     expect(waiting.recovery.phase).toBe('swim');
     expect(waiting.righted).toBe(false);
+    expect(waiting.assistedRight).toBe(false);
     const fallen = stepRecovery(waiting.recovery, idle, 0.2);
     expect(fallen.righted).toBe(true);
     expect(fallen.aboard).toBe(true);
+    expect(fallen.assistedRight).toBe(true);
     expect(fallen.recovery.phase).toBe('sailing');
+
+    const climbing = stepRecovery(beginRecovery(), { ...idle, holdA: true }, 2);
+    expect(climbing.assistedRight).toBe(false);
+    expect(climbing.recovery.phase).toBe('lift');
 
     const manual = stepRecovery(beginRecovery(), still, 25);
     expect(manual.recovery.phase).toBe('swim');
@@ -135,14 +141,14 @@ describe('capsize recovery', () => {
     expect(sim.capsized).toBe(false);
   });
 
-  it('rights an assisted boat that is left alone for 20 s, head to wind', () => {
+  it('rights an assisted boat that is left alone for 6 s, head to wind', () => {
     const sim = new Simulation({ steady: true, waves: false, assisted: true, windFrom: -0.4, windSpeed: 7 });
     sim.sheet = 0.8;
     sim.vx = 2;
     sim.heel = 2;
     sim.step(1 / 60, NEUTRAL);
     expect(sim.capsized).toBe(true);
-    for (let i = 0; i < 19; i++) sim.step(1, NEUTRAL);
+    for (let i = 0; i < 5; i++) sim.step(1, NEUTRAL);
     expect(sim.capsized).toBe(true);
     expect(sim.snapshot.recoveryPhase).toBe('swim');
     sim.step(1, NEUTRAL);

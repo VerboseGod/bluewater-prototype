@@ -40,6 +40,7 @@ import { backedBoom, ironsForces } from './irons';
 import { DEG, KT, headingFwd, headingStbd, passedAngle, smoothstep, wrapPi } from './math';
 import {
   RECOVERY,
+  assistedRightLine,
   beginRecovery,
   copyRecovery,
   freshRecovery,
@@ -281,6 +282,9 @@ export class Simulation {
   capsizeCount = 0;
   capsizeSide = 0;
   recovery: Recovery = freshRecovery();
+  /** Short line after Assisted rights a capsize the sailor was not recovering. */
+  assistBanner = '';
+  assistBannerUntil = -1;
 
   time = 0;
   timeLuffing = 0;
@@ -333,6 +337,7 @@ export class Simulation {
 
   /** One fixed tick. Pass 1/60 from the game loop. */
   step(dt: number, controls: Controls): void {
+    if (this.assistBanner && this.time > this.assistBannerUntil) this.assistBanner = '';
     if (this.capsized && this.recovery.phase === 'sailing') this.recovery = beginRecovery();
     if (this.capsized || this.recovery.phase !== 'sailing') {
       this.lastTackQuality = 0;
@@ -729,6 +734,10 @@ export class Simulation {
       assisted: this.assisted,
     }, dt);
     this.recovery = result.recovery;
+    if (result.assistedRight) {
+      this.assistBanner = assistedRightLine();
+      this.assistBannerUntil = this.time + 7;
+    }
     if (result.righted) this.applyRighting();
     if (this.recovery.phase === 'in') this.holdHeadToWind();
     this.noteStats(dt, 0, this.wind.sample(this.x, this.y, this.time), 'luffing');
