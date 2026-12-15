@@ -9,7 +9,8 @@
     "check:core": "tsc -p core/tsconfig.json",
     "preview": "vite preview --host 127.0.0.1 --port 8735 --strictPort",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "playtest": "vitest run --config vitest.playtest.config.ts"
   },
   "dependencies": {
     "three": "^0.187.0"

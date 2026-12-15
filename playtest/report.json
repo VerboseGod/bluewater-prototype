@@ -1,0 +1,5685 @@
+{
+  "title": "Bluewater playtest",
+  "windKn": 11,
+  "windSpeed": 5.66,
+  "steady": true,
+  "waves": false,
+  "dt": 0.016666666666666666,
+  "wallMs": 640,
+  "scenarios": [
+    {
+      "id": "autopilot-beat",
+      "title": "Autopilot beat",
+      "description": "The browser hook (?autopilot=expert) sails this course. The lane is tight so two tacks fit in about half a minute. The mark is far upwind; this run only has to tack twice.",
+      "pilot": "expert",
+      "goal": "beat",
+      "assisted": false,
+      "ci": true,
+      "passed": true,
+      "reasons": [],
+      "wallMs": 48,
+      "metrics": {
+        "time": 36.016666666665905,
+        "x": -10.252691248741327,
+        "y": 46.966468844884815,
+        "meanSpeedKn": 3.937668659214392,
+        "maxSpeedKn": 4.900215788802942,
+        "meanAbsHeelDeg": 12.521109132228249,
+        "maxAbsHeelDeg": 43.287225536224284,
+        "meanAbsLeewayDeg": 6.634726679552151,
+        "meanAbsAwaDeg": 30.78385707543668,
+        "meanAbsTwaDeg": 42.813442258228925,
+        "realizedVmgUpKn": 2.533468797064635,
+        "realizedVmgDownKn": -2.533468797064635,
+        "bestVmgUpKn": 3.6639759306341473,
+        "bestVmgDownKn": 0,
+        "tacks": 2,
+        "gybes": 0,
+        "tackStats": [
+          {
+            "duration": 3.350000000000123,
+            "kept": 0.4935751449958929
+          }
+        ],
+        "meanTackSeconds": 3.350000000000123,
+        "meanTackKept": 0.4935751449958929,
+        "capsizes": 0,
+        "maxStuckSeconds": 0,
+        "stuckSpeedKn": 0.1,
+        "nan": false,
+        "backSail": false,
+        "recoverAt": null,
+        "recoverSpeedKn": null,
+        "recoverTwaDeg": null,
+        "fellOffAt": 0.03333333333333333,
+        "reached": false,
+        "reachTime": null,
+        "closestM": 353.1823775299267,
+        "settledSpeedKn": null,
+        "mobPassed": false,
+        "mobSeconds": null,
+        "mobFails": 0,
+        "samples": [
+          {
+            "t": 0.03,
+            "speedKn": 4.61,
+            "heelDeg": 0.12,
+            "leewayDeg": 0.91,
+            "awaDeg": 35.58,
+            "twaDeg": 50,
+            "vmgUpKn": 2.86
+          },
+          {
+            "t": 5.05,
+            "speedKn": 4.79,
+            "heelDeg": 2.84,
+            "leewayDeg": 5.74,
+            "awaDeg": 31.96,
+            "twaDeg": 47.4,
+            "vmgUpKn": 2.87
+          },
+          {
+            "t": 10.05,
+            "speedKn": 2.69,
+            "heelDeg": -27.17,
+            "leewayDeg": 5.08,
+            "awaDeg": -27.12,
+            "twaDeg": -32.4,
+            "vmgUpKn": 2.38
+          },
+          {
+            "t": 15.05,
+            "speedKn": 3.21,
+            "heelDeg": -10.53,
+            "leewayDeg": -9.1,
+            "awaDeg": -31.03,
+            "twaDeg": -41.83,
+            "vmgUpKn": 2.02
+          },
+          {
+            "t": 20.07,
+            "speedKn": 4.37,
+            "heelDeg": -15.89,
+            "leewayDeg": -6.3,
+            "awaDeg": -30.65,
+            "twaDeg": -44.48,
+            "vmgUpKn": 2.77
+          },
+          {
+            "t": 25.08,
+            "speedKn": 4.39,
+            "heelDeg": -15.83,
+            "leewayDeg": -6.28,
+            "awaDeg": -30.55,
+            "twaDeg": -44.4,
+            "vmgUpKn": 2.78
+          },
+          {
+            "t": 30.1,
+            "speedKn": 4.14,
+            "heelDeg": -14.59,
+            "leewayDeg": -3.12,
+            "awaDeg": -20.79,
+            "twaDeg": -29.59,
+            "vmgUpKn": 3.5
+          },
+          {
+            "t": 35.12,
+            "speedKn": 3.84,
+            "heelDeg": 7.3,
+            "leewayDeg": 9.17,
+            "awaDeg": 30.32,
+            "twaDeg": 43.13,
+            "vmgUpKn": 2.37
+          }
+        ]
+      }
+    },
+    {
+      "id": "upwind-beat",
+      "title": "Upwind beat",
+      "description": "Expert boat, Manual trim, to a mark 200 m upwind. Pass needs the mark, a realized VMG of at least 2.2 kn, and between 1 and 8 tacks. The documented close-hauled boat is about 4.7–4.9 kn, so 2.2 kn made good leaves room for the tacks and still rejects a boat that will not point.",
+      "pilot": "expert",
+      "goal": "beat",
+      "assisted": false,
+      "ci": true,
+      "passed": true,
+      "reasons": [],
+      "wallMs": 69,
+      "metrics": {
+        "time": 133.18333333333146,
+        "x": 5.154362360200781,
+        "y": 184.87679418624685,
+        "meanSpeedKn": 4.233778630550316,
+        "maxSpeedKn": 4.885508805615998,
+        "meanAbsHeelDeg": 13.355045891663668,
+        "maxAbsHeelDeg": 43.28910511794514,
+        "meanAbsLeewayDeg": 6.338671517852646,
+        "meanAbsAwaDeg": 30.634472039909284,
+        "meanAbsTwaDeg": 43.811588897218606,
+        "realizedVmgUpKn": 2.6979680591273207,
+        "realizedVmgDownKn": -2.6979680591273207,
+        "bestVmgUpKn": 3.6939752232105314,
+        "bestVmgDownKn": 0,
+        "tacks": 3,
+        "gybes": 0,
+        "tackStats": [
+          {
+            "duration": 3.3499999999998096,
+            "kept": 0.49245493534518725
+          }
+        ],
+        "meanTackSeconds": 3.3499999999998096,
+        "meanTackKept": 0.49245493534518725,
+        "capsizes": 0,
+        "maxStuckSeconds": 0,
+        "stuckSpeedKn": 0.1,
+        "nan": false,
+        "backSail": false,
+        "recoverAt": null,
+        "recoverSpeedKn": null,
+        "recoverTwaDeg": null,
+        "fellOffAt": 0.03333333333333333,
+        "reached": true,
+        "reachTime": 133.18333333333146,
+        "closestM": 15.977446774293805,
+        "settledSpeedKn": null,
+        "mobPassed": false,
+        "mobSeconds": null,
+        "mobFails": 0,
+        "samples": [
+          {
+            "t": 0.03,
+            "speedKn": 4.52,
+            "heelDeg": 0.12,
+            "leewayDeg": 0.93,
+            "awaDeg": 35.81,
+            "twaDeg": 50,
+            "vmgUpKn": 2.8
+          },
+          {
+            "t": 5.05,
+            "speedKn": 4.79,
+            "heelDeg": 2.85,
+            "leewayDeg": 5.74,
+            "awaDeg": 31.96,
+            "twaDeg": 47.4,
+            "vmgUpKn": 2.87
+          },
+          {
+            "t": 10.05,
+            "speedKn": 4.8,
+            "heelDeg": 2.9,
+            "leewayDeg": 5.72,
+            "awaDeg": 31.94,
+            "twaDeg": 47.39,
+            "vmgUpKn": 2.88
+          },
+          {
+            "t": 15.05,
+            "speedKn": 4.8,
+            "heelDeg": 2.91,
+            "leewayDeg": 5.72,
+            "awaDeg": 31.94,
+            "twaDeg": 47.39,
+            "vmgUpKn": 2.88
+          },
+          {
+            "t": 20.07,
+            "speedKn": 4.04,
+            "heelDeg": -21.91,
+            "leewayDeg": 3,
+            "awaDeg": 23.56,
+            "twaDeg": 33.04,
+            "vmgUpKn": 3.29
+          },
+          {
+            "t": 25.08,
+            "speedKn": 2.98,
+            "heelDeg": 3.96,
+            "leewayDeg": -24.44,
+            "awaDeg": -33.98,
+            "twaDeg": -47.28,
+            "vmgUpKn": 0.94
+          },
+          {
+            "t": 30.1,
+            "speedKn": 4.27,
+            "heelDeg": -16.04,
+            "leewayDeg": -6.49,
+            "awaDeg": -30.95,
+            "twaDeg": -44.6,
+            "vmgUpKn": 2.68
+          },
+          {
+            "t": 35.12,
+            "speedKn": 4.39,
+            "heelDeg": -15.85,
+            "leewayDeg": -6.29,
+            "awaDeg": -30.56,
+            "twaDeg": -44.41,
+            "vmgUpKn": 2.78
+          },
+          {
+            "t": 40.13,
+            "speedKn": 4.4,
+            "heelDeg": -15.8,
+            "leewayDeg": -6.28,
+            "awaDeg": -30.54,
+            "twaDeg": -44.4,
+            "vmgUpKn": 2.79
+          },
+          {
+            "t": 45.15,
+            "speedKn": 4.4,
+            "heelDeg": -15.81,
+            "leewayDeg": -6.28,
+            "awaDeg": -30.55,
+            "twaDeg": -44.4,
+            "vmgUpKn": 2.79
+          },
+          {
+            "t": 50.17,
+            "speedKn": 4.4,
+            "heelDeg": -15.81,
+            "leewayDeg": -6.28,
+            "awaDeg": -30.55,
+            "twaDeg": -44.4,
+            "vmgUpKn": 2.79
+          },
+          {
+            "t": 55.18,
+            "speedKn": 4.4,
+            "heelDeg": -15.81,
+            "leewayDeg": -6.28,
+            "awaDeg": -30.55,
+            "twaDeg": -44.4,
+            "vmgUpKn": 2.79
+          },
+          {
+            "t": 60.2,
+            "speedKn": 4.4,
+            "heelDeg": -15.81,
+            "leewayDeg": -6.28,
+            "awaDeg": -30.55,
+            "twaDeg": -44.4,
+            "vmgUpKn": 2.79
+          },
+          {
+            "t": 65.22,
+            "speedKn": 4.4,
+            "heelDeg": -15.81,
+            "leewayDeg": -6.28,
+            "awaDeg": -30.55,
+            "twaDeg": -44.4,
+            "vmgUpKn": 2.79
+          },
+          {
+            "t": 70.23,
+            "speedKn": 3.83,
+            "heelDeg": -21.97,
+            "leewayDeg": -4.05,
+            "awaDeg": -8.87,
+            "twaDeg": -13.35,
+            "vmgUpKn": 3.67
+          },
+          {
+            "t": 75.25,
+            "speedKn": 3.86,
+            "heelDeg": 6.02,
+            "leewayDeg": 6.23,
+            "awaDeg": 29.76,
+            "twaDeg": 41.65,
+            "vmgUpKn": 2.59
+          },
+          {
+            "t": 80.27,
+            "speedKn": 4.43,
+            "heelDeg": 15.09,
+            "leewayDeg": 6.14,
+            "awaDeg": 30.69,
+            "twaDeg": 44.65,
+            "vmgUpKn": 2.8
+          },
+          {
+            "t": 85.28,
+            "speedKn": 4.44,
+            "heelDeg": 15.08,
+            "leewayDeg": 6.15,
+            "awaDeg": 30.6,
+            "twaDeg": 44.58,
+            "vmgUpKn": 2.81
+          },
+          {
+            "t": 90.3,
+            "speedKn": 4.44,
+            "heelDeg": 15.06,
+            "leewayDeg": 6.15,
+            "awaDeg": 30.59,
+            "twaDeg": 44.57,
+            "vmgUpKn": 2.81
+          },
+          {
+            "t": 95.32,
+            "speedKn": 4.44,
+            "heelDeg": 15.07,
+            "leewayDeg": 6.15,
+            "awaDeg": 30.59,
+            "twaDeg": 44.57,
+            "vmgUpKn": 2.81
+          },
+          {
+            "t": 100.33,
+            "speedKn": 4.44,
+            "heelDeg": 15.07,
+            "leewayDeg": 6.15,
+            "awaDeg": 30.59,
+            "twaDeg": 44.57,
+            "vmgUpKn": 2.81
+          },
+          {
+            "t": 105.35,
+            "speedKn": 4.44,
+            "heelDeg": 15.07,
+            "leewayDeg": 6.15,
+            "awaDeg": 30.59,
+            "twaDeg": 44.57,
+            "vmgUpKn": 2.81
+          },
+          {
+            "t": 110.37,
+            "speedKn": 4.44,
+            "heelDeg": 15.07,
+            "leewayDeg": 6.15,
+            "awaDeg": 30.59,
+            "twaDeg": 44.57,
+            "vmgUpKn": 2.81
+          },
+          {
+            "t": 115.38,
+            "speedKn": 2.87,
+            "heelDeg": -23.09,
+            "leewayDeg": 5.07,
+            "awaDeg": -29.83,
+            "twaDeg": -36.11,
+            "vmgUpKn": 2.44
+          },
+          {
+            "t": 120.4,
+            "speedKn": 3.99,
+            "heelDeg": -16.31,
+            "leewayDeg": -7.45,
+            "awaDeg": -30.04,
+            "twaDeg": -42.77,
+            "vmgUpKn": 2.55
+          },
+          {
+            "t": 125.42,
+            "speedKn": 4.09,
+            "heelDeg": -10.42,
+            "leewayDeg": -6.96,
+            "awaDeg": -29.54,
+            "twaDeg": -42.31,
+            "vmgUpKn": 2.67
+          },
+          {
+            "t": 130.42,
+            "speedKn": 4.12,
+            "heelDeg": -13.85,
+            "leewayDeg": -6.62,
+            "awaDeg": -29.65,
+            "twaDeg": -42.43,
+            "vmgUpKn": 2.7
+          }
+        ]
+      }
+    },
+    {
+      "id": "downwind-run",
+      "title": "Downwind run",
+      "description": "Expert boat, Assisted, to a mark 230 m downwind. The run has to include a gybe and must not capsize. A gybe in 11 kn with the sheet eased and no hike can knock the boat down; Assisted raises the capsize angle, it does not make a dumped gybe safe.",
+      "pilot": "expert",
+      "goal": "run",
+      "assisted": true,
+      "ci": true,
+      "passed": true,
+      "reasons": [],
+      "wallMs": 70,
+      "metrics": {
+        "time": 113.59999999999484,
+        "x": -17.991861540133666,
+        "y": -229.69948701840127,
+        "meanSpeedKn": 4.464322923240799,
+        "maxSpeedKn": 4.655271072529868,
+        "meanAbsHeelDeg": 4.582522985510803,
+        "maxAbsHeelDeg": 32.12184559051373,
+        "meanAbsLeewayDeg": 0.4766038965446679,
+        "meanAbsAwaDeg": 135.2018700382198,
+        "meanAbsTwaDeg": 151.72429360721185,
+        "realizedVmgUpKn": -3.9299230098595013,
+        "realizedVmgDownKn": 3.9299230098595013,
+        "bestVmgUpKn": 0,
+        "bestVmgDownKn": 4.014535775065833,
+        "tacks": 0,
+        "gybes": 2,
+        "tackStats": [],
+        "meanTackSeconds": null,
+        "meanTackKept": null,
+        "capsizes": 0,
+        "maxStuckSeconds": 0,
+        "stuckSpeedKn": 0.1,
+        "nan": false,
+        "backSail": false,
+        "recoverAt": null,
+        "recoverSpeedKn": null,
+        "recoverTwaDeg": null,
+        "fellOffAt": 0.03333333333333333,
+        "reached": true,
+        "reachTime": 113.59999999999484,
+        "closestM": 17.994371056845814,
+        "settledSpeedKn": null,
+        "mobPassed": false,
+        "mobSeconds": null,
+        "mobFails": 0,
+        "samples": [
+          {
+            "t": 0.03,
+            "speedKn": 4.21,
+            "heelDeg": -0.53,
+            "leewayDeg": 0.2,
+            "awaDeg": 134.13,
+            "twaDeg": 150,
+            "vmgUpKn": -3.66
+          },
+          {
+            "t": 5.05,
+            "speedKn": 4.52,
+            "heelDeg": 12.76,
+            "leewayDeg": 0.39,
+            "awaDeg": 133.45,
+            "twaDeg": 150.67,
+            "vmgUpKn": -3.95
+          },
+          {
+            "t": 10.05,
+            "speedKn": 4.53,
+            "heelDeg": -3.14,
+            "leewayDeg": 0.38,
+            "awaDeg": 132.57,
+            "twaDeg": 150.13,
+            "vmgUpKn": -3.95
+          },
+          {
+            "t": 15.05,
+            "speedKn": 4.56,
+            "heelDeg": -13.25,
+            "leewayDeg": 0.46,
+            "awaDeg": 131.56,
+            "twaDeg": 149.48,
+            "vmgUpKn": -3.94
+          },
+          {
+            "t": 20.07,
+            "speedKn": 4.58,
+            "heelDeg": -3.9,
+            "leewayDeg": 0.54,
+            "awaDeg": 130.68,
+            "twaDeg": 148.93,
+            "vmgUpKn": -3.95
+          },
+          {
+            "t": 25.08,
+            "speedKn": 4.61,
+            "heelDeg": 12.22,
+            "leewayDeg": 0.55,
+            "awaDeg": 129.99,
+            "twaDeg": 148.53,
+            "vmgUpKn": -3.95
+          },
+          {
+            "t": 30.1,
+            "speedKn": 3.98,
+            "heelDeg": -16.9,
+            "leewayDeg": -0.38,
+            "awaDeg": 153.14,
+            "twaDeg": 162.68,
+            "vmgUpKn": -3.79
+          },
+          {
+            "t": 35.12,
+            "speedKn": 4.36,
+            "heelDeg": 1.89,
+            "leewayDeg": -0.47,
+            "awaDeg": -135.35,
+            "twaDeg": -151.38,
+            "vmgUpKn": -3.85
+          },
+          {
+            "t": 40.13,
+            "speedKn": 4.53,
+            "heelDeg": 2.25,
+            "leewayDeg": -0.37,
+            "awaDeg": -134.22,
+            "twaDeg": -151.27,
+            "vmgUpKn": -3.99
+          },
+          {
+            "t": 45.15,
+            "speedKn": 4.54,
+            "heelDeg": 2.26,
+            "leewayDeg": -0.37,
+            "awaDeg": -134.11,
+            "twaDeg": -151.22,
+            "vmgUpKn": -3.99
+          },
+          {
+            "t": 50.17,
+            "speedKn": 4.54,
+            "heelDeg": 2.29,
+            "leewayDeg": -0.37,
+            "awaDeg": -134.04,
+            "twaDeg": -151.18,
+            "vmgUpKn": -3.99
+          },
+          {
+            "t": 55.18,
+            "speedKn": 4.54,
+            "heelDeg": 2.3,
+            "leewayDeg": -0.37,
+            "awaDeg": -133.99,
+            "twaDeg": -151.15,
+            "vmgUpKn": -3.99
+          },
+          {
+            "t": 60.2,
+            "speedKn": 4.54,
+            "heelDeg": 2.3,
+            "leewayDeg": -0.37,
+            "awaDeg": -133.96,
+            "twaDeg": -151.13,
+            "vmgUpKn": -3.99
+          },
+          {
+            "t": 65.22,
+            "speedKn": 4.54,
+            "heelDeg": 2.3,
+            "leewayDeg": -0.37,
+            "awaDeg": -133.94,
+            "twaDeg": -151.12,
+            "vmgUpKn": -3.99
+          },
+          {
+            "t": 70.23,
+            "speedKn": 4.54,
+            "heelDeg": 2.32,
+            "leewayDeg": -0.37,
+            "awaDeg": -133.92,
+            "twaDeg": -151.11,
+            "vmgUpKn": -3.99
+          },
+          {
+            "t": 75.25,
+            "speedKn": 4.54,
+            "heelDeg": 2.32,
+            "leewayDeg": -0.37,
+            "awaDeg": -133.9,
+            "twaDeg": -151.1,
+            "vmgUpKn": -3.99
+          },
+          {
+            "t": 80.27,
+            "speedKn": 4.54,
+            "heelDeg": 2.31,
+            "leewayDeg": -0.37,
+            "awaDeg": -133.89,
+            "twaDeg": -151.09,
+            "vmgUpKn": -3.99
+          },
+          {
+            "t": 85.28,
+            "speedKn": 4.54,
+            "heelDeg": 2.32,
+            "leewayDeg": -0.37,
+            "awaDeg": -133.87,
+            "twaDeg": -151.08,
+            "vmgUpKn": -3.99
+          },
+          {
+            "t": 90.3,
+            "speedKn": 4.54,
+            "heelDeg": 2.33,
+            "leewayDeg": -0.37,
+            "awaDeg": -133.86,
+            "twaDeg": -151.08,
+            "vmgUpKn": -3.99
+          },
+          {
+            "t": 95.32,
+            "speedKn": 4.35,
+            "heelDeg": 8.55,
+            "leewayDeg": -0.27,
+            "awaDeg": -142.79,
+            "twaDeg": -156.55,
+            "vmgUpKn": -4
+          },
+          {
+            "t": 100.33,
+            "speedKn": 4.32,
+            "heelDeg": -1.05,
+            "leewayDeg": 0.5,
+            "awaDeg": 135.6,
+            "twaDeg": 151.38,
+            "vmgUpKn": -3.81
+          },
+          {
+            "t": 105.35,
+            "speedKn": 4.53,
+            "heelDeg": -1.51,
+            "leewayDeg": 0.37,
+            "awaDeg": 134.22,
+            "twaDeg": 151.27,
+            "vmgUpKn": -3.99
+          },
+          {
+            "t": 110.37,
+            "speedKn": 4.54,
+            "heelDeg": -1.54,
+            "leewayDeg": 0.37,
+            "awaDeg": 134.1,
+            "twaDeg": 151.22,
+            "vmgUpKn": -3.99
+          }
+        ]
+      }
+    },
+    {
+      "id": "irons-escape",
+      "title": "Out of irons",
+      "description": "0 kn, head to wind, Manual. Recover means backing the sail (RB / back-sail), falling off to at least 40°, and making 1 kn of way, all inside 20 s.",
+      "pilot": "expert",
+      "goal": "irons",
+      "assisted": false,
+      "ci": true,
+      "passed": true,
+      "reasons": [],
+      "wallMs": 3,
+      "metrics": {
+        "time": 4.133333333333324,
+        "x": -0.21909722633620615,
+        "y": -0.9667789413103719,
+        "meanSpeedKn": 0.5911881010834764,
+        "maxSpeedKn": 1.430023031535755,
+        "meanAbsHeelDeg": 14.128655095718848,
+        "maxAbsHeelDeg": 28.66870459513486,
+        "meanAbsLeewayDeg": 152.09923663354417,
+        "meanAbsAwaDeg": 36.32245344550924,
+        "meanAbsTwaDeg": 35.72871609667975,
+        "realizedVmgUpKn": -0.45464868228229544,
+        "realizedVmgDownKn": 0.45464868228229544,
+        "bestVmgUpKn": 0,
+        "bestVmgDownKn": 0,
+        "tacks": 1,
+        "gybes": 0,
+        "tackStats": [],
+        "meanTackSeconds": null,
+        "meanTackKept": null,
+        "capsizes": 0,
+        "maxStuckSeconds": 0.3,
+        "stuckSpeedKn": 0.1,
+        "nan": false,
+        "backSail": true,
+        "recoverAt": 4.133333333333324,
+        "recoverSpeedKn": 1.0140023029875629,
+        "recoverTwaDeg": 70.8841118429756,
+        "fellOffAt": 2.4333333333333296,
+        "reached": false,
+        "reachTime": null,
+        "closestM": null,
+        "settledSpeedKn": null,
+        "mobPassed": false,
+        "mobSeconds": null,
+        "mobFails": 0,
+        "samples": [
+          {
+            "t": 0.03,
+            "speedKn": 0.01,
+            "heelDeg": -0.12,
+            "leewayDeg": 180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": -0.01
+          }
+        ]
+      }
+    },
+    {
+      "id": "beam-reach",
+      "title": "Beam reach",
+      "description": "Expert holds a beam reach in Manual. The settled speed over the last 12 s has to be at least 85% of the 5.9 kn polar from the feel notes.",
+      "pilot": "expert",
+      "goal": "reach",
+      "assisted": false,
+      "ci": true,
+      "passed": true,
+      "reasons": [],
+      "wallMs": 25,
+      "metrics": {
+        "time": 40.01666666666568,
+        "x": 106.03268254460284,
+        "y": -0.5442809593687982,
+        "meanSpeedKn": 5.152033224138514,
+        "maxSpeedKn": 5.451697698009426,
+        "meanAbsHeelDeg": 14.292365080785048,
+        "maxAbsHeelDeg": 31.068515010884546,
+        "meanAbsLeewayDeg": 2.3430678952906536,
+        "meanAbsAwaDeg": 62.87666616976456,
+        "meanAbsTwaDeg": 87.99707274275053,
+        "realizedVmgUpKn": -0.0264334765033364,
+        "realizedVmgDownKn": 0.0264334765033364,
+        "bestVmgUpKn": 0,
+        "bestVmgDownKn": 0,
+        "tacks": 0,
+        "gybes": 0,
+        "tackStats": [],
+        "meanTackSeconds": null,
+        "meanTackKept": null,
+        "capsizes": 0,
+        "maxStuckSeconds": 0,
+        "stuckSpeedKn": 0.1,
+        "nan": false,
+        "backSail": false,
+        "recoverAt": null,
+        "recoverSpeedKn": null,
+        "recoverTwaDeg": null,
+        "fellOffAt": 0.03333333333333333,
+        "reached": false,
+        "reachTime": null,
+        "closestM": null,
+        "settledSpeedKn": 5.260564384110816,
+        "mobPassed": false,
+        "mobSeconds": null,
+        "mobFails": 0,
+        "samples": [
+          {
+            "t": 0.03,
+            "speedKn": 3.53,
+            "heelDeg": -0.55,
+            "leewayDeg": 0.21,
+            "awaDeg": 72.27,
+            "twaDeg": 90,
+            "vmgUpKn": -0.03
+          },
+          {
+            "t": 5.05,
+            "speedKn": 4.74,
+            "heelDeg": 24.71,
+            "leewayDeg": 2.12,
+            "awaDeg": 65.52,
+            "twaDeg": 89.06,
+            "vmgUpKn": -0.1
+          },
+          {
+            "t": 10.05,
+            "speedKn": 5,
+            "heelDeg": 15.63,
+            "leewayDeg": 2.6,
+            "awaDeg": 63.23,
+            "twaDeg": 87.65,
+            "vmgUpKn": -0.02
+          },
+          {
+            "t": 15.05,
+            "speedKn": 5.23,
+            "heelDeg": -0.07,
+            "leewayDeg": 2.86,
+            "awaDeg": 61.93,
+            "twaDeg": 87.33,
+            "vmgUpKn": -0.01
+          },
+          {
+            "t": 20.07,
+            "speedKn": 5.33,
+            "heelDeg": -13.3,
+            "leewayDeg": 2.68,
+            "awaDeg": 61.22,
+            "twaDeg": 87,
+            "vmgUpKn": 0.03
+          },
+          {
+            "t": 25.08,
+            "speedKn": 5.31,
+            "heelDeg": -17.37,
+            "leewayDeg": 2.32,
+            "awaDeg": 61.48,
+            "twaDeg": 87.14,
+            "vmgUpKn": 0.05
+          },
+          {
+            "t": 30.1,
+            "speedKn": 5.32,
+            "heelDeg": -11.74,
+            "leewayDeg": 2.18,
+            "awaDeg": 61.71,
+            "twaDeg": 87.43,
+            "vmgUpKn": 0.03
+          },
+          {
+            "t": 35.12,
+            "speedKn": 5.41,
+            "heelDeg": 1.53,
+            "leewayDeg": 2.21,
+            "awaDeg": 61.66,
+            "twaDeg": 87.82,
+            "vmgUpKn": -0.01
+          }
+        ]
+      }
+    },
+    {
+      "id": "mob-drill",
+      "title": "Man overboard",
+      "description": "Assisted man-overboard drill, the same fender the lesson uses. Sail away on a beam reach, tack, come back on a close reach, stop to windward, and pick it up.",
+      "pilot": "expert",
+      "goal": "mob",
+      "assisted": true,
+      "ci": true,
+      "passed": true,
+      "reasons": [],
+      "wallMs": 25,
+      "metrics": {
+        "time": 32.49999999999944,
+        "x": -6.381961501310631,
+        "y": -0.3558520373089941,
+        "meanSpeedKn": 3.54445472846258,
+        "maxSpeedKn": 5.583035885476268,
+        "meanAbsHeelDeg": 9.724614385155203,
+        "maxAbsHeelDeg": 26.450530915644276,
+        "meanAbsLeewayDeg": 2.722136010552608,
+        "meanAbsAwaDeg": 69.70815197522494,
+        "meanAbsTwaDeg": 86.67706618497908,
+        "realizedVmgUpKn": -0.02128012350600592,
+        "realizedVmgDownKn": 0.02128012350600592,
+        "bestVmgUpKn": 2.857778313138199,
+        "bestVmgDownKn": 0.9373112413352244,
+        "tacks": 2,
+        "gybes": 0,
+        "tackStats": [
+          {
+            "duration": 1.4166666666666616,
+            "kept": 0.4101894018555461
+          },
+          {
+            "duration": 1.3999999999999204,
+            "kept": 0.408566635420508
+          }
+        ],
+        "meanTackSeconds": 1.408333333333291,
+        "meanTackKept": 0.40937801863802703,
+        "capsizes": 0,
+        "maxStuckSeconds": 0,
+        "stuckSpeedKn": 0.1,
+        "nan": false,
+        "backSail": false,
+        "recoverAt": null,
+        "recoverSpeedKn": null,
+        "recoverTwaDeg": null,
+        "fellOffAt": 0.03333333333333333,
+        "reached": false,
+        "reachTime": null,
+        "closestM": null,
+        "settledSpeedKn": null,
+        "mobPassed": true,
+        "mobSeconds": 32.48333333333277,
+        "mobFails": 1,
+        "samples": [
+          {
+            "t": 0.03,
+            "speedKn": 4.18,
+            "heelDeg": -0.61,
+            "leewayDeg": 0.1,
+            "awaDeg": 69.15,
+            "twaDeg": 90,
+            "vmgUpKn": -0.02
+          },
+          {
+            "t": 5.05,
+            "speedKn": 3.95,
+            "heelDeg": 19,
+            "leewayDeg": 11.59,
+            "awaDeg": 26.38,
+            "twaDeg": 39.31,
+            "vmgUpKn": 2.57
+          },
+          {
+            "t": 10.05,
+            "speedKn": 3.1,
+            "heelDeg": 11.77,
+            "leewayDeg": -0.69,
+            "awaDeg": -87,
+            "twaDeg": -103.43,
+            "vmgUpKn": -0.76
+          },
+          {
+            "t": 15.05,
+            "speedKn": 2.34,
+            "heelDeg": 6.48,
+            "leewayDeg": -1.68,
+            "awaDeg": -91.38,
+            "twaDeg": -103.47,
+            "vmgUpKn": -0.61
+          },
+          {
+            "t": 20.07,
+            "speedKn": 5.54,
+            "heelDeg": -3.45,
+            "leewayDeg": -2.05,
+            "awaDeg": -64.13,
+            "twaDeg": -91.56,
+            "vmgUpKn": -0.35
+          },
+          {
+            "t": 25.08,
+            "speedKn": 4.04,
+            "heelDeg": -4.96,
+            "leewayDeg": 1.93,
+            "awaDeg": 67.87,
+            "twaDeg": 87.84,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 30.1,
+            "speedKn": 1.83,
+            "heelDeg": -12.74,
+            "leewayDeg": 2.07,
+            "awaDeg": 86.64,
+            "twaDeg": 96.24,
+            "vmgUpKn": -0.26
+          }
+        ]
+      }
+    },
+    {
+      "id": "novice-mark",
+      "title": "Novice, 10 minutes",
+      "description": "A learner in Assisted: delayed helm, over-steering, a wandering angle near 70°, sheet mostly untouched. The mark is 130 m upwind. Pass is reaching it inside 10 simulated minutes.",
+      "pilot": "novice",
+      "goal": "beat",
+      "assisted": true,
+      "ci": false,
+      "passed": false,
+      "reasons": [
+        "missed the mark, closest 57.2 m"
+      ],
+      "wallMs": 214,
+      "metrics": {
+        "time": 600.0166666664496,
+        "x": 6.6726133938297245,
+        "y": 34.12737360176659,
+        "meanSpeedKn": 2.518413729926275,
+        "maxSpeedKn": 6.145505440744421,
+        "meanAbsHeelDeg": 12.857892987461245,
+        "maxAbsHeelDeg": 38.7482575646885,
+        "meanAbsLeewayDeg": 27.1966653876101,
+        "meanAbsAwaDeg": 55.02445885423706,
+        "meanAbsTwaDeg": 66.33074933185615,
+        "realizedVmgUpKn": 0.11054551904640657,
+        "realizedVmgDownKn": -0.11054551904640657,
+        "bestVmgUpKn": 2.5076270058570285,
+        "bestVmgDownKn": 3.2492995894412977,
+        "tacks": 21,
+        "gybes": 0,
+        "tackStats": [
+          {
+            "duration": 13.649999999999228,
+            "kept": 0.006151263284437942
+          },
+          {
+            "duration": 2.899999999999835,
+            "kept": 0.08349656822047655
+          },
+          {
+            "duration": 2.2333333333351106,
+            "kept": 0.2447716959991237
+          },
+          {
+            "duration": 7.9833333333396865,
+            "kept": 0.11772939604644769
+          },
+          {
+            "duration": 4.4166666666701815,
+            "kept": 0.08465804206710527
+          },
+          {
+            "duration": 1.76666666666506,
+            "kept": 0.2683608031188499
+          },
+          {
+            "duration": 12.566666666655237,
+            "kept": 0.3566281073143896
+          },
+          {
+            "duration": 13.316666666654555,
+            "kept": 0.37078776435646826
+          },
+          {
+            "duration": 1.966666666664878,
+            "kept": 0.17699797477778706
+          },
+          {
+            "duration": 1.5999999999985448,
+            "kept": 0.3293118400258446
+          },
+          {
+            "duration": 2.1166666666647416,
+            "kept": 0.21283771543825328
+          }
+        ],
+        "meanTackSeconds": 5.865151515149733,
+        "meanTackKept": 0.20470283369538037,
+        "capsizes": 0,
+        "maxStuckSeconds": 1.016666666666668,
+        "stuckSpeedKn": 0.1,
+        "nan": false,
+        "backSail": true,
+        "recoverAt": null,
+        "recoverSpeedKn": null,
+        "recoverTwaDeg": null,
+        "fellOffAt": 0.03333333333333333,
+        "reached": false,
+        "reachTime": null,
+        "closestM": 57.185808779887445,
+        "settledSpeedKn": null,
+        "mobPassed": false,
+        "mobSeconds": null,
+        "mobFails": 0,
+        "samples": [
+          {
+            "t": 0.03,
+            "speedKn": 3.17,
+            "heelDeg": -0.64,
+            "leewayDeg": 0.08,
+            "awaDeg": 64.79,
+            "twaDeg": 80,
+            "vmgUpKn": 0.54
+          },
+          {
+            "t": 5.05,
+            "speedKn": 4.28,
+            "heelDeg": -21.45,
+            "leewayDeg": 2.08,
+            "awaDeg": 63.76,
+            "twaDeg": 84.5,
+            "vmgUpKn": 0.25
+          },
+          {
+            "t": 10.05,
+            "speedKn": 2.28,
+            "heelDeg": -34.74,
+            "leewayDeg": -4.71,
+            "awaDeg": 60.16,
+            "twaDeg": 70.06,
+            "vmgUpKn": 0.93
+          },
+          {
+            "t": 15.05,
+            "speedKn": 0.8,
+            "heelDeg": -33,
+            "leewayDeg": 0.45,
+            "awaDeg": 64.91,
+            "twaDeg": 68.7,
+            "vmgUpKn": 0.28
+          },
+          {
+            "t": 20.07,
+            "speedKn": 5.12,
+            "heelDeg": -15.62,
+            "leewayDeg": 1.23,
+            "awaDeg": 65.73,
+            "twaDeg": 90.97,
+            "vmgUpKn": -0.21
+          },
+          {
+            "t": 25.08,
+            "speedKn": 0.69,
+            "heelDeg": -34.36,
+            "leewayDeg": 11.16,
+            "awaDeg": 4.37,
+            "twaDeg": 5.35,
+            "vmgUpKn": 0.66
+          },
+          {
+            "t": 30.1,
+            "speedKn": 0.34,
+            "heelDeg": -0.11,
+            "leewayDeg": 175.74,
+            "awaDeg": 2.74,
+            "twaDeg": 2.79,
+            "vmgUpKn": -0.34
+          },
+          {
+            "t": 35.12,
+            "speedKn": 0.52,
+            "heelDeg": 0.4,
+            "leewayDeg": -176.82,
+            "awaDeg": -11.28,
+            "twaDeg": -10.9,
+            "vmgUpKn": -0.51
+          },
+          {
+            "t": 40.13,
+            "speedKn": 1.75,
+            "heelDeg": -6.01,
+            "leewayDeg": -39.11,
+            "awaDeg": -56.62,
+            "twaDeg": -65.63,
+            "vmgUpKn": -0.44
+          },
+          {
+            "t": 45.15,
+            "speedKn": 3.08,
+            "heelDeg": 16.97,
+            "leewayDeg": -10.2,
+            "awaDeg": -63.69,
+            "twaDeg": -79.34,
+            "vmgUpKn": 0.06
+          },
+          {
+            "t": 50.17,
+            "speedKn": 2.9,
+            "heelDeg": 17.01,
+            "leewayDeg": -12.11,
+            "awaDeg": -57.07,
+            "twaDeg": -71.37,
+            "vmgUpKn": 0.35
+          },
+          {
+            "t": 55.18,
+            "speedKn": 2.77,
+            "heelDeg": 16.63,
+            "leewayDeg": -14.51,
+            "awaDeg": -53.11,
+            "twaDeg": -66.61,
+            "vmgUpKn": 0.44
+          },
+          {
+            "t": 60.2,
+            "speedKn": 2.96,
+            "heelDeg": 18.85,
+            "leewayDeg": -10.42,
+            "awaDeg": -64.65,
+            "twaDeg": -79.76,
+            "vmgUpKn": 0.02
+          },
+          {
+            "t": 65.22,
+            "speedKn": 2.61,
+            "heelDeg": 18.43,
+            "leewayDeg": -12.89,
+            "awaDeg": -52.75,
+            "twaDeg": -65.37,
+            "vmgUpKn": 0.56
+          },
+          {
+            "t": 70.23,
+            "speedKn": 0.1,
+            "heelDeg": 18.78,
+            "leewayDeg": -21.85,
+            "awaDeg": 1,
+            "twaDeg": 0.8,
+            "vmgUpKn": 0.1
+          },
+          {
+            "t": 75.25,
+            "speedKn": 0.41,
+            "heelDeg": -1.54,
+            "leewayDeg": 177.49,
+            "awaDeg": 1.47,
+            "twaDeg": 1.51,
+            "vmgUpKn": -0.41
+          },
+          {
+            "t": 80.27,
+            "speedKn": 0.62,
+            "heelDeg": -14.48,
+            "leewayDeg": -138.29,
+            "awaDeg": -51.84,
+            "twaDeg": -51.27,
+            "vmgUpKn": -0.61
+          },
+          {
+            "t": 85.28,
+            "speedKn": 3.45,
+            "heelDeg": -5.31,
+            "leewayDeg": -17.59,
+            "awaDeg": -57.25,
+            "twaDeg": -74.69,
+            "vmgUpKn": -0.13
+          },
+          {
+            "t": 90.3,
+            "speedKn": 3.14,
+            "heelDeg": 0.17,
+            "leewayDeg": -21.33,
+            "awaDeg": -46.33,
+            "twaDeg": -61.57,
+            "vmgUpKn": 0.38
+          },
+          {
+            "t": 95.32,
+            "speedKn": 3.46,
+            "heelDeg": 2.97,
+            "leewayDeg": -12.21,
+            "awaDeg": -50.01,
+            "twaDeg": -66.1,
+            "vmgUpKn": 0.71
+          },
+          {
+            "t": 100.33,
+            "speedKn": 3.75,
+            "heelDeg": 0.17,
+            "leewayDeg": -6.62,
+            "awaDeg": -53.49,
+            "twaDeg": -70.62,
+            "vmgUpKn": 0.83
+          },
+          {
+            "t": 105.35,
+            "speedKn": 0.97,
+            "heelDeg": 24.01,
+            "leewayDeg": -17.59,
+            "awaDeg": -6.27,
+            "twaDeg": -8.33,
+            "vmgUpKn": 0.87
+          },
+          {
+            "t": 110.37,
+            "speedKn": 3.27,
+            "heelDeg": -2.61,
+            "leewayDeg": 6.47,
+            "awaDeg": 70.15,
+            "twaDeg": 86.71,
+            "vmgUpKn": -0.18
+          },
+          {
+            "t": 115.38,
+            "speedKn": 1.42,
+            "heelDeg": -13.4,
+            "leewayDeg": 0.73,
+            "awaDeg": 54.16,
+            "twaDeg": 60.25,
+            "vmgUpKn": 0.69
+          },
+          {
+            "t": 120.4,
+            "speedKn": 2.34,
+            "heelDeg": -14.09,
+            "leewayDeg": 17.56,
+            "awaDeg": 41.4,
+            "twaDeg": 51.99,
+            "vmgUpKn": 0.83
+          },
+          {
+            "t": 125.42,
+            "speedKn": 4.36,
+            "heelDeg": 1.92,
+            "leewayDeg": 4.07,
+            "awaDeg": 58.38,
+            "twaDeg": 78.91,
+            "vmgUpKn": 0.55
+          },
+          {
+            "t": 130.42,
+            "speedKn": 1.94,
+            "heelDeg": -27.27,
+            "leewayDeg": -2.26,
+            "awaDeg": 47.43,
+            "twaDeg": 54.66,
+            "vmgUpKn": 1.17
+          },
+          {
+            "t": 135.42,
+            "speedKn": 1.78,
+            "heelDeg": -28.85,
+            "leewayDeg": 1.13,
+            "awaDeg": 46.63,
+            "twaDeg": 53.56,
+            "vmgUpKn": 1.03
+          },
+          {
+            "t": 140.42,
+            "speedKn": 3.55,
+            "heelDeg": -9.22,
+            "leewayDeg": 2.31,
+            "awaDeg": 68.33,
+            "twaDeg": 85.86,
+            "vmgUpKn": 0.1
+          },
+          {
+            "t": 145.42,
+            "speedKn": 3.39,
+            "heelDeg": -13.26,
+            "leewayDeg": 11.68,
+            "awaDeg": 36.54,
+            "twaDeg": 49.91,
+            "vmgUpKn": 1.64
+          },
+          {
+            "t": 150.42,
+            "speedKn": 1.97,
+            "heelDeg": -26.72,
+            "leewayDeg": -3.7,
+            "awaDeg": 61.8,
+            "twaDeg": 70.61,
+            "vmgUpKn": 0.76
+          },
+          {
+            "t": 155.42,
+            "speedKn": 2.26,
+            "heelDeg": -17.97,
+            "leewayDeg": 3.76,
+            "awaDeg": 72.46,
+            "twaDeg": 83.82,
+            "vmgUpKn": 0.09
+          },
+          {
+            "t": 160.42,
+            "speedKn": 4.03,
+            "heelDeg": -15.38,
+            "leewayDeg": 6.32,
+            "awaDeg": 54.09,
+            "twaDeg": 72.64,
+            "vmgUpKn": 0.8
+          },
+          {
+            "t": 165.42,
+            "speedKn": 2.64,
+            "heelDeg": -3.12,
+            "leewayDeg": -4.43,
+            "awaDeg": -74.28,
+            "twaDeg": -87.69,
+            "vmgUpKn": -0.1
+          },
+          {
+            "t": 170.42,
+            "speedKn": 2.71,
+            "heelDeg": 30.75,
+            "leewayDeg": -4.15,
+            "awaDeg": -29.43,
+            "twaDeg": -37.34,
+            "vmgUpKn": 2.03
+          },
+          {
+            "t": 175.42,
+            "speedKn": 1.62,
+            "heelDeg": 27.56,
+            "leewayDeg": -8.07,
+            "awaDeg": -42.5,
+            "twaDeg": -49.09,
+            "vmgUpKn": 0.89
+          },
+          {
+            "t": 180.42,
+            "speedKn": 2.65,
+            "heelDeg": 15.9,
+            "leewayDeg": -16.1,
+            "awaDeg": -60.86,
+            "twaDeg": -74.33,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 185.42,
+            "speedKn": 5.72,
+            "heelDeg": 7.62,
+            "leewayDeg": -2.01,
+            "awaDeg": -63.36,
+            "twaDeg": -91.58,
+            "vmgUpKn": -0.34
+          },
+          {
+            "t": 190.42,
+            "speedKn": 3.33,
+            "heelDeg": 12.33,
+            "leewayDeg": -14.3,
+            "awaDeg": -33.98,
+            "twaDeg": -47.17,
+            "vmgUpKn": 1.63
+          },
+          {
+            "t": 195.42,
+            "speedKn": 3.34,
+            "heelDeg": 17.05,
+            "leewayDeg": -3.02,
+            "awaDeg": -44.55,
+            "twaDeg": -57.61,
+            "vmgUpKn": 1.64
+          },
+          {
+            "t": 200.42,
+            "speedKn": 1.04,
+            "heelDeg": 26.87,
+            "leewayDeg": 1.89,
+            "awaDeg": -62.18,
+            "twaDeg": -66.91,
+            "vmgUpKn": 0.43
+          },
+          {
+            "t": 205.42,
+            "speedKn": 5.47,
+            "heelDeg": 6.51,
+            "leewayDeg": -2.04,
+            "awaDeg": -62.99,
+            "twaDeg": -89.8,
+            "vmgUpKn": -0.15
+          },
+          {
+            "t": 210.42,
+            "speedKn": 3.34,
+            "heelDeg": 11.38,
+            "leewayDeg": -11.04,
+            "awaDeg": -45.17,
+            "twaDeg": -59.76,
+            "vmgUpKn": 1.12
+          },
+          {
+            "t": 215.42,
+            "speedKn": 0.28,
+            "heelDeg": 0.88,
+            "leewayDeg": 12.98,
+            "awaDeg": 59,
+            "twaDeg": 60.39,
+            "vmgUpKn": 0.08
+          },
+          {
+            "t": 220.42,
+            "speedKn": 2.85,
+            "heelDeg": -20.17,
+            "leewayDeg": 3.84,
+            "awaDeg": 30.06,
+            "twaDeg": 38.42,
+            "vmgUpKn": 2.11
+          },
+          {
+            "t": 225.42,
+            "speedKn": 2.33,
+            "heelDeg": -20.07,
+            "leewayDeg": -0.12,
+            "awaDeg": 43.16,
+            "twaDeg": 51.53,
+            "vmgUpKn": 1.45
+          },
+          {
+            "t": 230.42,
+            "speedKn": 1.19,
+            "heelDeg": -17.41,
+            "leewayDeg": 0.8,
+            "awaDeg": 48.89,
+            "twaDeg": 53.67,
+            "vmgUpKn": 0.69
+          },
+          {
+            "t": 235.42,
+            "speedKn": 5.8,
+            "heelDeg": 9.95,
+            "leewayDeg": 3.55,
+            "awaDeg": 52.49,
+            "twaDeg": 78.38,
+            "vmgUpKn": 0.82
+          },
+          {
+            "t": 240.42,
+            "speedKn": 5.17,
+            "heelDeg": -7.95,
+            "leewayDeg": 2.88,
+            "awaDeg": 50.89,
+            "twaDeg": 73.15,
+            "vmgUpKn": 1.24
+          },
+          {
+            "t": 245.42,
+            "speedKn": 2.1,
+            "heelDeg": -26.69,
+            "leewayDeg": -4.35,
+            "awaDeg": 56.46,
+            "twaDeg": 65.19,
+            "vmgUpKn": 1.01
+          },
+          {
+            "t": 250.42,
+            "speedKn": 1.15,
+            "heelDeg": -27.83,
+            "leewayDeg": 8.88,
+            "awaDeg": 1.33,
+            "twaDeg": 2.4,
+            "vmgUpKn": 1.13
+          },
+          {
+            "t": 255.42,
+            "speedKn": 0.24,
+            "heelDeg": -0.99,
+            "leewayDeg": -94.98,
+            "awaDeg": -55.14,
+            "twaDeg": -55.76,
+            "vmgUpKn": -0.21
+          },
+          {
+            "t": 260.43,
+            "speedKn": 3.32,
+            "heelDeg": -5.75,
+            "leewayDeg": -21.25,
+            "awaDeg": -55.47,
+            "twaDeg": -72.43,
+            "vmgUpKn": -0.21
+          },
+          {
+            "t": 265.45,
+            "speedKn": 3.18,
+            "heelDeg": -7.45,
+            "leewayDeg": -24.23,
+            "awaDeg": -44.87,
+            "twaDeg": -60.49,
+            "vmgUpKn": 0.29
+          },
+          {
+            "t": 270.47,
+            "speedKn": 4.22,
+            "heelDeg": 20.88,
+            "leewayDeg": -1.94,
+            "awaDeg": -76.55,
+            "twaDeg": -98.71,
+            "vmgUpKn": -0.76
+          },
+          {
+            "t": 275.48,
+            "speedKn": 3.75,
+            "heelDeg": 18.34,
+            "leewayDeg": -6.32,
+            "awaDeg": -58.9,
+            "twaDeg": -76.95,
+            "vmgUpKn": 0.47
+          },
+          {
+            "t": 280.5,
+            "speedKn": 2.17,
+            "heelDeg": 29.72,
+            "leewayDeg": 0.48,
+            "awaDeg": -44.82,
+            "twaDeg": -52.8,
+            "vmgUpKn": 1.32
+          },
+          {
+            "t": 285.52,
+            "speedKn": 1.68,
+            "heelDeg": 25.2,
+            "leewayDeg": 1.61,
+            "awaDeg": -67.6,
+            "twaDeg": -75.53,
+            "vmgUpKn": 0.45
+          },
+          {
+            "t": 290.53,
+            "speedKn": 3.84,
+            "heelDeg": 19.41,
+            "leewayDeg": -8.73,
+            "awaDeg": -54.31,
+            "twaDeg": -72.6,
+            "vmgUpKn": 0.65
+          },
+          {
+            "t": 295.55,
+            "speedKn": 3.75,
+            "heelDeg": 3.62,
+            "leewayDeg": 7.6,
+            "awaDeg": 56.51,
+            "twaDeg": 74.36,
+            "vmgUpKn": 0.56
+          },
+          {
+            "t": 300.57,
+            "speedKn": 3.67,
+            "heelDeg": 2.95,
+            "leewayDeg": 13.15,
+            "awaDeg": 39.51,
+            "twaDeg": 54.91,
+            "vmgUpKn": 1.38
+          },
+          {
+            "t": 305.58,
+            "speedKn": 3.02,
+            "heelDeg": -15.74,
+            "leewayDeg": -0.51,
+            "awaDeg": 65.13,
+            "twaDeg": 79.33,
+            "vmgUpKn": 0.54
+          },
+          {
+            "t": 310.6,
+            "speedKn": 2.78,
+            "heelDeg": -8.36,
+            "leewayDeg": 2.18,
+            "awaDeg": 76.31,
+            "twaDeg": 90.42,
+            "vmgUpKn": -0.14
+          },
+          {
+            "t": 315.62,
+            "speedKn": 3.83,
+            "heelDeg": -1.98,
+            "leewayDeg": 9.49,
+            "awaDeg": 46.17,
+            "twaDeg": 62.89,
+            "vmgUpKn": 1.2
+          },
+          {
+            "t": 320.63,
+            "speedKn": 3.22,
+            "heelDeg": -14.26,
+            "leewayDeg": 4.31,
+            "awaDeg": 39.95,
+            "twaDeg": 51.83,
+            "vmgUpKn": 1.8
+          },
+          {
+            "t": 325.65,
+            "speedKn": 4.06,
+            "heelDeg": -4.19,
+            "leewayDeg": -0.76,
+            "awaDeg": 78.7,
+            "twaDeg": 99.66,
+            "vmgUpKn": -0.65
+          },
+          {
+            "t": 330.67,
+            "speedKn": 3.67,
+            "heelDeg": -7.3,
+            "leewayDeg": -1.88,
+            "awaDeg": -77.95,
+            "twaDeg": -97.04,
+            "vmgUpKn": -0.55
+          },
+          {
+            "t": 335.68,
+            "speedKn": 3.17,
+            "heelDeg": -1.35,
+            "leewayDeg": -6.66,
+            "awaDeg": -63.85,
+            "twaDeg": -79.36,
+            "vmgUpKn": 0.23
+          },
+          {
+            "t": 340.7,
+            "speedKn": 2.6,
+            "heelDeg": 22.85,
+            "leewayDeg": 1.86,
+            "awaDeg": -47.73,
+            "twaDeg": -57.58,
+            "vmgUpKn": 1.45
+          },
+          {
+            "t": 345.72,
+            "speedKn": 2.19,
+            "heelDeg": 13.65,
+            "leewayDeg": 0.47,
+            "awaDeg": -77.5,
+            "twaDeg": -88.49,
+            "vmgUpKn": 0.05
+          },
+          {
+            "t": 350.73,
+            "speedKn": 2.55,
+            "heelDeg": 7.27,
+            "leewayDeg": -3.68,
+            "awaDeg": -71.1,
+            "twaDeg": -83.87,
+            "vmgUpKn": 0.11
+          },
+          {
+            "t": 355.75,
+            "speedKn": 3.83,
+            "heelDeg": 0.34,
+            "leewayDeg": -9.33,
+            "awaDeg": -46.11,
+            "twaDeg": -62.7,
+            "vmgUpKn": 1.21
+          },
+          {
+            "t": 360.77,
+            "speedKn": 1.29,
+            "heelDeg": 3.96,
+            "leewayDeg": -11.87,
+            "awaDeg": 33.14,
+            "twaDeg": 35.61,
+            "vmgUpKn": 1.17
+          },
+          {
+            "t": 365.78,
+            "speedKn": 1.88,
+            "heelDeg": -16.26,
+            "leewayDeg": -2.49,
+            "awaDeg": 50.99,
+            "twaDeg": 58.41,
+            "vmgUpKn": 1.05
+          },
+          {
+            "t": 370.8,
+            "speedKn": 1.74,
+            "heelDeg": -15.24,
+            "leewayDeg": -2.05,
+            "awaDeg": 69.99,
+            "twaDeg": 78.3,
+            "vmgUpKn": 0.39
+          },
+          {
+            "t": 375.82,
+            "speedKn": 3.87,
+            "heelDeg": -5.63,
+            "leewayDeg": 4.42,
+            "awaDeg": 63.43,
+            "twaDeg": 82.39,
+            "vmgUpKn": 0.24
+          },
+          {
+            "t": 380.83,
+            "speedKn": 2.1,
+            "heelDeg": -26.63,
+            "leewayDeg": 1.25,
+            "awaDeg": 37.99,
+            "twaDeg": 44.97,
+            "vmgUpKn": 1.45
+          },
+          {
+            "t": 385.85,
+            "speedKn": 2.39,
+            "heelDeg": -28.92,
+            "leewayDeg": -2.17,
+            "awaDeg": 53.18,
+            "twaDeg": 62.97,
+            "vmgUpKn": 1.15
+          },
+          {
+            "t": 390.87,
+            "speedKn": 0.47,
+            "heelDeg": -25.36,
+            "leewayDeg": 16.43,
+            "awaDeg": 36,
+            "twaDeg": 37.97,
+            "vmgUpKn": 0.28
+          },
+          {
+            "t": 395.88,
+            "speedKn": 0.38,
+            "heelDeg": 0.69,
+            "leewayDeg": -171.24,
+            "awaDeg": -17.27,
+            "twaDeg": -16.98,
+            "vmgUpKn": -0.37
+          },
+          {
+            "t": 400.9,
+            "speedKn": 0.54,
+            "heelDeg": 2.23,
+            "leewayDeg": -178.4,
+            "awaDeg": -16.25,
+            "twaDeg": -15.54,
+            "vmgUpKn": -0.53
+          },
+          {
+            "t": 405.92,
+            "speedKn": 1.06,
+            "heelDeg": -2.83,
+            "leewayDeg": -52.78,
+            "awaDeg": -58.72,
+            "twaDeg": -63.73,
+            "vmgUpKn": -0.46
+          },
+          {
+            "t": 410.93,
+            "speedKn": 4.02,
+            "heelDeg": 21.68,
+            "leewayDeg": -3.52,
+            "awaDeg": -101.12,
+            "twaDeg": -121.93,
+            "vmgUpKn": -2.29
+          },
+          {
+            "t": 415.95,
+            "speedKn": 4.49,
+            "heelDeg": 10.12,
+            "leewayDeg": 4.31,
+            "awaDeg": -100.35,
+            "twaDeg": -124.32,
+            "vmgUpKn": -2.3
+          },
+          {
+            "t": 420.97,
+            "speedKn": 2.66,
+            "heelDeg": 1.7,
+            "leewayDeg": -6.58,
+            "awaDeg": -65.56,
+            "twaDeg": -78.68,
+            "vmgUpKn": 0.21
+          },
+          {
+            "t": 425.98,
+            "speedKn": 1.51,
+            "heelDeg": 18.64,
+            "leewayDeg": -3.65,
+            "awaDeg": -47.42,
+            "twaDeg": -53.59,
+            "vmgUpKn": 0.82
+          },
+          {
+            "t": 431,
+            "speedKn": 3.49,
+            "heelDeg": 14.88,
+            "leewayDeg": -8.47,
+            "awaDeg": -70.36,
+            "twaDeg": -88.65,
+            "vmgUpKn": -0.38
+          },
+          {
+            "t": 436.02,
+            "speedKn": 3.66,
+            "heelDeg": -0.44,
+            "leewayDeg": 0.66,
+            "awaDeg": 84.25,
+            "twaDeg": 103.42,
+            "vmgUpKn": -0.91
+          },
+          {
+            "t": 441.03,
+            "speedKn": 3.61,
+            "heelDeg": -23.73,
+            "leewayDeg": 0.44,
+            "awaDeg": 129.39,
+            "twaDeg": 144.03,
+            "vmgUpKn": -2.94
+          },
+          {
+            "t": 446.05,
+            "speedKn": 0.54,
+            "heelDeg": -28.44,
+            "leewayDeg": 8.73,
+            "awaDeg": 14.69,
+            "twaDeg": 15.81,
+            "vmgUpKn": 0.49
+          },
+          {
+            "t": 451.07,
+            "speedKn": 0.34,
+            "heelDeg": 0.5,
+            "leewayDeg": -176.49,
+            "awaDeg": -6.75,
+            "twaDeg": -6.65,
+            "vmgUpKn": -0.34
+          },
+          {
+            "t": 456.08,
+            "speedKn": 0.55,
+            "heelDeg": -0.48,
+            "leewayDeg": 177.71,
+            "awaDeg": 20.75,
+            "twaDeg": 19.85,
+            "vmgUpKn": -0.52
+          },
+          {
+            "t": 461.1,
+            "speedKn": 1.69,
+            "heelDeg": 7.3,
+            "leewayDeg": 42.03,
+            "awaDeg": 54.47,
+            "twaDeg": 63.19,
+            "vmgUpKn": -0.44
+          },
+          {
+            "t": 466.12,
+            "speedKn": 3.54,
+            "heelDeg": -15.6,
+            "leewayDeg": 7.21,
+            "awaDeg": 81.74,
+            "twaDeg": 100.65,
+            "vmgUpKn": -1.04
+          },
+          {
+            "t": 471.13,
+            "speedKn": 2.79,
+            "heelDeg": -0.69,
+            "leewayDeg": 8.33,
+            "awaDeg": 64.48,
+            "twaDeg": 78.31,
+            "vmgUpKn": 0.16
+          },
+          {
+            "t": 476.15,
+            "speedKn": 1.15,
+            "heelDeg": -16.85,
+            "leewayDeg": 8.04,
+            "awaDeg": 37.55,
+            "twaDeg": 41.86,
+            "vmgUpKn": 0.75
+          },
+          {
+            "t": 481.17,
+            "speedKn": 0.63,
+            "heelDeg": -12.57,
+            "leewayDeg": 42.06,
+            "awaDeg": 59.69,
+            "twaDeg": 62.73,
+            "vmgUpKn": -0.16
+          },
+          {
+            "t": 486.18,
+            "speedKn": 0.26,
+            "heelDeg": -1.97,
+            "leewayDeg": 29.98,
+            "awaDeg": -13.12,
+            "twaDeg": -12.72,
+            "vmgUpKn": 0.25
+          },
+          {
+            "t": 491.2,
+            "speedKn": 0.41,
+            "heelDeg": 2.32,
+            "leewayDeg": 168.64,
+            "awaDeg": 10,
+            "twaDeg": 10.05,
+            "vmgUpKn": -0.41
+          },
+          {
+            "t": 496.22,
+            "speedKn": 0.55,
+            "heelDeg": 3.11,
+            "leewayDeg": -173.14,
+            "awaDeg": -37.23,
+            "twaDeg": -35.77,
+            "vmgUpKn": -0.48
+          },
+          {
+            "t": 501.23,
+            "speedKn": 3.07,
+            "heelDeg": -9.33,
+            "leewayDeg": -20.47,
+            "awaDeg": -57.83,
+            "twaDeg": -73.57,
+            "vmgUpKn": -0.21
+          },
+          {
+            "t": 506.25,
+            "speedKn": 1.57,
+            "heelDeg": 18.15,
+            "leewayDeg": -17.11,
+            "awaDeg": -43.55,
+            "twaDeg": -50.75,
+            "vmgUpKn": 0.6
+          },
+          {
+            "t": 511.27,
+            "speedKn": 4.45,
+            "heelDeg": 13.03,
+            "leewayDeg": 4.67,
+            "awaDeg": -114.72,
+            "twaDeg": -137.09,
+            "vmgUpKn": -3.03
+          },
+          {
+            "t": 516.28,
+            "speedKn": 0.94,
+            "heelDeg": 16.29,
+            "leewayDeg": -2.22,
+            "awaDeg": -62.18,
+            "twaDeg": -66.65,
+            "vmgUpKn": 0.34
+          },
+          {
+            "t": 521.3,
+            "speedKn": 2.39,
+            "heelDeg": 10.75,
+            "leewayDeg": -17.96,
+            "awaDeg": -42.82,
+            "twaDeg": -53.84,
+            "vmgUpKn": 0.76
+          },
+          {
+            "t": 526.32,
+            "speedKn": 4.19,
+            "heelDeg": 17.93,
+            "leewayDeg": -4.6,
+            "awaDeg": -90.81,
+            "twaDeg": -113.2,
+            "vmgUpKn": -1.91
+          },
+          {
+            "t": 531.33,
+            "speedKn": 4.37,
+            "heelDeg": 10.47,
+            "leewayDeg": 0.28,
+            "awaDeg": -89.27,
+            "twaDeg": -112.56,
+            "vmgUpKn": -1.65
+          },
+          {
+            "t": 536.35,
+            "speedKn": 3.84,
+            "heelDeg": 1.23,
+            "leewayDeg": -2.18,
+            "awaDeg": 94.18,
+            "twaDeg": 114.43,
+            "vmgUpKn": -1.48
+          },
+          {
+            "t": 541.37,
+            "speedKn": 3.89,
+            "heelDeg": -22.57,
+            "leewayDeg": -0.16,
+            "awaDeg": 119.8,
+            "twaDeg": 137.71,
+            "vmgUpKn": -2.86
+          },
+          {
+            "t": 546.38,
+            "speedKn": 3.78,
+            "heelDeg": -25.79,
+            "leewayDeg": 1.73,
+            "awaDeg": 112.84,
+            "twaDeg": 131.07,
+            "vmgUpKn": -2.55
+          },
+          {
+            "t": 551.4,
+            "speedKn": 3.71,
+            "heelDeg": -21.78,
+            "leewayDeg": 4.99,
+            "awaDeg": 97.92,
+            "twaDeg": 117.16,
+            "vmgUpKn": -1.93
+          },
+          {
+            "t": 556.42,
+            "speedKn": 0.35,
+            "heelDeg": -24.46,
+            "leewayDeg": 10.57,
+            "awaDeg": 10.58,
+            "twaDeg": 11.25,
+            "vmgUpKn": 0.33
+          },
+          {
+            "t": 561.43,
+            "speedKn": 0.38,
+            "heelDeg": 1.09,
+            "leewayDeg": -175.97,
+            "awaDeg": -5.8,
+            "twaDeg": -5.74,
+            "vmgUpKn": -0.38
+          },
+          {
+            "t": 566.45,
+            "speedKn": 0.56,
+            "heelDeg": 0.25,
+            "leewayDeg": 175.89,
+            "awaDeg": 35.03,
+            "twaDeg": 33.53,
+            "vmgUpKn": -0.49
+          },
+          {
+            "t": 571.47,
+            "speedKn": 2.28,
+            "heelDeg": 7.99,
+            "leewayDeg": 33.23,
+            "awaDeg": 53.45,
+            "twaDeg": 65.34,
+            "vmgUpKn": -0.34
+          },
+          {
+            "t": 576.48,
+            "speedKn": 2.56,
+            "heelDeg": -15.66,
+            "leewayDeg": 17.25,
+            "awaDeg": 48.9,
+            "twaDeg": 61.21,
+            "vmgUpKn": 0.52
+          },
+          {
+            "t": 581.5,
+            "speedKn": 3.75,
+            "heelDeg": -12.84,
+            "leewayDeg": -1.91,
+            "awaDeg": 114.37,
+            "twaDeg": 132.64,
+            "vmgUpKn": -2.45
+          },
+          {
+            "t": 586.52,
+            "speedKn": 0.24,
+            "heelDeg": -0.12,
+            "leewayDeg": 19.1,
+            "awaDeg": -68.07,
+            "twaDeg": -69.03,
+            "vmgUpKn": 0.15
+          },
+          {
+            "t": 591.53,
+            "speedKn": 2.25,
+            "heelDeg": 10.19,
+            "leewayDeg": -2.95,
+            "awaDeg": -45.91,
+            "twaDeg": -54.81,
+            "vmgUpKn": 1.2
+          },
+          {
+            "t": 596.55,
+            "speedKn": 2.57,
+            "heelDeg": 9.95,
+            "leewayDeg": -14.73,
+            "awaDeg": -40.79,
+            "twaDeg": -51.99,
+            "vmgUpKn": 1.03
+          }
+        ]
+      }
+    },
+    {
+      "id": "monkey-burst",
+      "title": "Monkey, 90 seconds",
+      "description": "Same random gamepad as the half-hour soak, cut short so CI can catch a NaN or an immediate soft-lock. A stuck state is speed under 0.1 kn for more than 60 s.",
+      "pilot": "monkey",
+      "goal": "wander",
+      "assisted": false,
+      "ci": true,
+      "passed": true,
+      "reasons": [],
+      "wallMs": 24,
+      "metrics": {
+        "time": 90.01666666666284,
+        "x": 4.5914654867055615,
+        "y": -5.426328974680676,
+        "meanSpeedKn": 0.19996677500045304,
+        "maxSpeedKn": 2.977988231341453,
+        "meanAbsHeelDeg": 50.890122913591654,
+        "maxAbsHeelDeg": 64.47223496910235,
+        "meanAbsLeewayDeg": 155.4246361479448,
+        "meanAbsAwaDeg": 14.960111683292583,
+        "meanAbsTwaDeg": 15.459659447406006,
+        "realizedVmgUpKn": -0.117365779778236,
+        "realizedVmgDownKn": 0.117365779778236,
+        "bestVmgUpKn": 1.016195085992862,
+        "bestVmgDownKn": 0,
+        "tacks": 2,
+        "gybes": 0,
+        "tackStats": [],
+        "meanTackSeconds": null,
+        "meanTackKept": null,
+        "capsizes": 1,
+        "maxStuckSeconds": 58.06666666666465,
+        "stuckSpeedKn": 0.1,
+        "nan": false,
+        "backSail": true,
+        "recoverAt": null,
+        "recoverSpeedKn": null,
+        "recoverTwaDeg": null,
+        "fellOffAt": 0.03333333333333333,
+        "reached": false,
+        "reachTime": null,
+        "closestM": null,
+        "settledSpeedKn": null,
+        "mobPassed": false,
+        "mobSeconds": null,
+        "mobFails": 0,
+        "samples": [
+          {
+            "t": 0.03,
+            "speedKn": 2.98,
+            "heelDeg": -0.6,
+            "leewayDeg": 0.16,
+            "awaDeg": 56.81,
+            "twaDeg": 70,
+            "vmgUpKn": 1
+          },
+          {
+            "t": 5.05,
+            "speedKn": 0.34,
+            "heelDeg": 34.94,
+            "leewayDeg": 51.93,
+            "awaDeg": 92.02,
+            "twaDeg": 93.07,
+            "vmgUpKn": -0.28
+          },
+          {
+            "t": 10.05,
+            "speedKn": 1.15,
+            "heelDeg": 6.89,
+            "leewayDeg": 58.1,
+            "awaDeg": 74.81,
+            "twaDeg": 79.16,
+            "vmgUpKn": -0.83
+          },
+          {
+            "t": 15.05,
+            "speedKn": 0.33,
+            "heelDeg": -7.21,
+            "leewayDeg": -175.13,
+            "awaDeg": -9.63,
+            "twaDeg": -9.49,
+            "vmgUpKn": -0.33
+          },
+          {
+            "t": 20.07,
+            "speedKn": 0.39,
+            "heelDeg": -38,
+            "leewayDeg": -172.89,
+            "awaDeg": -10.21,
+            "twaDeg": -10.1,
+            "vmgUpKn": -0.39
+          },
+          {
+            "t": 25.08,
+            "speedKn": 0.39,
+            "heelDeg": -28.93,
+            "leewayDeg": -175.58,
+            "awaDeg": -4.25,
+            "twaDeg": -4.26,
+            "vmgUpKn": -0.39
+          },
+          {
+            "t": 30.1,
+            "speedKn": 0.37,
+            "heelDeg": -37.1,
+            "leewayDeg": 177.67,
+            "awaDeg": 0.46,
+            "twaDeg": 0.52,
+            "vmgUpKn": -0.37
+          },
+          {
+            "t": 35.12,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 40.13,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 45.15,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 50.17,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 55.18,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 60.2,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 65.22,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 70.23,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 75.25,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 80.27,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 85.28,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "monkey-soak",
+      "title": "Monkey, 30 minutes",
+      "description": "Random tiller, sheet, hike, back-sail, and recovery buttons for 30 simulated minutes in Manual. Pass is no NaN and no stretch of speed under 0.1 kn longer than 60 s. This is the full soak; CI runs the 90 s burst of the same pilot and seed.",
+      "pilot": "monkey",
+      "goal": "wander",
+      "assisted": false,
+      "ci": false,
+      "passed": false,
+      "reasons": [
+        "stuck 864.0 s below 0.1 kn with no recovery"
+      ],
+      "wallMs": 162,
+      "metrics": {
+        "time": 1800.0166666653583,
+        "x": 4.590410293696153,
+        "y": -12.195320700715792,
+        "meanSpeedKn": 0.01733088603158709,
+        "maxSpeedKn": 2.977988231341453,
+        "meanAbsHeelDeg": 61.327748306053,
+        "maxAbsHeelDeg": 64.77823934588457,
+        "meanAbsLeewayDeg": 172.4593742518523,
+        "meanAbsAwaDeg": 6.506315173359901,
+        "meanAbsTwaDeg": 6.32511795501151,
+        "realizedVmgUpKn": -0.013179179949676588,
+        "realizedVmgDownKn": 0.013179179949676588,
+        "bestVmgUpKn": 1.016195085992862,
+        "bestVmgDownKn": 0,
+        "tacks": 3,
+        "gybes": 0,
+        "tackStats": [],
+        "meanTackSeconds": null,
+        "meanTackKept": null,
+        "capsizes": 10,
+        "maxStuckSeconds": 863.9999999995429,
+        "stuckSpeedKn": 0.1,
+        "nan": false,
+        "backSail": true,
+        "recoverAt": null,
+        "recoverSpeedKn": null,
+        "recoverTwaDeg": null,
+        "fellOffAt": 0.03333333333333333,
+        "reached": false,
+        "reachTime": null,
+        "closestM": null,
+        "settledSpeedKn": null,
+        "mobPassed": false,
+        "mobSeconds": null,
+        "mobFails": 0,
+        "samples": [
+          {
+            "t": 0.03,
+            "speedKn": 2.98,
+            "heelDeg": -0.6,
+            "leewayDeg": 0.16,
+            "awaDeg": 56.81,
+            "twaDeg": 70,
+            "vmgUpKn": 1
+          },
+          {
+            "t": 5.05,
+            "speedKn": 0.34,
+            "heelDeg": 34.94,
+            "leewayDeg": 51.93,
+            "awaDeg": 92.02,
+            "twaDeg": 93.07,
+            "vmgUpKn": -0.28
+          },
+          {
+            "t": 10.05,
+            "speedKn": 1.15,
+            "heelDeg": 6.89,
+            "leewayDeg": 58.1,
+            "awaDeg": 74.81,
+            "twaDeg": 79.16,
+            "vmgUpKn": -0.83
+          },
+          {
+            "t": 15.05,
+            "speedKn": 0.33,
+            "heelDeg": -7.21,
+            "leewayDeg": -175.13,
+            "awaDeg": -9.63,
+            "twaDeg": -9.49,
+            "vmgUpKn": -0.33
+          },
+          {
+            "t": 20.07,
+            "speedKn": 0.39,
+            "heelDeg": -38,
+            "leewayDeg": -172.89,
+            "awaDeg": -10.21,
+            "twaDeg": -10.1,
+            "vmgUpKn": -0.39
+          },
+          {
+            "t": 25.08,
+            "speedKn": 0.39,
+            "heelDeg": -28.93,
+            "leewayDeg": -175.58,
+            "awaDeg": -4.25,
+            "twaDeg": -4.26,
+            "vmgUpKn": -0.39
+          },
+          {
+            "t": 30.1,
+            "speedKn": 0.37,
+            "heelDeg": -37.1,
+            "leewayDeg": 177.67,
+            "awaDeg": 0.46,
+            "twaDeg": 0.52,
+            "vmgUpKn": -0.37
+          },
+          {
+            "t": 35.12,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 40.13,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 45.15,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 50.17,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 55.18,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 60.2,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 65.22,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 70.23,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 75.25,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 80.27,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 85.28,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 90.3,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 95.32,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 100.33,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 105.35,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 110.37,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 115.38,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 120.4,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 125.42,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 130.42,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 135.42,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 140.42,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 145.42,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 150.42,
+            "speedKn": 0,
+            "heelDeg": -64.47,
+            "leewayDeg": 176.47,
+            "awaDeg": 3.22,
+            "twaDeg": 3.23,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 155.42,
+            "speedKn": 0,
+            "heelDeg": 0,
+            "leewayDeg": 176.47,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 160.42,
+            "speedKn": 0,
+            "heelDeg": 0,
+            "leewayDeg": 176.47,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 165.42,
+            "speedKn": 0,
+            "heelDeg": 0,
+            "leewayDeg": 176.47,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 170.42,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 175.42,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 180.42,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 185.42,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 190.42,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 195.42,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 200.42,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 205.42,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 210.42,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 215.42,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 220.42,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 225.42,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 230.42,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 235.42,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 240.42,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 245.42,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 250.42,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 255.42,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 260.43,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 265.45,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 270.47,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 275.48,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 280.5,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 285.52,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 290.53,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 295.55,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 300.57,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 305.58,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 310.6,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 315.62,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 320.63,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 325.65,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 330.67,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 335.68,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 340.7,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 345.72,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 350.73,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 355.75,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 360.77,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 365.78,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 370.8,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 375.82,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 380.83,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 385.85,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 390.87,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 395.88,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 400.9,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 405.92,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 410.93,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 415.95,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 420.97,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 425.98,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 431,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 436.02,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 441.03,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 446.05,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 451.07,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 456.08,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 461.1,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 466.12,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 471.13,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 476.15,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 481.17,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 486.18,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 491.2,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 496.22,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 501.23,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 506.25,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 511.27,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 516.28,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 521.3,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 526.32,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 531.33,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 536.35,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 541.37,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 546.38,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 551.4,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 556.42,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 561.43,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 566.45,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 571.47,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 576.48,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 581.5,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 586.52,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 591.53,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 596.55,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 601.57,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 606.58,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 611.6,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 616.62,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 621.63,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 626.65,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 631.67,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 636.68,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 641.7,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 646.72,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 651.73,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 656.75,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 661.77,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 666.78,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 671.8,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 676.82,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 681.83,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 686.85,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 691.87,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 696.88,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 701.9,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 706.92,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 711.93,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 716.95,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 721.97,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 726.98,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 732,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 737.02,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 742.03,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 747.05,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 752.07,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 757.08,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 762.1,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 767.12,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 772.13,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 777.15,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 782.17,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 787.18,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 792.2,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 797.22,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 802.23,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 807.25,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 812.27,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 817.28,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 822.3,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 827.32,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 832.33,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 837.35,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 842.37,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 847.38,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 852.4,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 857.42,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 862.43,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 867.45,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 872.47,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 877.48,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 882.5,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 887.52,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 892.53,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 897.55,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 902.57,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 907.58,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 912.6,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 917.62,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 922.63,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 927.65,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 932.67,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 937.68,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 942.7,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 947.72,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 952.73,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": -168.78,
+            "awaDeg": 4.15,
+            "twaDeg": 3.93,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 957.75,
+            "speedKn": 0.06,
+            "heelDeg": -64.51,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": -0.06
+          },
+          {
+            "t": 962.77,
+            "speedKn": 0,
+            "heelDeg": -64.51,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 967.78,
+            "speedKn": 0,
+            "heelDeg": -64.51,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 972.8,
+            "speedKn": 0,
+            "heelDeg": -64.51,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 977.82,
+            "speedKn": 0,
+            "heelDeg": -64.51,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 982.83,
+            "speedKn": 0,
+            "heelDeg": -64.51,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 987.85,
+            "speedKn": 0,
+            "heelDeg": -64.51,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 992.87,
+            "speedKn": 0,
+            "heelDeg": -64.51,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 997.88,
+            "speedKn": 0,
+            "heelDeg": -64.51,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1002.9,
+            "speedKn": 0,
+            "heelDeg": -64.51,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1007.92,
+            "speedKn": 0,
+            "heelDeg": -64.51,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1012.93,
+            "speedKn": 0,
+            "heelDeg": -64.51,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1017.95,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": 180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1022.97,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": 180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1027.98,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": 180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1033,
+            "speedKn": 0.02,
+            "heelDeg": -64.78,
+            "leewayDeg": 180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": -0.02
+          },
+          {
+            "t": 1038.02,
+            "speedKn": 0,
+            "heelDeg": -64.78,
+            "leewayDeg": 180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1043.03,
+            "speedKn": 0,
+            "heelDeg": -64.78,
+            "leewayDeg": 180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1048.05,
+            "speedKn": 0,
+            "heelDeg": -64.78,
+            "leewayDeg": 180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1053.07,
+            "speedKn": 0,
+            "heelDeg": -64.78,
+            "leewayDeg": 180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1058.08,
+            "speedKn": 0,
+            "heelDeg": -64.78,
+            "leewayDeg": 180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1063.1,
+            "speedKn": 0,
+            "heelDeg": -64.78,
+            "leewayDeg": 180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1068.12,
+            "speedKn": 0,
+            "heelDeg": -64.78,
+            "leewayDeg": 180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1073.13,
+            "speedKn": 0,
+            "heelDeg": -64.78,
+            "leewayDeg": 180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1078.15,
+            "speedKn": 0,
+            "heelDeg": -64.78,
+            "leewayDeg": 180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1083.17,
+            "speedKn": 0,
+            "heelDeg": -64.78,
+            "leewayDeg": 180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1088.18,
+            "speedKn": 0,
+            "heelDeg": -64.78,
+            "leewayDeg": 180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1093.2,
+            "speedKn": 0,
+            "heelDeg": -64.78,
+            "leewayDeg": 180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1098.22,
+            "speedKn": 0.14,
+            "heelDeg": -61.38,
+            "leewayDeg": 179.99,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": -0.14
+          },
+          {
+            "t": 1103.23,
+            "speedKn": 0.35,
+            "heelDeg": -64.37,
+            "leewayDeg": 175.12,
+            "awaDeg": 5.67,
+            "twaDeg": 5.65,
+            "vmgUpKn": -0.35
+          },
+          {
+            "t": 1108.25,
+            "speedKn": 0,
+            "heelDeg": -64.37,
+            "leewayDeg": 175.12,
+            "awaDeg": 5.67,
+            "twaDeg": 5.65,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1113.27,
+            "speedKn": 0,
+            "heelDeg": -64.37,
+            "leewayDeg": 175.12,
+            "awaDeg": 5.67,
+            "twaDeg": 5.65,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1118.28,
+            "speedKn": 0,
+            "heelDeg": -64.37,
+            "leewayDeg": 175.12,
+            "awaDeg": 5.67,
+            "twaDeg": 5.65,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1123.3,
+            "speedKn": 0,
+            "heelDeg": 0,
+            "leewayDeg": 175.12,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1128.32,
+            "speedKn": 0,
+            "heelDeg": 0,
+            "leewayDeg": 175.12,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1133.33,
+            "speedKn": 0.06,
+            "heelDeg": -42.31,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": -0.06
+          },
+          {
+            "t": 1138.35,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1143.37,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1148.38,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1153.4,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1158.42,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1163.43,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1168.45,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1173.47,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1178.48,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1183.5,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1188.52,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1193.53,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1198.55,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1203.57,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1208.58,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1213.6,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1218.62,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1223.63,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1228.65,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1233.67,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1238.68,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1243.7,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1248.72,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1253.73,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1258.75,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1263.77,
+            "speedKn": 0,
+            "heelDeg": -64.53,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1268.78,
+            "speedKn": 0,
+            "heelDeg": 0,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1273.8,
+            "speedKn": 0,
+            "heelDeg": 0,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1278.82,
+            "speedKn": 0,
+            "heelDeg": 0,
+            "leewayDeg": -180,
+            "awaDeg": 0,
+            "twaDeg": 0,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1283.83,
+            "speedKn": 0.01,
+            "heelDeg": -64.21,
+            "leewayDeg": 176.5,
+            "awaDeg": 0.02,
+            "twaDeg": 0.06,
+            "vmgUpKn": -0.01
+          },
+          {
+            "t": 1288.85,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": 176.5,
+            "awaDeg": 0.02,
+            "twaDeg": 0.06,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1293.87,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": 176.5,
+            "awaDeg": 0.02,
+            "twaDeg": 0.06,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1298.88,
+            "speedKn": 0,
+            "heelDeg": -64.21,
+            "leewayDeg": 176.5,
+            "awaDeg": 0.02,
+            "twaDeg": 0.06,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1303.9,
+            "speedKn": 0.27,
+            "heelDeg": 7.79,
+            "leewayDeg": 179.68,
+            "awaDeg": 0.04,
+            "twaDeg": 0.05,
+            "vmgUpKn": -0.27
+          },
+          {
+            "t": 1308.92,
+            "speedKn": 0.29,
+            "heelDeg": 62.29,
+            "leewayDeg": -175.53,
+            "awaDeg": -8.42,
+            "twaDeg": -8.32,
+            "vmgUpKn": -0.28
+          },
+          {
+            "t": 1313.93,
+            "speedKn": 0.32,
+            "heelDeg": 37.71,
+            "leewayDeg": 172.89,
+            "awaDeg": 8.42,
+            "twaDeg": 8.38,
+            "vmgUpKn": -0.32
+          },
+          {
+            "t": 1318.95,
+            "speedKn": 0.33,
+            "heelDeg": 48.99,
+            "leewayDeg": -176.24,
+            "awaDeg": -2.89,
+            "twaDeg": -2.91,
+            "vmgUpKn": -0.33
+          },
+          {
+            "t": 1323.97,
+            "speedKn": 0.39,
+            "heelDeg": -32.33,
+            "leewayDeg": 178.4,
+            "awaDeg": 6.7,
+            "twaDeg": 6.52,
+            "vmgUpKn": -0.39
+          },
+          {
+            "t": 1328.98,
+            "speedKn": 0.01,
+            "heelDeg": 64.38,
+            "leewayDeg": -174.68,
+            "awaDeg": -6.19,
+            "twaDeg": -6.16,
+            "vmgUpKn": -0.01
+          },
+          {
+            "t": 1334,
+            "speedKn": 0,
+            "heelDeg": 64.38,
+            "leewayDeg": -174.68,
+            "awaDeg": -6.19,
+            "twaDeg": -6.16,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1339.02,
+            "speedKn": 0,
+            "heelDeg": 64.38,
+            "leewayDeg": -174.68,
+            "awaDeg": -6.19,
+            "twaDeg": -6.16,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1344.03,
+            "speedKn": 0,
+            "heelDeg": 64.38,
+            "leewayDeg": -174.68,
+            "awaDeg": -6.19,
+            "twaDeg": -6.16,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1349.05,
+            "speedKn": 0,
+            "heelDeg": 64.38,
+            "leewayDeg": -174.68,
+            "awaDeg": -6.19,
+            "twaDeg": -6.16,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1354.07,
+            "speedKn": 0,
+            "heelDeg": 64.38,
+            "leewayDeg": -174.68,
+            "awaDeg": -6.19,
+            "twaDeg": -6.16,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1359.08,
+            "speedKn": 0,
+            "heelDeg": 64.38,
+            "leewayDeg": -174.68,
+            "awaDeg": -6.19,
+            "twaDeg": -6.16,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1364.1,
+            "speedKn": 0,
+            "heelDeg": 64.38,
+            "leewayDeg": -174.68,
+            "awaDeg": -6.19,
+            "twaDeg": -6.16,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1369.12,
+            "speedKn": 0,
+            "heelDeg": 64.38,
+            "leewayDeg": -174.68,
+            "awaDeg": -6.19,
+            "twaDeg": -6.16,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1374.13,
+            "speedKn": 0,
+            "heelDeg": 64.38,
+            "leewayDeg": -174.68,
+            "awaDeg": -6.19,
+            "twaDeg": -6.16,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1379.15,
+            "speedKn": 0,
+            "heelDeg": 64.38,
+            "leewayDeg": -174.68,
+            "awaDeg": -6.19,
+            "twaDeg": -6.16,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1384.17,
+            "speedKn": 0,
+            "heelDeg": 64.38,
+            "leewayDeg": -174.68,
+            "awaDeg": -6.19,
+            "twaDeg": -6.16,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1389.18,
+            "speedKn": 0,
+            "heelDeg": 64.38,
+            "leewayDeg": -174.68,
+            "awaDeg": -6.19,
+            "twaDeg": -6.16,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1394.2,
+            "speedKn": 0,
+            "heelDeg": 64.38,
+            "leewayDeg": -174.68,
+            "awaDeg": -6.19,
+            "twaDeg": -6.16,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1399.22,
+            "speedKn": 0,
+            "heelDeg": 64.38,
+            "leewayDeg": -174.68,
+            "awaDeg": -6.19,
+            "twaDeg": -6.16,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1404.23,
+            "speedKn": 0,
+            "heelDeg": 64.38,
+            "leewayDeg": -174.68,
+            "awaDeg": -6.19,
+            "twaDeg": -6.16,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1409.25,
+            "speedKn": 0,
+            "heelDeg": 64.38,
+            "leewayDeg": -174.68,
+            "awaDeg": -6.19,
+            "twaDeg": -6.16,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1414.27,
+            "speedKn": 0,
+            "heelDeg": 64.38,
+            "leewayDeg": -174.68,
+            "awaDeg": -6.19,
+            "twaDeg": -6.16,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1419.28,
+            "speedKn": 0,
+            "heelDeg": 64.38,
+            "leewayDeg": -174.68,
+            "awaDeg": -6.19,
+            "twaDeg": -6.16,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1424.3,
+            "speedKn": 0,
+            "heelDeg": 64.38,
+            "leewayDeg": -174.68,
+            "awaDeg": -6.19,
+            "twaDeg": -6.16,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1429.32,
+            "speedKn": 0,
+            "heelDeg": 64.38,
+            "leewayDeg": -174.68,
+            "awaDeg": -6.19,
+            "twaDeg": -6.16,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1434.33,
+            "speedKn": 0,
+            "heelDeg": 64.38,
+            "leewayDeg": -174.68,
+            "awaDeg": -6.19,
+            "twaDeg": -6.16,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1439.35,
+            "speedKn": 0,
+            "heelDeg": 64.38,
+            "leewayDeg": -174.68,
+            "awaDeg": -6.19,
+            "twaDeg": -6.16,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1444.37,
+            "speedKn": 0,
+            "heelDeg": 64.38,
+            "leewayDeg": -174.68,
+            "awaDeg": -6.19,
+            "twaDeg": -6.16,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1449.38,
+            "speedKn": 0,
+            "heelDeg": 64.38,
+            "leewayDeg": -174.68,
+            "awaDeg": -6.19,
+            "twaDeg": -6.16,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1454.4,
+            "speedKn": 0.3,
+            "heelDeg": 25.31,
+            "leewayDeg": -179.76,
+            "awaDeg": -0.08,
+            "twaDeg": -0.08,
+            "vmgUpKn": -0.3
+          },
+          {
+            "t": 1459.42,
+            "speedKn": 0.18,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": -0.18
+          },
+          {
+            "t": 1464.43,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1469.45,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1474.47,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1479.48,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1484.5,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1489.52,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1494.53,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1499.55,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1504.57,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1509.58,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1514.6,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1519.62,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1524.63,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1529.65,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1534.67,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1539.68,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1544.7,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1549.72,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1554.73,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1559.75,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1564.77,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1569.78,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1574.8,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1579.82,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1584.83,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1589.85,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1594.87,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1599.88,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1604.9,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1609.92,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1614.93,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1619.95,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1624.97,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1629.98,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1635,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1640.02,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1645.03,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1650.05,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1655.07,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1660.08,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1665.1,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1670.12,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1675.13,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1680.15,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1685.17,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1690.18,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1695.2,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1700.22,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1705.23,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1710.25,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1715.27,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1720.28,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1725.3,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1730.32,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1735.33,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1740.35,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1745.37,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1750.38,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1755.4,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1760.42,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1765.43,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1770.45,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1775.47,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1780.48,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1785.5,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1790.52,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          },
+          {
+            "t": 1795.53,
+            "speedKn": 0,
+            "heelDeg": 64.39,
+            "leewayDeg": -176.34,
+            "awaDeg": -17.25,
+            "twaDeg": -16.69,
+            "vmgUpKn": 0
+          }
+        ]
+      }
+    }
+  ],
+  "nonSailor": {
+    "pass": false,
+    "text": "The novice policy is a learner: about 0.4 s of helm delay, too much rudder, a wandering close-hauled angle, and the sheet left alone most of the time so Assisted can trim. They finished 57 m short after 10 min 0 s. Mean speed 2.52 kn, 21 tacks, 0 capsizes, longest stop 1.0 s. The limit is 10 simulated minutes, Assisted, steady 11 kn."
+  },
+  "sailorTrust": {
+    "pass": false,
+    "text": "Upwind, realized VMG was 2.70 kn over 3 tacks in 2 min 13 s. Tacks averaged 3.3 s and kept 49% of entry speed (a good one is about 4–5 s and about 60%). The beam reach settled at 5.26 kn against the 5.9 kn polar. In irons, Manual was sailing at 4.1 s (1.01 kn, 71° off the wind) after backing the sail. Downwind in Assisted: 2 gybes, 0 capsizes, mark reached. The man-overboard drill was picked up in 32.5 s with 1 failed attempt. That is shy of the 60% a clean tack keeps, so the tack is a demonstration of getting through the wind more than of a racing tack. The novice result is the teaching problem: Assisted did not get a clumsy sailor to the mark, so this is not yet something to hand someone on their first afternoon. The half-hour monkey also failed: stuck 864.0 s below 0.1 kn with no recovery. A sailor would not yet trust it to teach. The misses above are the reason."
+  }
+}

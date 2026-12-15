@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bluewater.local/schemas/playtest.schema.json",
+  "title": "Agent playtest scenarios",
+  "description": "Pass/fail bars for headless pilots. Speeds in the pass block are knots. Time is seconds. Positions are metres.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "scenarios"],
+  "properties": {
+    "title": { "type": "string" },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "description", "pilot", "goal", "tier", "ci", "duration", "windKn", "windSpeed", "windFrom", "steady", "waves", "assisted", "start", "pass"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "pilot": { "enum": ["expert", "novice", "monkey"] },
+          "goal": { "enum": ["beat", "run", "reach", "irons", "mob", "wander"] },
+          "tier": { "enum": ["fast", "full"] },
+          "ci": { "type": "boolean" },
+          "duration": { "type": "number", "exclusiveMinimum": 0 },
+          "pass": { "type": "object" }
+        }
+      }
+    }
+  }
+}
