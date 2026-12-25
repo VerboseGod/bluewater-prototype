@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { classifyImpact, resolveContact } from '../core/dock/contact';
-import { DEPTH, MAX_SET_SPEED, MOOR_MS, MOOR_REACH, bowOf } from '../core/dock/layout';
+import { DEPTH, MAX_SET_SPEED, MOOR_MS, MOOR_REACH, START, bowOf } from '../core/dock/layout';
 import { canMakeFast } from '../core/dock/mooring';
 import { steerTo } from '../core/dock/practice';
 import { tipFor } from '../core/dock/score';
@@ -241,11 +241,11 @@ describe('anchor', () => {
 });
 
 describe('mooring line', () => {
-  it('only succeeds within a metre and under half a knot', () => {
-    expect(MOOR_REACH).toBe(1);
-    expect(canMakeFast(1, MOOR_MS)).toBe(true);
+  it('succeeds within the line reach and under the slow-speed gate', () => {
+    expect(MOOR_REACH).toBe(1.6);
+    expect(canMakeFast(1.6, MOOR_MS)).toBe(true);
     expect(canMakeFast(0.4, 0)).toBe(true);
-    expect(canMakeFast(1.001, MOOR_MS)).toBe(false);
+    expect(canMakeFast(1.601, MOOR_MS)).toBe(false);
     expect(canMakeFast(0.4, MOOR_MS + 0.01)).toBe(false);
 
     const ok = new DockSession({ assisted: false });
@@ -257,7 +257,7 @@ describe('mooring line', () => {
     ok.sim.sheet = 1;
     const ready = waterSpeed(ok.sim.vx, ok.sim.vy);
     expect(ready).toBeLessThan(MOOR_MS);
-    expect(ok.fairlead().dist).toBeLessThan(1);
+    expect(ok.fairlead().dist).toBeLessThan(1.6);
     ok.step(DT, idle({ moorPressed: true, sheetOut: 1 }));
     expect(ok.moored).toBe(true);
 
@@ -355,6 +355,31 @@ describe('debrief', () => {
         setSpeedKn: null,
       }),
     ).toBe('You came in at 1.8 kn; luff earlier.');
+  });
+});
+
+describe('paddle', () => {
+  it('moves the boat forward when paddle is held', () => {
+    const still = new DockSession({ assisted: false });
+    still.sim.vx = 0;
+    still.sim.vy = 0;
+    still.sim.sheet = 1;
+    still.sim.boom = 1.35;
+    const paddled = new DockSession({ assisted: false });
+    paddled.sim.x = still.sim.x;
+    paddled.sim.y = still.sim.y;
+    paddled.sim.heading = still.sim.heading;
+    paddled.sim.vx = 0;
+    paddled.sim.vy = 0;
+    paddled.sim.sheet = 1;
+    paddled.sim.boom = 1.35;
+    for (let i = 0; i < 90; i++) {
+      still.step(DT, idle({ paddle: false, sheetOut: 1 }));
+      paddled.step(DT, idle({ paddle: true, sheetOut: 1 }));
+    }
+    const stillDist = Math.hypot(still.sim.x - START.x, still.sim.y - START.y);
+    const padDist = Math.hypot(paddled.sim.x - START.x, paddled.sim.y - START.y);
+    expect(padDist).toBeGreaterThan(stillDist + 0.4);
   });
 });
 

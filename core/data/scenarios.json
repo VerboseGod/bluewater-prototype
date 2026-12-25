@@ -54,15 +54,15 @@
     "fender": 0.16,
     "alongsideGap": 0.02,
     "start": {
-      "x": -1.7,
-      "y": 5.55,
+      "x": -3.2,
+      "y": 3.35,
       "heading": 0.18,
-      "vx": 1.55,
-      "sheet": 0,
-      "boom": 1.35
+      "vx": 1.4,
+      "sheet": 0.48,
+      "boom": 0.8
     },
-    "moorReach": 1,
-    "moorKn": 0.5,
+    "moorReach": 1.6,
+    "moorKn": 0.85,
     "minScope": 3,
     "goodScope": 5,
     "maxSetSpeed": 0.45,
@@ -142,12 +142,12 @@
         "id": "return",
         "world": "dock",
         "heading": 0.18,
-        "x": -1.7,
-        "y": 5.55,
-        "vx": 1.55,
+        "x": -3.2,
+        "y": 3.35,
+        "vx": 1.4,
         "vy": 0,
-        "sheet": 0,
-        "boom": 1.35
+        "sheet": 0.48,
+        "boom": 0.8
       },
       {
         "id": "gybe",

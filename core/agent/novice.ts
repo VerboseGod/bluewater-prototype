@@ -22,9 +22,9 @@ export interface NoviceMemory {
 
 /**
  * A learner, not the expert with noise added.
- * The tiller is late and a bit too big. The sheet is mostly left for
- * Assisted. The one reflex they do pick up from the prompt is to push
- * the bow off when they are pointing at the wind.
+ * The tiller is late and a bit too big. The sheet is left for Assisted
+ * except during a tack, when a learner eases. Assisted then leaves that
+ * ease until the bow is through the wind.
  */
 export function freshNovice(spec: ScenarioSpec): NoviceMemory {
   return {
@@ -58,7 +58,8 @@ export function novicePilot(
   let sign = mem.sign;
   let since = mem.since + dt;
   const mark = spec.mark;
-  if (mark && since > 16 && view.vFwd > 1.1) {
+  const markDist = mark ? Math.hypot(mark.x - view.x, mark.y - view.y) : Infinity;
+  if (mark && since > 16 && view.vFwd > 1.1 && markDist > 36) {
     const mine = courseMiss(view, mark.x, mark.y, sign, targetAbs);
     const other = courseMiss(view, mark.x, mark.y, -sign, targetAbs);
     const port = boatPort(view, mark.x, mark.y);
@@ -76,9 +77,9 @@ export function novicePilot(
   else commit = Math.max(0, commit - dt);
   const slow = view.vFwd * KT < 0.9 ? mem.slow + dt : Math.max(0, mem.slow - dt * 0.5);
   const want = sign * (slow > 3 ? 105 * DEG : targetAbs);
-  let command = steerToTwa(view.twa, want, 0.38) * 1.22;
-  command += (mem.rng() - 0.5) * 0.1;
-  command = clamp(command, -0.55, 0.55);
+  let command = steerToTwa(view.twa, want, 0.38) * 0.98;
+  command += (mem.rng() - 0.5) * 0.08;
+  command = clamp(command, -0.42, 0.42);
   const delay = mem.delay.filter((entry) => view.time - entry.t < 1.1);
   delay.push({ t: view.time, steer: command });
   const ripe = delay.filter((entry) => view.time - entry.t >= 0.4);
@@ -92,8 +93,13 @@ export function novicePilot(
     if (Math.sign(view.twa) === sign) steer = steerToTwa(view.twa, sign * targetAbs, 0.4);
     easeNow = Math.abs(view.twa) < 75 * DEG;
   } else if (onAskedTack && Math.abs(view.twa) < 58 * DEG) {
-    steer = pointed * 0.5;
-    easeNow = true;
+    steer = pointed * 0.42;
+  }
+  if (mark && commit <= 0 && markDist < 40) {
+    const desired = Math.atan2(mark.y - view.y, mark.x - view.x);
+    const err = Math.atan2(Math.sin(desired - view.heading), Math.cos(desired - view.heading));
+    const into = Math.abs(Math.atan2(Math.sin(view.windFrom - desired), Math.cos(view.windFrom - desired)));
+    if (into > 0.72) steer = clamp(-err * 1.15 - view.yawRate * 0.28, -0.4, 0.4);
   }
   let burst = mem.burst - dt;
   let cooldown = mem.cooldown - dt;
@@ -120,8 +126,8 @@ export function novicePilot(
     },
     input: buttons({
       steer,
-      sheetIn: easeNow ? 0 : burst > 0 && burstIn ? 0.6 : 0,
-      sheetOut: easeNow ? 0.8 : burst > 0 && !burstIn ? 0.6 : 0,
+      sheetIn: 0,
+      sheetOut: easeNow ? 0.8 : 0,
       hike,
       moveIn: 0,
     }),

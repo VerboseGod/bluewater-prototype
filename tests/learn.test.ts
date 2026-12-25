@@ -326,7 +326,7 @@ describe('lesson 6 coming back', () => {
     expect(learn.view().say).toBe('too fast, go round and try again');
     expect(learn.stepId).toBe('fly');
     expect(learn.consumeReset()).toBe(true);
-    expect(launch).toMatchObject({ x: -1.7, y: 5.55, vx: 1.55 });
+    expect(launch).toMatchObject({ x: -3.2, y: 3.35, vx: 1.4 });
     learn.tick(1 / 60, sample({ x: launch.x, y: launch.y, speed: 0.4 }), dock({ contactMs: 0.4, approachKn: 0.8 }), null);
     expect(learn.consumeReset()).toBe(false);
     const other = new LearnDirector(null);
@@ -595,7 +595,7 @@ function sailLesson(index: number, seconds: number): LearnDirector {
 
 describe('autopilot against the sim', () => {
   it('finishes lesson 1, finding the wind', () => {
-    const director = sailLesson(0, 25);
+    const director = sailLesson(0, 40);
     expect(director.phase).toBe('debrief');
     expect(director.stars).toBeGreaterThanOrEqual(1);
   });

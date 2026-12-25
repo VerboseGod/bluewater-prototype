@@ -111,10 +111,10 @@ test('a scripted gamepad picks up the man overboard fender', async ({ page }) =>
         const fx = Math.cos(state.heading);
         const fy = Math.sin(state.heading);
         const bowGap = Math.hypot(mob.x - (state.x + fx * BOW), mob.y - (state.y + fy * BOW));
-        const stalled = state.sail === 'stalled' || state.sail === 'aback' || state.aoa > 0.5;
+        const stalled = state.sail === 'stalled' || state.sail === 'aback' || state.aoa > 0.5 || Math.abs(state.heel) > 0.34;
         const luffing = state.sail === 'luffing' || state.aoa < 0.15;
-        const ease = stalled ? 0.7 : 0;
-        const pull = !stalled && luffing ? 0.65 : 0;
+        const ease = stalled ? 0.75 : 0;
+        const pull = !stalled && luffing ? 0.7 : 0;
         const windward = -(Math.sign(state.awa) || sign);
         const leeHeel = -state.heel * windward;
         const along = state.crew * windward;
@@ -142,7 +142,7 @@ test('a scripted gamepad picks up the man overboard fender', async ({ page }) =>
           const through = Math.sign(state.twa) !== 0 && Math.sign(state.twa) !== awaySign && Math.abs(state.twa) > 0.4;
           if (!through) {
             const inNoGo = Math.abs(state.twa) < 0.45;
-            rudder = -awaySign * 0.38;
+            rudder = -awaySign * 0.3;
             sheetIn = inNoGo ? 0 : pull;
             sheetOut = inNoGo ? 0.75 : ease;
             hikeOut = inNoGo ? 0 : hike;
@@ -156,14 +156,15 @@ test('a scripted gamepad picks up the man overboard fender', async ({ page }) =>
           }
         } else {
           const desired = dist < 6 ? sign * 6 * DEG : 0;
-          const atIt = clamp(-(headingErr - desired) * 1.2, -0.4, 0.4);
+          const atIt = clamp(-(headingErr - desired) * 1.05, -0.32, 0.32);
           if (dist > 14) {
-            rudder = clamp(atIt * 0.6 + steer(state.twa, sign * 68 * DEG) * 0.4, -0.4, 0.4);
+            rudder = clamp(atIt * 0.6 + steer(state.twa, sign * 68 * DEG) * 0.4, -0.32, 0.32);
             sheetIn = pull;
             sheetOut = ease;
           } else {
-            rudder = clamp(atIt * 0.8 + steer(state.twa, sign * 40 * DEG) * 0.2, -0.32, 0.32);
+            rudder = clamp(atIt * 0.75 + steer(state.twa, sign * 28 * DEG) * 0.25, -0.28, 0.28);
             sheetOut = 1;
+            hikeOut = 0;
           }
           pressA = bowGap <= RANGE && state.speed <= MAX_MS;
         }

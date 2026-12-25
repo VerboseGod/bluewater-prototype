@@ -1,6 +1,6 @@
 import type { MobState } from '../mob';
 import type { BoatInput } from '../input';
-import { buttons } from './helm';
+import { buttons, recoveryInput } from './helm';
 import { mulberry32 } from './rng';
 import type { AgentView, ScenarioSpec } from './types';
 
@@ -18,11 +18,13 @@ export function freshMonkey(spec: ScenarioSpec): MonkeyMemory {
 
 export function monkeyPilot(
   mem: MonkeyMemory,
-  _view: AgentView,
+  view: AgentView,
   _spec: ScenarioSpec,
   _mob: MobState | null,
   dt: number,
 ): { memory: MonkeyMemory; input: BoatInput } {
+  const recovered = recoveryInput(view);
+  if (recovered) return { memory: mem, input: recovered };
   let left = mem.left - dt;
   let input = mem.input;
   if (left <= 0) {

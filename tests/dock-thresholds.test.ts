@@ -26,12 +26,12 @@ function idle(partial: Partial<ScenarioInput> = {}): ScenarioInput {
 }
 
 describe('dock thresholds', () => {
-  it('accepts a hull within 0.8 m, under 0.5 kn, and within 20 degrees', () => {
-    expect(alongsideOk(0.8, 0.49, 20)).toBe(true);
+  it('accepts a hull within 1.2 m, under 0.85 kn, and within 28 degrees', () => {
+    expect(alongsideOk(1.2, 0.84, 28)).toBe(true);
     expect(alongsideOk(0.2, 0, 0)).toBe(true);
-    expect(alongsideOk(0.81, 0.2, 10)).toBe(false);
-    expect(alongsideOk(0.5, 0.5, 10)).toBe(false);
-    expect(alongsideOk(0.5, 0.2, 20.1)).toBe(false);
+    expect(alongsideOk(1.21, 0.2, 10)).toBe(false);
+    expect(alongsideOk(0.5, 0.85, 10)).toBe(false);
+    expect(alongsideOk(0.5, 0.2, 28.1)).toBe(false);
   });
 
   it('calls a contact above 1.5 kn a bump', () => {
@@ -65,7 +65,7 @@ describe('dock thresholds', () => {
   it('measures the hull against the pontoon from the checked-in layout', () => {
     const gap = hullGap(5, 6.2, 0);
     expect(gap).toBeGreaterThan(0.1);
-    expect(gap).toBeLessThanOrEqual(0.8);
+    expect(gap).toBeLessThanOrEqual(1.2);
     expect(CLEATS.map((cleat) => cleat.id)).toEqual(['bow', 'stern', 'mid']);
     expect(ANCHORAGE.depth).toBe(scenarios.dock.depth);
     expect(DEPTH).toBe(scenarios.dock.depth);
@@ -129,7 +129,7 @@ describe('anchor set, drag, and scope', () => {
 });
 
 describe('bow and stern lines', () => {
-  it('ties both lines on A when the boat is slow beside a cleat', () => {
+  it('ties both lines on the mooring button when the boat is slow beside a cleat', () => {
     const session = new DockSession({ assisted: false });
     session.sim.x = 5;
     session.sim.y = 6.2;
@@ -139,7 +139,7 @@ describe('bow and stern lines', () => {
     const hint = session.hint();
     expect(hint.text.toLowerCase()).toContain('cleat');
     expect(hint.gloss).toContain('Cleat:');
-    session.step(DT, idle({ pressA: true }));
+    session.step(DT, idle({ moorPressed: true }));
     expect(session.linesTied).toBe(true);
     expect(session.moored).toBe(true);
     expect(session.report().linesTied).toBe(true);
@@ -152,18 +152,30 @@ describe('bow and stern lines', () => {
     session.sim.heading = 0;
     session.sim.vx = 1;
     session.sim.vy = 0;
-    session.step(DT, idle({ pressA: true }));
+    session.step(DT, idle({ moorPressed: true }));
     expect(session.linesTied).toBe(false);
     expect(session.hint().text.toLowerCase()).toContain('knot');
   });
 
-  it('drops the anchor on A once the boat is clear of the berth', () => {
+  it('does not tie or drop on A, so hike stays free', () => {
+    const session = new DockSession({ assisted: false });
+    session.sim.x = 5;
+    session.sim.y = 6.2;
+    session.sim.heading = 0;
+    session.sim.vx = 0;
+    session.sim.vy = 0;
+    session.step(DT, idle({ pressA: true, hike: 1 }));
+    expect(session.linesTied).toBe(false);
+    expect(session.rig.down).toBe(false);
+  });
+
+  it('drops the anchor on the right-stick click once the boat is clear of the berth', () => {
     const session = new DockSession({ assisted: false });
     session.sim.x = 40;
     session.sim.y = -20;
     session.sim.vx = 0;
     session.sim.vy = 0;
-    session.step(DT, idle({ pressA: true }));
+    session.step(DT, idle({ anchorPressed: true }));
     expect(session.rig.down).toBe(true);
     expect(session.linesTied).toBe(false);
   });

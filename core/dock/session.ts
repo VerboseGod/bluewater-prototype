@@ -5,7 +5,7 @@ import { freshRecovery } from '../recovery';
 import { Simulation, type BoatState } from '../sim/sim';
 import { AnchorRig } from './anchor';
 import { resolveContact, type ImpactClass } from './contact';
-import { ANCHORAGE, DEPTH, DOCK_WIND, PONTOON, START, TIDE_MS, WINDS, alongsideAngleDeg, type WindId } from './layout';
+import { ANCHORAGE, DEPTH, DOCK_WIND, MOOR_KN, PONTOON, START, TIDE_MS, WINDS, alongsideAngleDeg, type WindId } from './layout';
 import { cleatDistance, holdLines, holdMooring, mooringReadiness, nearerFairlead } from './mooring';
 import { glossFor } from './prompts';
 import { DockPilot } from './practice';
@@ -200,13 +200,11 @@ export class DockSession {
     const scopeOut = auto ? auto.scopeOut : input.scopeOut;
     const scopeIn = auto ? auto.scopeIn : input.scopeIn;
 
-    const pressA = auto ? false : !!input.pressA;
     if (anchorPressed) {
       if (this.rig.down) this.rig.weigh();
       else this.rig.drop(this.sim);
     }
     if (moorPressed) this.throwLine();
-    if (pressA) this.onA();
     if (scopeOut) this.rig.pay(dt);
     if (scopeIn) this.rig.shorten(dt);
     if (this.reject && this.sim.time > this.reject.until) this.reject = null;
@@ -220,6 +218,12 @@ export class DockSession {
       moveIn: auto ? 0 : input.moveIn,
       backSail: auto ? 0 : input.backSail,
     });
+    const paddle = auto ? !!auto.paddle : !!input.paddle;
+    if (paddle && waterSpeed(this.sim.vx, this.sim.vy, this.sim.currentX, this.sim.currentY) < 1.8 && !this.sim.capsized) {
+      const fwd = { x: Math.cos(this.sim.heading), y: Math.sin(this.sim.heading) };
+      this.sim.vx += fwd.x * 2.4 * dt;
+      this.sim.vy += fwd.y * 2.4 * dt;
+    }
     const speedBefore = waterSpeed(this.sim.vx, this.sim.vy, this.sim.currentX, this.sim.currentY) * KT;
     const contact = resolveContact(this.sim, this.touching, true);
     const impactKn = Math.max(speedBefore, contact.closing * KT);
@@ -259,39 +263,27 @@ export class DockSession {
       this.linesTied = false;
       return;
     }
+    const gap = hullGap(this.sim.x, this.sim.y, this.sim.heading);
+    const angle = alongsideAngleDeg(this.sim.heading);
+    const near = cleatDistance(this.sim.x, this.sim.y, this.sim.heading);
+    const speedKn = waterSpeed(this.sim.vx, this.sim.vy, this.sim.currentX, this.sim.currentY) * KT;
+    const berthing = gap < 2.6 && angle < 42 && this.sim.y < PONTOON.minY && !this.rig.down;
+    if (berthing && near.dist <= NEAR_CLEAT_M && speedKn < MOOR_KN) {
+      this.tieLines();
+      return;
+    }
     const ready = mooringReadiness(this.sim);
     if (ready.ok) {
       this.tieLines();
       return;
     }
     const why =
-      ready.dist > 1
-        ? `The line misses. You are ${ready.dist.toFixed(1)} m off the cleat, and it only reaches about a metre.`
-        : `Too much way on (${(ready.speed * KT).toFixed(1)} kn). Get under half a knot, then throw the line.`;
+      speedKn >= MOOR_KN
+        ? `Too much way on (${speedKn.toFixed(1)} knots). Slow down, then throw the line.`
+        : near.dist > NEAR_CLEAT_M
+          ? `Closer to a cleat. You are ${near.dist.toFixed(1)} m off.`
+          : `The line misses. You are ${ready.dist.toFixed(1)} m off the cleat.`;
     this.reject = { text: why, until: this.sim.time + 3 };
-  }
-
-  /** A near the berth ties bow and stern lines. Out in the anchorage it drops the hook. */
-  private onA(): void {
-    const gap = hullGap(this.sim.x, this.sim.y, this.sim.heading);
-    const angle = alongsideAngleDeg(this.sim.heading);
-    const berthing = gap < 2.2 && angle < 35 && this.sim.y < PONTOON.minY && !this.rig.down;
-    if (berthing && !this.linesTied) {
-      const near = cleatDistance(this.sim.x, this.sim.y, this.sim.heading);
-      const speedKn = waterSpeed(this.sim.vx, this.sim.vy, this.sim.currentX, this.sim.currentY) * KT;
-      if (near.dist <= NEAR_CLEAT_M && speedKn < 0.5) {
-        this.tieLines();
-        return;
-      }
-      const why =
-        speedKn >= 0.5
-          ? `Too much way on (${speedKn.toFixed(1)} kn). Get under half a knot, then tie to a cleat.`
-          : `Closer to a cleat. You are ${near.dist.toFixed(1)} m off.`;
-      this.reject = { text: why, until: this.sim.time + 3 };
-      return;
-    }
-    if (this.rig.down) this.rig.weigh();
-    else this.rig.drop(this.sim);
   }
 
   private tieLines(): void {
@@ -326,24 +318,24 @@ export class DockSession {
       };
     }
     if (this.linesTied || this.moored) {
-      return { text: 'Head to wind, stop, press A to drop, then set the rode.', urgent: false };
+      return { text: 'Head to wind, stop, click the right stick to drop, then set the rode.', urgent: false };
     }
     const speedKn = waterSpeed(this.sim.vx, this.sim.vy, this.sim.currentX, this.sim.currentY) * KT;
     const near = cleatDistance(this.sim.x, this.sim.y, this.sim.heading);
-    if (near.dist <= NEAR_CLEAT_M && speedKn < 0.5) {
-      return { text: 'Press A at a cleat to tie bow and stern lines.', urgent: false };
+    if (near.dist <= NEAR_CLEAT_M && speedKn < MOOR_KN) {
+      return { text: 'Press RB at a cleat to tie bow and stern lines.', urgent: false };
     }
     const inHole = Math.hypot(this.sim.x - ANCHORAGE.x, this.sim.y - ANCHORAGE.y) <= ANCHORAGE.r;
     if (inHole && speedKn < 1.2) {
-      return { text: 'Head to wind, stop, press A to drop, then choose the rode.', urgent: false };
+      return { text: 'Head to wind, stop, click the right stick to drop, then pay the rode.', urgent: false };
     }
     if (this.score.bumps.length > 0 && speedKn >= 0.5) {
       const worst = Math.max(...this.score.bumps);
       return { text: `Bump at ${worst.toFixed(1)} kn. Luff earlier.`, urgent: true };
     }
     const gap = hullGap(this.sim.x, this.sim.y, this.sim.heading);
-    if (gap < 3 && speedKn >= 0.5) return { text: 'Luff to slow, then press A at a cleat.', urgent: false };
-    return { text: 'Sail across the berth, then luff to slow.', urgent: false };
+    if (gap < 3.4 && speedKn >= MOOR_KN) return { text: 'Luff to slow, then press RB at a cleat.', urgent: false };
+    return { text: 'Sail toward the berth, then luff to slow. D-pad left paddles.', urgent: false };
   }
 
   strip(): Strip {

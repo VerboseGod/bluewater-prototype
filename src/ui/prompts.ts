@@ -40,7 +40,7 @@ export function promptsFor(ctx: PromptContext): Prompt[] {
   if (ctx.intro) return [
     { glyph: 'ls', label: 'Steer' },
     { glyph: 'rt', label: 'Trim in' },
-    { glyph: 'a', label: 'Tack' },
+    { glyph: 'a', label: 'Hike' },
     { glyph: 'b', label: 'Skip' },
   ];
   if (ctx.mode === 'coop') return [
@@ -53,23 +53,19 @@ export function promptsFor(ctx: PromptContext): Prompt[] {
     { glyph: 'menu', label: 'Pause' },
   ];
   const prompts: Prompt[] = [];
-  if (ctx.tacking) prompts.push({ glyph: 'ls', label: 'Tack: turn the bow through the wind' }, { glyph: 'a', label: 'Keep the bow turning' });
+  if (ctx.tacking) prompts.push({ glyph: 'ls', label: 'Tack: turn the bow through the wind' }, { glyph: 'a', label: 'Hike' });
   else if (ctx.afterTack) prompts.push({ glyph: 'ls', label: 'Straighten the tiller' });
   else prompts.push({ glyph: 'ls', label: 'Steer' });
-  if (!ctx.assisted) {
-    prompts.push({ glyph: 'rt', label: 'Trim in' });
-    prompts.push({ glyph: 'lt', label: 'Ease sheet' });
-    prompts.push({ glyph: 'a', label: 'Hike' });
-    prompts.push({ glyph: 'b', label: 'Move in' });
-  } else if (ctx.heeling) prompts.push({ glyph: 'a', label: 'Hike' });
-  else if (!ctx.tacking && !ctx.afterTack) prompts.push({ glyph: 'a', label: 'Tack' });
+  prompts.push({ glyph: 'rt', label: 'Trim in' });
+  prompts.push({ glyph: 'lt', label: 'Ease sheet' });
+  prompts.push({ glyph: 'a', label: 'Hike' });
+  prompts.push({ glyph: 'b', label: 'Move in' });
   if (ctx.mode === 'dock' || ctx.mode === 'harbour') {
-    prompts.push({ glyph: 'rb', label: 'Mooring line' });
+    prompts.push({ glyph: 'rb', label: ctx.mode === 'dock' ? 'Tie lines' : 'Mooring line' });
     prompts.push({ glyph: 'rs', label: 'Anchor' });
     prompts.push({ glyph: 'lb', label: 'Change the wind' });
+    prompts.push({ glyph: 'dpad', label: 'Paddle' });
   }
-  if (ctx.mode === 'harbour') prompts.push({ glyph: 'dpad', label: 'Paddle' });
-  if (ctx.mode === 'dock') prompts.push({ glyph: 'dpad', label: 'Anchor scope' });
   prompts.push({ glyph: 'view', label: 'Controls' });
   prompts.push({ glyph: 'menu', label: 'Pause' });
   return dedupe(prompts);

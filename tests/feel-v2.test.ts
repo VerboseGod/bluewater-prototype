@@ -103,7 +103,7 @@ describe('feel pass 2', () => {
     };
     const good = run('good');
     const poor = run('poor');
-    expect(good.retain, `good ${good.entryKn.toFixed(2)} → ${good.minKn.toFixed(2)} in ${good.madeAt.toFixed(2)}s`).toBeGreaterThanOrEqual(0.55);
+    expect(good.retain, `good ${good.entryKn.toFixed(2)} → ${good.minKn.toFixed(2)} in ${good.madeAt.toFixed(2)}s`).toBeGreaterThanOrEqual(0.58);
     expect(poor.retain, `poor ${poor.minKn.toFixed(2)} kn keep ${(poor.retain * 100).toFixed(1)}%`).toBeLessThanOrEqual(0.35);
     expect(good.madeAt, 'good tack duration').toBeGreaterThan(3);
     expect(good.madeAt, 'good tack duration').toBeLessThan(6);

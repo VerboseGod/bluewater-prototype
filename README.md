@@ -34,7 +34,7 @@ The left stick steers the **bow** (wheel sense: stick right, bow right). The on-
 | Left stick X | A / D or Left / Right | Steer the bow |
 | Right trigger | W or Up | Sheet in |
 | Left trigger | S or Down | Sheet out |
-| A (hold) | Space | Move the sailor out, to windward, and hike |
+| A (hold) | Space | Move the sailor out, to windward, and hike. A does not tack. |
 | B (hold) | B | Move the sailor in, across the boat, and slightly to leeward |
 | Y | Y | Assisted / Full manual |
 | LB, on the debrief | H | Open docking practice |
@@ -81,12 +81,14 @@ A sheltered basin with a pontoon, a finger, and a mooring buoy. Open it from the
 
 Offshore is the wind off the pontoon, onshore blows you onto it, and "along" runs parallel to the face. Left bumper cycles those. Left-stick click adds a 0.3 kn tide along the pontoon. The sailing forces are the same dinghy; this only adds the tide, the contact, the line, and the anchor.
 
-Come alongside with the sail luffing. The mooring line reaches about a metre and only makes fast under half a knot. A closing speed under about 0.5 m/s is a bump the fenders take; faster is a hard hit. For the anchor, stop, drop it, and pay out scope. Under about 3:1, or dropped with way on, it drags. Around 5:1, dropped near a stop, it holds and the boat swings head-to-wind.
+Come alongside with the sail luffing. RB ties bow and stern once you are beside a cleat and slow. A only hikes. The right-stick click drops or weighs the anchor. Hold D-pad left to paddle. A closing speed under about 0.5 m/s is a bump the fenders take; faster is a hard hit. For the anchor, stop, drop it, and pay out scope. Under about 3:1, or dropped with way on, it drags. Around 5:1, dropped near a stop, it holds and the boat swings head-to-wind.
 
 | Xbox | Keyboard (dev) | Action |
 | --- | --- | --- |
+| A (hold) | Space | Hike. A does not tie or drop. |
 | Right stick click | F | Drop or weigh the anchor |
-| RB | M | Throw or let go the mooring line |
+| RB | M | Tie or let go the bow and stern lines |
+| D-pad left | Q | Paddle while held |
 | D-pad up | U | Pay out scope |
 | D-pad down | N | Take scope in |
 | LB | Z | Cycle the wind |

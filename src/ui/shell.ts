@@ -526,13 +526,13 @@ function diagramLines(mode: Place): {
       lt: 'Ease sheet',
       rt: 'Trim in',
       lb: 'Cycle wind',
-      rb: 'Mooring line. Hold backs the sail.',
+      rb: 'Tie bow and stern lines. Hold backs the sail.',
       ls: 'Steer',
-      a: 'Press to tie lines or drop the anchor. Hold to hike.',
+      a: 'Hike out. Hold to stay out.',
       b: 'Move in',
       rs: 'Anchor',
       dpad: 'Up and down choose the rode. Left paddles. Right is the cockpit.',
-      notes: ['Sail across the berth, then luff to slow. Press A beside a cleat.', 'Drift back under 0.8 kn with scope at least 3:1 or the anchor drags.'],
+      notes: ['Sail toward the berth, then luff to slow. RB ties beside a cleat. A only hikes.', 'Drift back under 0.8 kn with scope at least 3:1 or the anchor drags.'],
     };
   }
   if (mode === 'harbour') {
@@ -558,7 +558,7 @@ function diagramLines(mode: Place): {
       lb: '—',
       rb: 'Hold to back the sail. A press throws the line on the return.',
       ls: 'Steer',
-      a: 'Select a lesson. While sailing, hike. Tap tacks when assisted.',
+      a: 'Select a lesson. While sailing, hike.',
       b: 'Back, or move in while sailing',
       dpad: 'Move through the lessons',
       notes: ['A selects in the list. B goes back.', 'Menu opens pause. It used to dump you out of the lesson.'],
@@ -571,7 +571,7 @@ function diagramLines(mode: Place): {
     lb: '—',
     rb: 'Hold to back the sail',
     ls: 'Steer the bow',
-    a: 'Tap to tack when assisted. Hold to hike.',
+    a: 'Hike out. Steer through the wind to tack.',
     b: 'Move in',
       dpad: 'Chase, top, cockpit, cinema',
     notes: [

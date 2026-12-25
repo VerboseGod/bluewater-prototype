@@ -50,7 +50,7 @@ export function pilotStick(lesson: LessonId, stepId: string, sample: SailSample,
   let moveIn = 0;
 
   if (lesson === 'wind' || lesson === 'stop') {
-    rudder = steerToTwa(sample.twa, 0);
+    rudder = clamp((0 - sample.twa) * 1.2, -0.78, 0.78);
     sheetOut = 1;
   } else if (lesson === 'irons') {
     rudder = steerToTwa(sample.twa, sign * 85 * DEG);

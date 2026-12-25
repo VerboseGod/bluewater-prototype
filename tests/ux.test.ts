@@ -35,7 +35,7 @@ describe('boat readout', () => {
     expect(luff.sail).toBe('Sail luffing, trim in');
     const stalled = boatReadout({ twa: 1.2, sail: 'stalled', inIrons: false, capsized: false, heel: 0.4, speedKn: 3 });
     expect(stalled.sail).toBe('Over-trimmed, ease out');
-    expect(stalled.line).toContain('Hike out');
+    expect(stalled.line).toContain('hike out');
     const irons = boatReadout({ twa: 0.2, sail: 'luffing', inIrons: true, capsized: false, heel: 0, speedKn: 0.2 });
     expect(irons.point).toBe('In irons, no drive');
     const close = boatReadout({ twa: 50 * Math.PI / 180, sail: 'trimmed', inIrons: false, capsized: false, heel: 0, speedKn: 4 });
@@ -56,8 +56,9 @@ describe('prompts', () => {
   it('shows only the assisted actions, then replaces the tack prompt', () => {
     const sailing = promptsFor(play).map((prompt) => `${prompt.glyph}:${prompt.label}`);
     expect(sailing).toContain('ls:Steer');
-    expect(sailing).toContain('a:Tack');
-    expect(sailing).not.toContain('rt:Trim in');
+    expect(sailing).toContain('a:Hike');
+    expect(sailing).toContain('rt:Trim in');
+    expect(sailing).not.toContain('a:Tack');
     const after = promptsFor({ ...play, afterTack: true }).map((prompt) => prompt.label);
     expect(after).toContain('Straighten the tiller');
     expect(after).not.toContain('Tack');
