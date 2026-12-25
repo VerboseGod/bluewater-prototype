@@ -43,7 +43,7 @@ export interface BoatInput {
   toggleTide: boolean;
   /** A held. Capsize recovery. Sailing does not read it. */
   holdA?: boolean;
-  /** A pressed this step. Climb back in, and in the dock tie lines or drop the anchor. */
+  /** A pressed this step. Climb back in after a capsize, or pick up a man-overboard fender. */
   pressA?: boolean;
   /** Left stick Y. Positive is pulled back. */
   stickY?: number;
@@ -79,7 +79,7 @@ export interface ScenarioInput {
   moveIn?: number;
   anchorPressed: boolean;
   moorPressed: boolean;
-  /** A pressed this step. Tie lines beside a cleat, or drop the anchor. */
+  /** Unused in the dock. Tie with the mooring line, drop the anchor with the right-stick click. */
   pressA?: boolean;
   scopeOut: boolean;
   scopeIn: boolean;

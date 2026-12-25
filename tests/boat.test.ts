@@ -57,9 +57,9 @@ describe('dinghy behaviour', () => {
     expect(bestLeeway, `leeway at ${bestTwa}°`).toBeLessThan(8 * DEG);
   });
 
-  it('uses the rudder as a brake past about 18 degrees', () => {
+  it('uses the rudder as a brake past the stall angle', () => {
     const mild = rudderForces(3, 0, 10 * DEG, RUDDER_STALL);
-    const hard = rudderForces(3, 0, 32 * DEG, RUDDER_STALL);
+    const hard = rudderForces(3, 0, 48 * DEG, RUDDER_STALL);
     expect(hard.stalled).toBe(true);
     expect(mild.stalled).toBe(false);
     const mildDrag = -mild.fwd;

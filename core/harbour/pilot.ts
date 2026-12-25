@@ -11,6 +11,7 @@ export interface PilotCmd {
   hike: number;
   moveIn: number;
   paddle: boolean;
+  backSail: number;
   /** Demo only: creep the last few metres onto the visitor pontoon. */
   creep: boolean;
   moor: boolean;
@@ -35,15 +36,17 @@ export class HarbourPilot {
   private threw = false;
   private tackSign = -1;
   private tackUntil = 0;
+  private stuckFor = 0;
 
   reset(): void {
     this.index = 0;
     this.threw = false;
     this.tackSign = -1;
     this.tackUntil = 0;
+    this.stuckFor = 0;
   }
 
-  sample(session: HarbourSession, _dt: number): PilotCmd {
+  sample(session: HarbourSession, dt: number): PilotCmd {
     const sim = session.sim;
     const points = this.points(session);
     const wp = points[Math.min(this.index, points.length - 1)];
@@ -57,12 +60,13 @@ export class HarbourPilot {
     const speed = Math.hypot(sim.vx, sim.vy);
 
     const cmd: PilotCmd = {
-      rudder: sim.capsized ? 0 : steerTo(sim.heading, markHeading, sim.yawRate),
+      rudder: sim.capsized ? 0 : Math.max(-0.62, Math.min(0.62, steerTo(sim.heading, markHeading, sim.yawRate))),
       sheetIn: 0,
       sheetOut: 0,
       hike: 0,
       moveIn: 0.3,
       paddle: !sim.capsized && speed < (last ? 0.7 : 1.15) && !(luff && dist < 2),
+      backSail: 0,
       creep: last && dist < 9,
       moor: false,
       anchor: false,
@@ -72,7 +76,18 @@ export class HarbourPilot {
 
     const windward = -(Math.sign(sim.snapshot.awa) || Math.sign(sim.snapshot.twa) || 1);
     const leewardHeel = sim.heel * windward < -0.18;
-    if (luff || Math.abs(sim.snapshot.twa) < 0.95) {
+    const close = Math.abs(sim.snapshot.twa) < 0.58;
+    if (!sim.capsized && (sim.snapshot.inIrons || (speed < 0.42 && close))) this.stuckFor += dt;
+    else this.stuckFor = Math.max(0, this.stuckFor - dt * 1.5);
+    if (this.stuckFor > 0.7 || sim.snapshot.inIrons) {
+      const sign = Math.sign(sim.snapshot.twa) || this.tackSign || 1;
+      cmd.rudder = sign * 0.88;
+      cmd.sheetIn = 0;
+      cmd.sheetOut = 1;
+      cmd.backSail = 1;
+      cmd.paddle = speed < 0.3;
+      cmd.hike = 0;
+    } else if (luff || Math.abs(sim.snapshot.twa) < 0.7) {
       cmd.sheetOut = 1;
     } else {
       const awa = Math.abs(sim.snapshot.awa || sim.snapshot.twa || 0.8);
@@ -134,9 +149,9 @@ export class HarbourPilot {
       { ...c.dogleg, reach: 18 },
       { ...c.channel, reach: 18 },
       { ...c.outside, reach: 18 },
-      { ...c.aim[0], reach: 28 },
-      { ...c.aim[1], reach: 28 },
-      { ...c.aim[0], reach: 28 },
+      { ...c.aim[0], reach: 16 },
+      { ...c.aim[1], reach: 16 },
+      { ...c.aim[0], reach: 16 },
       { ...c.outside, reach: 20 },
       { ...c.channel, reach: 18 },
       { ...c.dogleg, reach: 18 },

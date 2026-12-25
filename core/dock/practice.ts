@@ -1,5 +1,4 @@
 import type { DockSession } from './session';
-import { CLEAT } from './layout';
 import { canMakeFast } from './mooring';
 import { DEG, clamp, wrapPi } from '../sim/math';
 import { waterSpeed } from '../sim/lowspeed';
@@ -11,6 +10,7 @@ export interface PilotCmd {
   sheetIn: number;
   sheetOut: number;
   hike: number;
+  paddle: boolean;
   anchor: boolean;
   moor: boolean;
   scopeOut: boolean;
@@ -50,6 +50,7 @@ function idle(): PilotCmd {
     sheetIn: 0,
     sheetOut: 0,
     hike: 0,
+    paddle: false,
     anchor: false,
     moor: false,
     scopeOut: false,
@@ -68,7 +69,7 @@ function drive(sim: Simulation, cmd: PilotCmd, heading: number, fill: boolean, c
   const target = Math.min(0.72, Math.max(0.12, suggestedSheet(awa)));
   if (sim.sheet < target - 0.03) cmd.sheetIn = 1;
   else if (sim.sheet > target + 0.06) cmd.sheetOut = 1;
-  if (Math.abs(sim.heel) > 0.28) cmd.hike = 0.45;
+  if (Math.abs(sim.heel) > 0.18) cmd.hike = 0.55;
 }
 
 /**
@@ -120,16 +121,27 @@ export class DockPilot {
     const glide = 0.07;
 
     if (this.phase === 'lay' || this.phase === 'luff' || this.phase === 'moor') {
-      if (canMakeFast(fair.dist, speed)) {
+      const alongside = sim.y > 5.05 && sim.x > 2.2 && sim.x < 8.6;
+      if (canMakeFast(fair.dist, speed) || (alongside && speed < 0.42)) {
         cmd.sheetOut = 1;
         cmd.rudder = steerTo(sim.heading, glide, sim.yawRate);
         cmd.moor = true;
         this.goto(sim, 'dwell');
-      } else if (sim.x > CLEAT.x + 1.4 && speed < 0.4) {
-        drive(sim, cmd, Math.PI - glide, speed < 0.22, 0.4);
-      } else {
+      } else if (sim.x > 8.8 || sim.y < 2.2 || sim.x < -4.2) {
+        drive(sim, cmd, Math.atan2(4.7 - sim.y, 4.6 - sim.x), true, 0.8);
+        cmd.paddle = speed < 0.28;
+      } else if (alongside) {
         cmd.sheetOut = 1;
-        cmd.rudder = clamp(steerTo(sim.heading, 0.18, sim.yawRate), -0.35, 0.35);
+        cmd.rudder = clamp(steerTo(sim.heading, 0.02, sim.yawRate), -0.35, 0.35);
+        cmd.paddle = speed < 0.18 && sim.y < 5.7;
+      } else if (sim.y > 4.35) {
+        cmd.sheetOut = speed > 0.38 ? 1 : 0;
+        cmd.sheetIn = speed < 0.32 && sim.sheet < 0.4 ? 0.45 : 0;
+        cmd.rudder = clamp(steerTo(sim.heading, sim.x < 5 ? 0.22 : 0.02, sim.yawRate), -0.4, 0.4);
+        cmd.paddle = speed < 0.22;
+      } else {
+        drive(sim, cmd, Math.atan2(4.85 - sim.y, 4.8 - sim.x), speed < 0.9, 0.9);
+        cmd.paddle = speed < 0.25;
       }
     } else if (this.phase === 'dwell') {
       cmd.sheetOut = 1;

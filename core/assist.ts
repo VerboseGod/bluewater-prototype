@@ -27,15 +27,39 @@ export interface AssistMemory {
   /** Seconds the layline cue has been saying to tack. */
   guide: number;
   cue: string;
+  /** Player has trimmed or eased. Assisted leaves that sheet alone until a tack or gybe. */
+  sheetHeld: boolean;
+  /** Seconds since the player last moved the sheet. */
+  sheetQuiet: number;
+  /** Last settled true-wind sign, so a completed tack can release the sheet hold. */
+  lastTwaSign: number;
+  /** After a tack or gybe, wait for the triggers to come up before Assisted may trim again. */
+  tackRelease: boolean;
 }
 
 export function freshAssist(): AssistMemory {
-  return { stuck: 0, on: false, side: 1, steer: 0, tackSign: 0, tackAge: 0, pinch: 0, guide: 0, cue: '' };
+  return {
+    stuck: 0,
+    on: false,
+    side: 1,
+    steer: 0,
+    tackSign: 0,
+    tackAge: 0,
+    pinch: 0,
+    guide: 0,
+    cue: '',
+    sheetHeld: false,
+    sheetQuiet: 99,
+    lastTwaSign: 0,
+    tackRelease: false,
+  };
 }
 
 /**
  * Assisted-only shaping of the same stick a player sends.
  * Flags live in core/data/assisted.json. Off means that aid does nothing.
+ * Player trim and helm win: Assisted never undoes a sheet the sailor set,
+ * and never takes the tiller while the stick is deflected.
  */
 export function applyAssisted(
   input: BoatInput,
@@ -53,12 +77,32 @@ export function applyAssisted(
   let pinch = mem.pinch;
   let guide = mem.guide;
   let eased = false;
+  let sheetHeld = mem.sheetHeld;
+  let sheetQuiet = mem.sheetQuiet;
+  let tackRelease = mem.tackRelease;
+  const playerSheet = next.sheetIn > 0.18 || next.sheetOut > 0.18;
+  const twaSign = Math.sign(view.twa) || mem.lastTwaSign || 1;
+  const tacked =
+    mem.lastTwaSign !== 0 &&
+    twaSign !== mem.lastTwaSign &&
+    Math.abs(view.twa) > 36 * DEG;
+  if (tacked) tackRelease = true;
+  if (tackRelease && !playerSheet) {
+    sheetHeld = false;
+    tackRelease = false;
+    sheetQuiet = 99;
+  } else if (playerSheet) {
+    sheetHeld = true;
+    sheetQuiet = 0;
+  } else {
+    sheetQuiet += dt;
+  }
 
   const words = ASSISTED.markCue || ASSISTED.markGuide ? upwindCue(view, mark ?? null) : '';
   const cue = ASSISTED.markCue ? words : '';
   if (ASSISTED.markGuide && words.startsWith('Tack') && tackSign === 0 && view.vFwd * KT > 1.5) {
     guide += dt;
-    if (guide > 3.5) {
+    if (guide > 3.5 && Math.abs(next.steer) < 0.12) {
       const sign = Math.sign(view.twa) || 1;
       tackSign = -sign;
       tackAge = 0;
@@ -80,7 +124,7 @@ export function applyAssisted(
   }
 
   if (ASSISTED.nogoGuard && tackSign === 0) {
-    const guarded = nogoGuard(next, view, pinch, dt, mem.side);
+    const guarded = nogoGuard(next, view, pinch, dt, mem.side, sheetHeld);
     next = guarded.input;
     pinch = guarded.pinch;
     if (guarded.eased) eased = true;
@@ -91,17 +135,28 @@ export function applyAssisted(
   const irons = ironsAssist(next, view, mem, dt);
   next = irons.input;
 
-  if (ASSISTED.tillerDamp && tackSign === 0 && !view.inIrons && words.startsWith('Hold') && view.vFwd * KT > 0.8) {
+  const helmBusy = Math.abs(input.steer) > 0.12;
+  if (
+    ASSISTED.tillerDamp &&
+    tackSign === 0 &&
+    !view.inIrons &&
+    !helmBusy &&
+    words.startsWith('Hold') &&
+    view.vFwd * KT > 0.8
+  ) {
     const sign = Math.sign(view.twa) || 1;
     const want = steerToTwa(view.twa, sign * 72 * DEG, 0.32);
-    next = { ...next, steer: want * 0.8 + next.steer * 0.2, sheetIn: 0, sheetOut: 0 };
-    eased = false;
+    next = { ...next, steer: want * 0.55 + next.steer * 0.45 };
   }
 
-  if (ASSISTED.sheetTrim && !eased && next.sheetIn < 0.2 && next.sheetOut < 0.2) {
-    const err = view.suggestedSheet - view.sheet;
-    if (err > 0.04) next = { ...next, sheetIn: Math.max(next.sheetIn, 0.65) };
-    else if (err < -0.04) next = { ...next, sheetOut: Math.max(next.sheetOut, 0.65) };
+  if (ASSISTED.sheetTrim && !eased && !playerSheet && !sheetHeld) {
+    const want = Math.min(0.82, view.suggestedSheet);
+    const gap = want - view.sheet;
+    if (gap > 0.04) {
+      next = { ...next, sheetIn: Math.min(0.4, Math.max(next.sheetIn, gap * 2.2)), sheetOut: 0 };
+    } else if (gap < -0.04) {
+      next = { ...next, sheetOut: Math.min(0.4, Math.max(next.sheetOut, -gap * 2.2)), sheetIn: 0 };
+    }
   }
 
   let steer = irons.steer;
@@ -116,7 +171,21 @@ export function applyAssisted(
 
   return {
     input: withSheetNet(next),
-    memory: { stuck: irons.stuck, on: irons.on, side: irons.side, steer, tackSign, tackAge, pinch, guide, cue },
+    memory: {
+      stuck: irons.stuck,
+      on: irons.on,
+      side: irons.side,
+      steer,
+      tackSign,
+      tackAge,
+      pinch,
+      guide,
+      cue,
+      sheetHeld,
+      sheetQuiet,
+      lastTwaSign: Math.abs(view.twa) > 36 * DEG ? twaSign : mem.lastTwaSign || twaSign,
+      tackRelease,
+    },
   };
 }
 
@@ -130,9 +199,8 @@ function tackHelp(
   const yaw = view.yawRate;
   const abs = Math.abs(view.twa);
   const toward = yaw > 0 ? -1 : 1;
-  const want = (tackSign || toward) * 0.34;
-  const agrees = input.steer * want > 0.04 && Math.abs(input.steer) > 0.12;
-  if (tackSign === 0 && abs < 42 * DEG && Math.abs(yaw) > 0.28 && view.vFwd > 0.8 && !agrees) {
+  const helmBusy = Math.abs(input.steer) > 0.12;
+  if (tackSign === 0 && abs < 42 * DEG && Math.abs(yaw) > 0.28 && view.vFwd > 0.8 && !helmBusy) {
     if (Math.sign(view.twa) !== toward || abs < 28 * DEG) {
       tackSign = toward;
       tackAge = 0;
@@ -143,14 +211,13 @@ function tackHelp(
   if (tackAge > 1.2 && view.vFwd < 0.5) return { input, tackSign: 0, tackAge: 0, eased: false };
   const arrived = Math.sign(view.twa) === tackSign && abs > 50 * DEG;
   if (arrived || tackAge > 8) return { input, tackSign: 0, tackAge: 0, eased: false };
-  let next = input;
+  // Player helm always wins. The helper only finishes a turn the sailor has left.
+  if (helmBusy) return { input, tackSign, tackAge, eased: false };
+  let next = { ...input, steer: tackSign * 0.34 };
   let eased = false;
-  if (!agrees) {
-    next = { ...next, steer: tackSign * 0.34 };
-    if (abs < 45 * DEG) {
-      next = { ...next, sheetIn: 0, sheetOut: Math.max(next.sheetOut, 0.65) };
-      eased = true;
-    }
+  if (abs < 45 * DEG && input.sheetIn < 0.18 && input.sheetOut < 0.18) {
+    next = { ...next, sheetIn: 0, sheetOut: Math.max(next.sheetOut, 0.55) };
+    eased = true;
   }
   return { input: next, tackSign, tackAge, eased };
 }
@@ -161,15 +228,17 @@ function nogoGuard(
   pinch: number,
   dt: number,
   side: number,
+  sheetHeld: boolean,
 ): { input: BoatInput; pinch: number; eased: boolean } {
   const slow = view.vFwd * KT < ASSISTED.nogoMaxKn && Math.abs(view.yawRate) < 0.22;
   const close = Math.abs(view.twa) < ASSISTED.nogoDeg * DEG;
+  const helmBusy = Math.abs(input.steer) > 0.12;
   if (view.inIrons) {
     const sign = Math.sign(view.twa) || side || 1;
     return {
       input: {
         ...input,
-        steer: sign * Math.max(Math.abs(input.steer), 0.85),
+        steer: helmBusy ? input.steer : sign * Math.max(Math.abs(input.steer), 0.85),
         backSail: 1,
         sheetIn: 0,
         sheetOut: 1,
@@ -182,11 +251,17 @@ function nogoGuard(
     const held = pinch + dt;
     if (held < 0.6) return { input, pinch: held, eased: false };
     const sign = Math.sign(view.twa) || side || 1;
-    const steer = input.steer * sign < 0.2 ? sign * 0.42 : input.steer;
+    const steer = helmBusy ? input.steer : input.steer * sign < 0.2 ? sign * 0.42 : input.steer;
+    const playerSheet = input.sheetIn > 0.18 || input.sheetOut > 0.18 || sheetHeld;
     return {
-      input: { ...input, steer, sheetIn: 0, sheetOut: Math.max(input.sheetOut, 0.6) },
+      input: {
+        ...input,
+        steer,
+        sheetIn: playerSheet ? input.sheetIn : 0,
+        sheetOut: playerSheet ? input.sheetOut : Math.max(input.sheetOut, 0.6),
+      },
       pinch: held,
-      eased: true,
+      eased: !playerSheet,
     };
   }
   return { input, pinch: 0, eased: false };

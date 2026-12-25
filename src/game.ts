@@ -154,9 +154,8 @@ export class Game {
   private ironsAssist: IronsAssist = freshIronsAssist();
   private latched = true;
   private introStep = 0;
-  private tackUntil = 0;
-  private tackSide = 1;
   private lastTackAt = -10;
+  private seenTacks = 0;
   private legendAt = performance.now();
   private legendKey = '';
   private prevSheetIn = 0;
@@ -596,8 +595,8 @@ export class Game {
         if (this.reel && this.marina && !this.stick) frameInput = reelStick(frameInput, this.sim.heading, this.reelHeading, this.reelT, this.sim.snapshot.speed);
         const dockHeld = !!this.dock && (this.dock.view().anchorDown || this.dock.view().moored || this.dock.view().linesTied);
         const shaped = this.stick || dockHeld ? frameInput : this.withIrons(frameInput);
-        if (this.marina) this.marina.step(this.step, scenarioFromBoat(toBoatInput(shaped)));
-        else if (this.dock) this.dock.step(this.step, scenarioFromBoat(toBoatInput(shaped)));
+        if (this.marina) this.marina.step(this.step, scenarioFromBoat(this.assistedBoat(shaped)));
+        else if (this.dock) this.dock.step(this.step, scenarioFromBoat(this.assistedBoat(shaped)));
         else if (this.coop) {
           this.coop.noteTime(this.sim.time);
           const controls = this.coop.tick(this.step, readPads()[0], readPads()[1], readCoopKeys(), {
@@ -638,25 +637,7 @@ export class Game {
             controls = controlsFromBoat(stepped.input);
           }
           if (this.sim.assisted && !this.learn) {
-            const shaped = applyAssisted(
-              boatFromStick({
-                steer: controls.rudder,
-                sheetIn: controls.sheetIn,
-                sheetOut: controls.sheetOut,
-                hike: controls.hike,
-                moveIn: controls.moveIn,
-                backSail: controls.backSail,
-                holdA: controls.holdA,
-                pressA: controls.pressA,
-                stickY: controls.stickY,
-              }),
-              viewOf(this.sim.snapshot),
-              this.aidMem,
-              this.step,
-              this.beatSpec?.goal === 'beat' ? this.beatSpec.mark ?? null : null,
-            );
-            this.aidMem = shaped.memory;
-            controls = controlsFromBoat(shaped.input);
+            controls = controlsFromBoat(this.assistedBoat(sailed, controls));
           }
           this.sim.step(this.step, controls);
         }
@@ -763,14 +744,14 @@ export class Game {
       dest.set(s.x - fx * 0.7, waterY + 1.35, s.y - fz * 0.7);
       look.set(s.x + fx * 14, waterY + 1.45, s.y + fz * 14);
       this.camera.up.set(0, 1, 0);
-    } else if (this.camMode === 'chase' && !this.dock && !this.marina) {
+    } else if (this.camMode === 'chase' && !this.marina) {
       const aim = chaseAim(s.x, s.y, s.heading, s.awa, s.twa, waterY, this.pitch, this.heldQuarter(s));
       dest.set(aim.x, aim.y, aim.z);
       look.set(aim.lookX, aim.lookY, aim.lookZ);
       this.camera.up.set(0, 1, 0);
     } else {
-      const dist = this.marina ? 22 : this.dock ? 18 : 12.4;
-      const elev = this.marina ? 11 + this.pitch * 3 : this.dock ? 9.5 + this.pitch * 2.4 : 3.35 + this.pitch * 1.3;
+      const dist = this.marina ? 22 : this.dock ? 13.2 : 12.4;
+      const elev = this.marina ? 11 + this.pitch * 3 : this.dock ? 4.4 + this.pitch * 1.4 : 3.35 + this.pitch * 1.3;
       dest.set(s.x + Math.cos(behind) * dist, waterY + elev, s.y + Math.sin(behind) * dist);
       look.y = waterY + (this.dock ? 1.1 : 1.35);
       this.camera.up.set(0, 1, 0);
@@ -868,11 +849,15 @@ export class Game {
     this.hud.root.classList.remove('coop-on');
   }
 
-  /** Keep the chase camera on the quarter it had when the call started. */
+  /** Keep the chase camera on the quarter it had when a tack or gybe started. */
   private heldQuarter(s: SimSnapshot): number | undefined {
-    if (!this.coop) return undefined;
     const live = windwardSign(s.awa, s.twa) || this.chaseSide;
-    if (this.coop.call.phase === 'idle') this.chaseSide = live;
+    const turning = Math.abs(s.yawRate) > 0.1 || Math.abs(s.twa) < 0.9;
+    if (this.coop) {
+      if (this.coop.call.phase === 'idle' && !turning) this.chaseSide = live;
+      return this.chaseSide || live;
+    }
+    if (!turning) this.chaseSide = live;
     return this.chaseSide || live;
   }
 
@@ -949,7 +934,10 @@ export class Game {
     setPadLayout('dock');
     this.hud.setScenario('dock');
     this.sim.assisted = this.settings.assist === 'assisted';
-    this.pitch = 0.55;
+    this.aidMem = freshAssist();
+    this.camMode = 'chase';
+    this.pitch = 0.18;
+    this.chaseSide = windwardSign(this.sim.snapshot.awa, this.sim.snapshot.twa) || 1;
   }
 
   private enterHarbour(demo: boolean): void {
@@ -1010,6 +998,8 @@ export class Game {
     setPadLayout('sail');
     this.hud.setScenario('open');
     this.sim.assisted = this.settings.assist === 'assisted';
+    this.aidMem = freshAssist();
+    this.seenTacks = 0;
     this.hud.setStrip(null);
   }
 
@@ -1058,7 +1048,7 @@ export class Game {
           : null;
       const stick = this.stick ?? pilot;
       const frameInput = this.withIrons(stick ? { ...input, ...stick } : input, !stick);
-      if (this.dock) this.dock.step(this.step, scenarioFromBoat(toBoatInput(frameInput)));
+      if (this.dock) this.dock.step(this.step, scenarioFromBoat(this.assistedBoat(frameInput)));
       else this.sim.step(this.step, controlsFromBoat(toBoatInput(frameInput)));
       const buzz = this.sim.consumeRumble();
       if (buzz) this.feel(buzz.strong, buzz.weak, buzz.ms);
@@ -1188,7 +1178,7 @@ export class Game {
   private toggleAssist(): void {
     const assisted = this.settings.assist !== 'assisted';
     this.applySettings({ ...this.settings, assist: assisted ? 'assisted' : 'manual' });
-    this.shell.toast(assisted ? 'Assisted. The sail trims itself.' : 'Manual trim.');
+    this.shell.toast(assisted ? 'Assisted. Trim yourself and it leaves the sheet alone.' : 'Manual trim.');
     this.feel(0.12, 0.2, 70);
   }
 
@@ -1210,27 +1200,39 @@ export class Game {
   }
 
   private withAssist(input: InputState): InputState {
-    let next = input;
-    if (this.sim.time < this.tackUntil) {
-      const twa = this.sim.snapshot.twa;
-      const through = Math.sign(twa) === -this.tackSide && Math.abs(twa) > 0.55;
-      if (through) {
-        this.tackUntil = 0;
-        this.lastTackAt = this.sim.time;
-      } else {
-        next = {
-          ...next,
-          rudder: -this.tackSide * 0.38,
-          sheetOut: Math.abs(twa) < 0.9 ? Math.max(next.sheetOut, 0.75) : next.sheetOut,
-        };
-      }
-    }
-    if (this.settings.assist !== 'assisted' || this.introStep === 2) return next;
-    if (input.sheetIn > 0.2 || input.sheetOut > 0.2) return next;
-    const err = this.sim.snapshot.suggestedSheet - this.sim.sheet;
-    if (err > 0.04) return { ...next, sheetIn: Math.max(next.sheetIn, 0.65) };
-    if (err < -0.04) return { ...next, sheetOut: Math.max(next.sheetOut, 0.65) };
-    return next;
+    return input;
+  }
+
+  /** Assisted shaping of sheet and helm. Player trim and stick always win. */
+  private assistedBoat(input: InputState, controls?: { rudder: number; sheetIn: number; sheetOut: number; hike: number; moveIn?: number; backSail?: number; holdA?: boolean; pressA?: boolean; stickY?: number }) {
+    const boat = boatFromStick({
+      steer: controls?.rudder ?? input.rudder,
+      sheetIn: controls?.sheetIn ?? input.sheetIn,
+      sheetOut: controls?.sheetOut ?? input.sheetOut,
+      hike: controls?.hike ?? input.hike,
+      moveIn: controls?.moveIn ?? input.moveIn,
+      backSail: controls?.backSail ?? input.backSail,
+      holdA: controls?.holdA,
+      pressA: controls?.pressA ?? input.confirmPressed,
+      stickY: controls?.stickY ?? input.stickY,
+      paddle: input.paddle,
+      anchor: input.anchorPressed,
+      moor: input.moorPressed,
+      scopeOut: input.scopeOut,
+      scopeIn: input.scopeIn,
+      cycleWind: input.windPressed,
+      toggleTide: input.tidePressed,
+    });
+    if (!this.sim.assisted || this.introStep === 2) return boat;
+    const shaped = applyAssisted(
+      boat,
+      viewOf(this.sim.snapshot),
+      this.aidMem,
+      this.step,
+      this.beatSpec?.goal === 'beat' ? this.beatSpec.mark ?? null : null,
+    );
+    this.aidMem = shaped.memory;
+    return shaped.input;
   }
 
   /** Assisted bear-away. A held back-sail, or a test stick, keeps the player's hands. */
@@ -1261,10 +1263,13 @@ export class Game {
     const aboard = this.sim.snapshot.recoveryPhase === 'sailing';
     this.recoverPress = this.sim.snapshot.recoveryPhase === 'in' && rose(input.hike, this.prevHike);
     const grabbing = !!(this.mob && input.confirmPressed && mobClaimsPress(this.mob, this.mobBoat(true)));
-    if (!grabbing && input.confirmPressed && this.settings.assist === 'assisted' && aboard && !this.learn && !this.coop && !this.dock && !this.marina) {
-      this.tackSide = Math.sign(this.sim.snapshot.twa) || this.tackSide || 1;
-      this.tackUntil = this.sim.time + 2.6;
-      this.say('Tacking...');
+    const tacks = this.sim.marks.filter((mark) => mark.type === 'tack').length;
+    if (tacks > this.seenTacks) {
+      this.seenTacks = tacks;
+      this.lastTackAt = this.sim.time;
+    }
+    if (grabbing) {
+      /* pickup owns A */
     } else if (rose(input.sheetOut, this.prevSheetOut)) this.say('Sheet eased');
     else if (rose(input.sheetIn, this.prevSheetIn)) this.say('Trimming in');
     else if (rose(input.hike, this.prevHike) && aboard) this.say('Hiking out');
@@ -1294,7 +1299,7 @@ export class Game {
     const card = [
       { n: 1, title: 'Steer', body: 'Push the left stick until the bow turns.' },
       { n: 2, title: 'Trim', body: 'Hold the right trigger and bring the sheet in. After this, Assisted will trim for you.' },
-      { n: 3, title: 'Tack', body: 'Tap A, or steer the bow through the wind.' },
+      { n: 3, title: 'Tack', body: 'Steer the bow through the wind. A hikes; it does not tack.' },
     ][this.introStep - 1];
     this.shell.setIntro(card);
     if (input.backPressed) {
@@ -1303,7 +1308,7 @@ export class Game {
     }
     if (this.introStep === 1 && Math.abs(input.rudder) > 0.28) this.introStep = 2;
     else if (this.introStep === 2 && input.sheetIn > 0.45) this.introStep = 3;
-    else if (this.introStep === 3 && (input.confirmPressed || this.sim.marks.some((mark) => mark.type === 'tack'))) this.finishIntro();
+    else if (this.introStep === 3 && this.sim.marks.some((mark) => mark.type === 'tack')) this.finishIntro();
   }
 
   private finishIntro(): void {
@@ -1380,6 +1385,10 @@ export class Game {
     };
   }
 
+  cameraPose(): { x: number; y: number; z: number } {
+    return { x: this.camera.position.x, y: this.camera.position.y, z: this.camera.position.z };
+  }
+
   /** Screen rectangle of the dinghy, including the sail, in CSS pixels. */
   boatScreen(): { left: number; top: number; right: number; bottom: number } {
     const box = new Box3().setFromObject(this.boat.group);
@@ -1446,7 +1455,7 @@ export class Game {
       assisted: this.settings.assist === 'assisted',
       heeling: Math.abs(s.heel) > 0.22,
       afterTack,
-      tacking: this.sim.time < this.tackUntil,
+      tacking: Math.abs(s.twa) < 0.7 && Math.abs(s.yawRate) > 0.12,
       intro: this.introStep > 0,
     }));
     this.shell.fadeToast(performance.now());

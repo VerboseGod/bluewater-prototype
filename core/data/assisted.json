@@ -9,6 +9,6 @@
   "capsizeRightSeconds": 6,
   "nogoDeg": 46,
   "nogoMaxKn": 0.7,
-  "tillerLimit": 0.5,
-  "tillerRate": 2.5
+  "tillerLimit": 0.78,
+  "tillerRate": 4.2
 }

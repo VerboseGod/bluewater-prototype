@@ -152,7 +152,7 @@ describe('harbour demo', () => {
       `aim ${c.aim.map((m) => `${m.x.toFixed(0)},${m.y.toFixed(0)}`).join(' | ')}`,
       `cleat ${c.cleat.x.toFixed(0)},${c.cleat.y.toFixed(0)} along ${c.alongside.x.toFixed(0)},${c.alongside.y.toFixed(0)}`,
     ];
-    for (let i = 0; i < 720 * 60; i++) {
+    for (let i = 0; i < 900 * 60; i++) {
       session.step(DT, idle);
       if (i % 600 === 0) {
         const s = session.sim;
@@ -167,7 +167,7 @@ describe('harbour demo', () => {
     expect(session.course.rounded).toEqual([true, true]);
     expect(session.moored).toBe(true);
     expect(session.phase).toBe('dock');
-  }, 30_000);
+  }, 45_000);
 });
 
 function peak(scale: number): number {

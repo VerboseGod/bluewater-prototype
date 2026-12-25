@@ -19,7 +19,7 @@ export function nearerFairlead(
   return da <= db ? { x: a.x, y: a.y, dist: da } : { x: b.x, y: b.y, dist: db };
 }
 
-/** The line reaches about a metre and only when the boat is under half a knot. */
+/** The line reaches about a metre and a half and only when the boat is slow. */
 export function canMakeFast(distM: number, speedMs: number): boolean {
   return distM <= MOOR_REACH + 1e-6 && speedMs <= MOOR_MS + 1e-9;
 }

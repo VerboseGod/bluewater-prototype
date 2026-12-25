@@ -510,7 +510,9 @@ export class Simulation {
     // A clean tack (eased sheet, smooth helm, sailor changing sides while the
     // sail is quiet) coasts. A harsh helm, a pinned sheet, or weight still on
     // the wrong side scrubs the speed off.
-    const bleed = this.crewManual ? 22 * (1 - 0.82 * tackQuality) + 30 * (1 - tackQuality) * (Math.abs(controls.rudder) > 0.6 ? 1 : 0) : 22;
+    const bleed = this.crewManual
+      ? 11 * (1 - 0.88 * tackQuality) + 32 * (1 - tackQuality) * (Math.abs(controls.rudder) > 0.4 ? 1 : 0)
+      : 11;
     const turnDrag = bleed * Math.abs(this.yawRate) * Math.max(0.2, vFwd);
     const pinchStick = smoothstep(52 * (Math.PI / 180), 36 * (Math.PI / 180), Math.abs(twa));
     let skidResist = (40 + 110 * Math.abs(clamp(controls.rudder, -1, 1)) + 1400 * pinchStick) * vStbd * Math.abs(vStbd);
@@ -838,7 +840,7 @@ export class Simulation {
       this.boomRate -= boomSign * (6 + aws * 0.9);
     }
     const q = aws * aws;
-    const acc = err * (7 + q * 0.22) - this.boomRate * (3.2 + q * 0.04);
+    const acc = err * (12 + q * 0.3) - this.boomRate * (3.8 + q * 0.045);
     this.boomRate = clamp(this.boomRate + acc * dt, -14, 14);
     this.boom += this.boomRate * dt;
 

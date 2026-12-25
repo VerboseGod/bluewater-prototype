@@ -10,7 +10,8 @@
     "preview": "vite preview --host 127.0.0.1 --port 8735 --strictPort",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "playtest": "vitest run --config vitest.playtest.config.ts"
+    "playtest": "vitest run --config vitest.playtest.config.ts",
+    "test:all": "npm test && npm run build && npm run test:e2e && npm run playtest"
   },
   "dependencies": {
     "three": "^0.187.0"

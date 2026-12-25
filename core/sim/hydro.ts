@@ -96,8 +96,8 @@ export function rudderForces(vFwd: number, vStbd: number, delta: number, stallAn
   let cd = 0.04 + 0.95 * cl * cl;
   if (stalled) {
     const ex = Math.abs(aoa) - stallAngle;
-    cl = Math.sign(aoa) * stallAngle * 0.9 * Math.exp(-ex / 0.48);
-    cd = 0.34 + 1.35 * Math.sin(Math.min(Math.abs(aoa), 1.4)) ** 2;
+    cl = Math.sign(aoa) * stallAngle * 0.95 * Math.exp(-ex / 0.72);
+    cd = 0.22 + 0.85 * Math.sin(Math.min(Math.abs(aoa), 1.4)) ** 2;
   }
   const q = 0.5 * RHO_WATER * sp * sp * RUDDER_AREA;
   const uF = vFwd / sp;

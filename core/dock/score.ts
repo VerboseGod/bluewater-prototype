@@ -63,12 +63,12 @@ export function tipFor(r: {
     return `Hard hit at ${r.impactMs.toFixed(1)} m/s. With fenders, a bump under about 0.5 m/s is the one you want.`;
   }
   if (!r.moored && r.distAtStop != null && r.distAtStop > 1) {
-    return `You stopped ${r.distAtStop.toFixed(1)} m off the cleat. The line only reaches about a metre, under half a knot.`;
+    return `You stopped ${r.distAtStop.toFixed(1)} m off the cleat. Come closer and slow down, then throw the line.`;
   }
   if (r.moored) {
     return 'Made fast. The sail was luffing and the fenders took what little bump there was.';
   }
-  return 'Let the sail fly, point the bow into the wind, and make fast once you are within a metre and under half a knot.';
+  return 'Let the sail fly, come alongside slowly, and make fast with RB once you are beside a cleat.';
 }
 
 export class Scoreboard {

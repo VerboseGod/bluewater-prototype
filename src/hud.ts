@@ -316,14 +316,14 @@ export class Hud {
     if (mode !== 'open') this.setLink('Keyboard');
     this.legend.textContent =
       mode === 'dock'
-        ? 'A out · B in · Y assisted · F anchor · M line · Z wind · View reset · Menu debrief · X graphics'
+        ? 'A hikes · B in · RB tie · RS anchor · D-pad left paddle · Y assisted · Z wind · Menu debrief'
         : mode === 'harbour'
           ? 'Steer · sheet · Q paddle · Z wind · M line · Places for light · Menu chart · X graphics'
           : mode === 'learn'
             ? 'Stick steers · triggers sheet · A hikes · B crosses · D-pad and A choose a lesson · Menu leaves it'
             : mode === 'coop'
               ? 'Helm stick and A · crew triggers and A · RB ready about · Y ready · two pads, one boat'
-              : 'Stick steers · triggers sheet · A out · B in · Y assisted · Places · V cinematic · Menu debrief · X graphics';
+              : 'Stick steers · triggers sheet · A hikes · B in · Y assisted · Places · V cinematic · Menu debrief · X graphics';
     if (mode === 'open') this.strip.classList.add('hidden');
   }
 
@@ -398,10 +398,12 @@ export class Hud {
     const waiting = s.speed < 0.35 && s.sail === 'stalled' && !s.inIrons;
     const word = s.inIrons ? 'In irons' : waiting ? 'Waiting' : s.sail === 'aback' ? 'Aback' : s.sail[0].toUpperCase() + s.sail.slice(1);
     const braking = s.rudderStalled && Math.abs(s.rudder) > 0.55;
+    const pinching = Math.abs(s.twa) < 0.82 && s.vFwd > 0.25 && !s.inIrons;
+    const spilling = Math.abs(s.heel) > 0.32;
     const onSide = s.recoveryPhase === 'swim' || s.recoveryPhase === 'lift';
     this.sheetWord.textContent = onSide
       ? 'Sail on the water'
-      : word + (s.planing ? ' · planing' : '') + (braking ? ' · rudder braking' : '');
+      : word + (s.planing ? ' · planing' : '') + (pinching ? ' · pinching' : '') + (spilling ? ' · spilling' : '') + (braking ? ' · rudder braking' : '');
     this.sheetWord.className = `state-word ${onSide || waiting ? '' : s.inIrons ? 'luffing' : s.sail}`;
     const heelDeg = s.heel * RAD;
     const heelPct = Math.max(0, Math.min(100, 50 + heelDeg));
@@ -730,6 +732,9 @@ export function hintFor(sim: Simulation): { text: string; urgent: boolean } {
   }
   if (s.sheet < 0.22 && s.sail === 'luffing' && s.speed < 1.2) {
     return { text: 'Pull the right trigger to sheet in until the sail fills and the telltales stream back.', urgent: false };
+  }
+  if (Math.abs(s.twa) < 0.78 && s.vFwd > 0.35) {
+    return { text: 'Pinching. Drive is dropping because the bow is too close to the wind. Bear away until the sail fills.', urgent: true };
   }
   if (Math.abs(s.twa) < 0.7 && s.vFwd < 0.8) {
     return { text: 'You are pointing too close to the wind. Steer the bow away until the boat picks up speed.', urgent: false };

@@ -70,8 +70,9 @@ export function boatReadout(boat: BoatFacts): BoatReadout {
   else if (boat.sail === 'stalled') sail = 'Over-trimmed, ease out';
   else if (boat.sail === 'luffing' || boat.sail === 'aback') sail = 'Sail luffing, trim in';
   else sail = 'Sail drawing';
-  if (point === 'no-go') sail = 'Too close to the wind. Bear away until the sail draws.';
-  const heel = heelDeg > 18 ? `Heeling ${heelDeg.toFixed(0)}°. Hike out or ease the sheet.` : heelDeg < 4 ? 'Boat flat' : `Heel ${heelDeg.toFixed(0)}°`;
+  if (point === 'no-go') sail = 'Pinching — drive is dropping. Bear away until the sail fills.';
+  else if (Math.abs(boat.twa) < 0.9 && boat.speedKn > 0.8) sail = 'Close to the wind. Ease a touch or bear away if speed falls.';
+  const heel = heelDeg > 18 ? `Heeling ${heelDeg.toFixed(0)}°. Sail spilling — hike out or ease the sheet.` : heelDeg < 4 ? 'Boat flat' : `Heel ${heelDeg.toFixed(0)}°`;
   const name = point === 'no-go' ? 'No-go zone' : POINT[point];
   return { point: name, sail, line: `${speed} · ${heel}` };
 }

@@ -68,6 +68,7 @@ declare global {
       setWaves: (on: boolean) => void;
       scriptPads: (memory: ScriptMemory | null, now: number) => ReturnType<typeof scriptedPads>;
       boatBox: () => { left: number; top: number; right: number; bottom: number };
+      cameraPose: () => { x: number; y: number; z: number };
     };
   }
 }
@@ -94,6 +95,7 @@ window.__BLUEWATER__ = {
   setSteady: (steady) => game.setSteady(steady),
   setWaves: (on) => game.setWaves(on),
   boatBox: () => game.boatScreen(),
+  cameraPose: () => game.cameraPose(),
   scriptPads: (memory, now) => {
     const state = game.state();
     const coop = game.coopState();

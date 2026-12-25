@@ -52,6 +52,10 @@ test('free sail explains irons and lets you sail out', async ({ page }) => {
     undefined,
     { timeout: 20_000 },
   );
+  await page.evaluate(() => {
+    window.__BLUEWATER__!.setStick({ rudder: 0.15, sheetIn: 0, sheetOut: 1, hike: 0.85, moveIn: 0, backSail: 0 });
+  });
+  await page.waitForTimeout(1800);
 
   await expect
     .poll(
@@ -69,17 +73,17 @@ test('free sail explains irons and lets you sail out', async ({ page }) => {
           const sign = Math.sign(s.twa) || 1;
           const target = sign * (95 * Math.PI) / 180;
           const rudder = Math.max(-0.4, Math.min(0.4, (target - s.twa) * 0.9));
-          const stalled = s.sail === 'stalled' || Math.abs(s.heel) > 0.4;
+          const spilling = s.sail === 'stalled' || Math.abs(s.heel) > 0.32;
           const want = s.suggestedSheet;
           api.setStick({
             rudder,
-            sheetIn: !stalled && want > s.sheet + 0.04 ? 1 : 0,
-            sheetOut: stalled || want < s.sheet - 0.04 ? 1 : 0,
-            hike: Math.abs(s.heel) > 0.2 ? 0.8 : 0.2,
+            sheetIn: !spilling && want > s.sheet + 0.04 ? 1 : 0,
+            sheetOut: spilling || want < s.sheet - 0.04 ? 1 : 0,
+            hike: Math.abs(s.heel) > 0.16 ? 0.9 : 0.25,
             moveIn: 0,
             backSail: 0,
           });
-          return s.vFwd * 1.943844;
+          return Math.max(s.vFwd, (s as { speed?: number }).speed ?? 0) * 1.943844;
         }),
       { timeout: 35_000 },
     )

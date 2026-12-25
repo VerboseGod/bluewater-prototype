@@ -8,12 +8,12 @@ Standard Gamepad, the mapping Edge on Xbox reports. The same button does the sam
 | Left stick Y | LS | Move through a menu. Up and down. |
 | 7 | RT | Trim the sheet in. Analogue, so holding it keeps pulling. |
 | 6 | LT | Ease the sheet out. Analogue. |
-| 0 | A | Select in every menu. While sailing in Assisted, a press tacks. Holding A hikes out to windward. |
+| 0 | A | Select in every menu. While sailing, A hikes out to windward. A does not tack. |
 | 1 | B | Back in every menu. Skip the intro. While sailing, hold B to move in, across the boat, toward the leeward side. |
 | 2 | X | Graphics, Low or High. One press. |
 | 3 | Y | Assisted or Manual trim. One press. |
 | 4 | LB | Cycle the wind in Docking and Harbour. One press. |
-| 5 | RB | Hold to back the sail: the boom is pushed out against the wind so the bow can fall off when you are in irons. A press still throws the mooring line in Docking and Harbour. In co-op the helm's RB calls the tack, and LB backs the sail. |
+| 5 | RB | Hold to back the sail: the boom is pushed out against the wind so the bow can fall off when you are in irons. A press ties bow and stern lines in Docking, and throws the mooring line in Harbour. In co-op the helm's RB calls the tack, and LB backs the sail. |
 | 8 | View | Controls diagram for the mode you are in. One press. Press again, or B, to close it. |
 | 9 | Menu | Pause. Resume, Controls, Restart, Settings, Main menu. One press. |
 | 10 | LS click | Toggle the light tide in Docking and Harbour. One press. |
@@ -49,7 +49,7 @@ Keyboard, for a desk, not the television:
 | C | Cycle cameras |
 | Tab | Controls diagram |
 
-Assisted trims the sail for you. Manual trim is in Settings, and it unlocks after the three-step intro. The intro is steer, then trim, then tack. B skips it.
+Assisted trims the sail for you until you trim or ease with the triggers. After that it leaves your sheet alone until a tack or a gybe. Manual trim is in Settings, and it unlocks after the three-step intro. The intro is steer, then trim, then tack by steering through the wind. B skips it.
 
 ## Capsize
 
@@ -76,7 +76,7 @@ These are the bindings that were dead, duplicated, or did something other than t
 
 ## Exceptions
 
-- **A** selects in a menu, tacks on a press while Assisted, and hikes while held. Manual trim has no tack on A. You steer through the wind. During the man-overboard drill, A picks the fender up when it is close and the boat is slow. Assisted still tacks on A when you are not on it. While the boat is capsized, holding A climbs onto the centreboard and a press climbs back in. It does not tack until you are aboard.
+- **A** selects in a menu and hikes while held. It does not tack. You steer through the wind. During the man-overboard drill, A picks the fender up when it is close and the boat is slow. While the boat is capsized, holding A climbs onto the centreboard and a press climbs back in. In Docking, A still only hikes: RB ties the lines and the right-stick click drops the anchor.
 - **B** goes back in a menu and moves the sailor while sailing.
 - **D-pad** moves a menu, changes the camera while sailing, and pays the rode or paddles in the dock and the harbour.
 - **LB** cycles the wind only in Docking and Harbour. It does nothing in open water, on purpose, so it is not a secret mode change.
